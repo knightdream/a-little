@@ -1,0 +1,71 @@
+using System;
+using UnityEngine;
+namespace NewGame.CaveStory
+{
+    public sealed partial class StageActor
+    {
+        private int flash,destroy_voice;
+        private const int DIR_AUTO=4,CARET_TINY_PARTICLES=0;
+        private int gCurlyShoot_wait {get=>Game.CurlyTargetWait;set=>Game.CurlyTargetWait=value;}
+        private int gCurlyShoot_x {get=>Game.CurlyTargetX;set=>Game.CurlyTargetX=value;}
+        private int gCurlyShoot_y {get=>Game.CurlyTargetY;set=>Game.CurlyTargetY=value;}
+        private int gWaterY {get=>Game.WaterY;set=>Game.WaterY=value;}
+        private bool GetNPCFlag(int id)=>Game.Flags.Contains(id);
+        private void SetBullet(int code,int x,int y,int direction){Game.Combat.SpawnBullet(code,x,y,direction);}
+        private void LoseNpChar(StageActor actor,bool sound){actor.Remove();if(actor.FlagId!=0)Game.Flags.Add(actor.FlagId);Game.DropReward(actor);}
+        private void SetDestroyNpCharUp(int x,int y,int width,int count){for(int i=0;i<count;i++)SetNpChar(4,x+Random(-width,width),y,Random(-256,256),-512,0,null,0);}
+        private void CutNoise(){} // Audio backend is not ported yet.
+        private void SetNoise(int value,int frequency){}
+    }
+    public sealed partial class OpeningGame
+    {
+        public int CurlyTargetWait,CurlyTargetX,CurlyTargetY,SuperX,SuperY;
+        public int WaterY=int.MaxValue,Air=1000,MovementMode;
+        public bool PlayerInvincible=>invincible>0;
+        public void FocusBoss(int index){cameraTarget=BossParts!=null&&index<BossParts.Length?BossParts[index]:null;}
+        public void ResetLabyrinthState(){WaterY=int.MaxValue;Air=1000;MovementMode=0;CurlyTargetWait=SuperX=SuperY=0;Player.BoostFuel=50;Player.BoostDirection=-1;}
+        public void TickAir()
+        {
+            if(Player.Y>WaterY)Player.Flags|=0x100;
+            if((Equipment&16)!=0||(Player.Flags&0x100)==0){Air=1000;return;}
+            if(--Air>0)return;Air=0;
+            if(Flags.Contains(4000)){Air=1000;StartEvent(1100);}
+            else{invincible=0;Damage(Health);}
+        }
+        public bool TradeWeapon(int oldId,int newId,int extra)
+        {
+            if(!HasWeapon(oldId)||(newId!=1&&newId!=2&&newId!=3&&newId!=4&&newId!=5&&newId!=9&&newId!=10))return false;
+            var old=Weapons.Find(w=>w.id==oldId);if(old==null){old=new WeaponState{id=oldId};Weapons.Add(old);}
+            old.id=newId;old.capacity+=extra;old.ammo+=extra;old.level=1;old.experience=0;
+            if(oldId==2)HasPolarStar=false;if(newId==2)HasPolarStar=true;
+            if(SelectedWeapon==oldId){SelectedWeapon=newId;WeaponLevel=1;WeaponExperience=0;}return true;
+        }
+        public void TickPlayer(bool left,bool right,bool jump,bool pressed,bool upKey,bool downKey)
+        {
+            if(MovementMode==1)Player.TickStream(Map.Data,left,right,upKey,downKey);
+            else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment);
+            if(Player.Y>WaterY)Player.Flags|=0x100;
+        }
+    }
+    public sealed partial class CavePlayer
+    {
+        public int BoostFuel=50,BoostDirection=-1;
+        public void TickStream(MapData map,bool left,bool right,bool up,bool down)
+        {
+            Left=left;Right=right;
+            VX=left||right?VX+(left?-256:0)+(right?256:0):Math.Abs(VX)<128?0:VX-Math.Sign(VX)*128;
+            VY=up||down?VY+(up?-256:0)+(down?256:0):Math.Abs(VY)<128?0:VY-Math.Sign(VY)*128;
+            int cap=(left||right)&&(up||down)?780:1024;VX=Math.Max(-cap,Math.Min(cap,VX));VY=Math.Max(-cap,Math.Min(cap,VY));X+=VX;Y+=VY;ResolveMap(map);Flags|=0x100;
+        }
+        public void TickBoosted(MapData map,bool left,bool right,bool jump,bool pressed,bool up,bool down,int equipment)
+        {
+            bool grounded=(Flags&0x38)!=0;
+            if(grounded){BoostFuel=50;BoostDirection=-1;}
+            bool v2=(equipment&32)!=0,v1=(equipment&1)!=0;
+            if(!jump||BoostFuel==0){if(v2&&BoostDirection>=0){if(BoostDirection==0||BoostDirection==2)VX/=2;else if(BoostDirection==1)VY/=2;}BoostDirection=-1;}
+            if(!grounded&&pressed&&BoostFuel>0&&(v1||v2)){BoostDirection=v2?(up?1:left?0:right?2:down?3:1):1;if(v1&&VY>256)VY/=2;if(v2){VX=BoostDirection==0?-1535:BoostDirection==2?1535:0;VY=BoostDirection==1?-1535:BoostDirection==3?1535:0;}}
+            if(BoostDirection>=0&&jump&&BoostFuel>0){BoostFuel--;if(v2){if(BoostDirection==0||BoostDirection==2){if((Flags&5)!=0)VY=-256;VX=Math.Max(-1535,Math.Min(1535,VX+(Direction==0?-32:32)));}else if(BoostDirection==1)VY=Math.Max(-1535,VY-32);X+=VX;Y+=VY;ResolveMap(map);if(left)Direction=0;if(right)Direction=2;return;}}
+            Tick(map,left,right,jump,pressed,v1&&BoostDirection>=0&&jump?1:0);
+        }
+    }
+}

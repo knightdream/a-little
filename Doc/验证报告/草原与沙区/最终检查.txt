@@ -1,0 +1,9 @@
+2026-12-09
+PASS Unity 6000.0.28f1 compile and OpeningCheck.Batch: OPENING_CHECK_OK
+PASS GrassSandFlowCheck: GRASS_SAND_OK
+PASS ProgressionCombatCheck: PROGRESSION_COMBAT_OK
+PASS VillageFlowCheck: VILLAGE_BOSSES_OK
+PASS TravelCombatCheck: TRAVEL_COMBAT_OK
+PASS OpeningStationCheck
+PASS all three source generators reproduce checked output
+Play Mode checks used isolated project /tmp/yinhe-foundation-check and isolated test save files. No full manual keyboard traversal.

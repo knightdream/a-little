@@ -1,0 +1,9 @@
+PASS spawn settles; jump rises; landing; PXE door locations and TSC TRA destinations in both directions.
+Not yet verified: full human traversal, exact frame-by-frame CSE2 equivalence, intro sequence, NPCs, sound, save/load.
+FAIL System.Exception: Player not grounded in Play Mode
+  at NewGame.Editor.OpeningRuntimeCheck.Tick () [0x00106] in /private/tmp/yinhe-foundation-check/Assets/Editor/OpeningRuntimeCheck.cs:19 
+PASS actual Play Mode spawn and 320x240 render; door interaction round-trip from test-positioned grounded door locations. This does not test walking the entire route.
+
+说明：前两次 FAIL 为批处理失焦导致逻辑暂停；测试显式恢复焦点并等待逻辑推进后，最终运行退出码为 0。保留失败记录用于追踪。
+
+PASS active Display 1 screen camera plus independent 320x240 world render; actual Play Mode spawn; door interaction round-trip from test-positioned grounded door locations. This does not test walking the entire route.

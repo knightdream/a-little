@@ -1,0 +1,4 @@
+PASS reservoir pendant -> Toroko trigger/surrender -> kidnapping scene -> Balrog 60 HP, charge/jump/grab/throw, fight and refusal branches -> original death event and reloaded broken exit.
+PASS Jack/graveyard access, original graveyard enemies, Arthur key/door, permission refusal and acceptance, teleporter selection and persisted quest state.
+PASS corridor enemy presence, physical shield, ID-card conditional route, Igor 300 HP / walking-jump-projectile phases / projectile defeat, Egg 00 unlock and Sue conversation progression.
+PASS VILLAGE_BOSSES_OK. Script/AI/projectile integration in Play Mode; characters positioned at original triggers by test, not a full human keyboard traversal.

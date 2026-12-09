@@ -1,0 +1,5 @@
+PASS six map switches across clouds, parallax, autoscroll, water and black backgrounds; old roots released after frame boundary.
+PASS pan, zoom clamps and whole-map fit.
+PASS cell picking, out-of-map clear, control-panel click exclusion.
+PASS grid produces rendered pixels; attributes toggle; camera screenshot saved (IMGUI excluded); overlays disable.
+PASS: MAP_RUNTIME_OK. Commands exercised in actual Play Mode through the same methods used by input/UI. Physical keyboard/mouse event delivery and attribute-label visual layout not verified.

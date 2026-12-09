@@ -1,0 +1,62 @@
+using System;
+using UnityEngine;
+namespace NewGame.CaveStory
+{
+    public sealed partial class StageActor
+    {
+        public OpeningGame Game;
+        public int count1,count2,size,MaxLife,xm2,ym2;
+        public StageActor pNpc;
+        public struct Frame
+        {
+            public int left,top,right,bottom;
+            public Frame(int l,int t,int r,int b){left=l;top=t;right=r;bottom=b;}
+        }
+        private Frame rect;private int gSuperXpos {get=>Game.SuperX;set=>Game.SuperX=value;} private int gSuperYpos {get=>Game.SuperY;set=>Game.SuperY=value;}
+        private const string BACKGROUND_TYPE_AUTOSCROLL="AUTOSCROLL",BACKGROUND_TYPE_CLOUDS_WINDY="CLOUDS_WINDY";
+        private int code_char {get=>Type;set{Type=value;}}
+        private uint random=173;
+        private int Random(int min,int max){random=random*1664525+1013904223;return min+(int)(random%(uint)(max-min+1));}
+        private const int NPC_SHOOTABLE=32,NPC_IGNORE_SOLIDITY=8,NPC_INTERACTABLE=8192,NPC_EVENT_WHEN_TOUCHED=256,NPC_KINGS_SWORD=145,NPC_SMOKE=4;
+        private const int NPC_REAR_AND_TOP_DONT_HURT=128,NPC_INVULNERABLE=4,NPC_SOLID_SOFT=1,NPC_SOLID_HARD=64,DIR_RIGHT=2,CARET_EXHAUST=0,CARET_SHOOT=0,CARET_ZZZ=0,EQUIP_MIMIGA_MASK=64,WINDOW_WIDTH=320,WINDOW_HEIGHT=240;
+        private const int SOUND_MODE_PLAY=0,CARET_PROJECTILE_DISSIPATION=0,DIR_LEFT=0,FLASH_MODE_FLASH=0;
+        // Audio/particles are not yet ported. Physics, spawning and event effects are real adapters.
+        private void PlaySoundObject(int id,int mode){}
+        private void SetCaret(int x,int y,int kind,int direction){}
+        private void SetQuake(int ticks){Game.ShakeTicks=ticks;}
+        private void SetQuake2(int ticks){Game.ShakeTicks=ticks;}
+        private void SetFlash(int x,int y,int mode){Game.ShakeTicks=15;}
+        private void SetDestroyNpChar(int x,int y,int width,int count){}
+        private void SetNpChar(int type,int x,int y,int vx,int vy,int direction,StageActor parent,int index)
+        {if(HasPort(type)){var a=Game.SpawnActor(type,x,y,vx,vy,direction);if(a!=null)a.pNpc=parent;}}
+        private int CountArmsBullet(int weapon)=>Game.Combat==null?0:Game.Combat.Shots.FindAll(s=>s.Weapon==weapon).Count;
+        private void VanishNpChar(StageActor a){a.Remove();}
+        private void SetExpObjects(int x,int y,int value){Game.SpawnExperience(x,y,value);}
+        private void DeleteNpCharCode(int type,bool smoke){Game.RemoveActorType(type);}
+        private bool ChangeMapParts(int x,int y,int tile){if(x<0||y<0||x>=Game.Map.Data.Width||y>=Game.Map.Data.Height||Game.Map.Data.Tile(x,y)==tile)return false;Game.Map.ChangeTile(x,y,(byte)tile);return true;}
+        private void DamageMyChar(int amount){Game.Damage(amount);}
+        private int GetSin(int deg)=>(int)(Math.Sin((deg&255)*6.2831998/256.0)*512.0);
+        private int GetCos(int deg)=>GetSin(deg+64);
+        private int GetArktan(int x,int y)=>(int)(Math.Atan2(-y,-x)*256/(Math.PI*2))&255;
+        public void Animate(int state,int direction)
+        {
+            act_no=state;act_wait=ani_wait=0;
+            if(direction==4)direct=x<Game.Player.X?2:0;else if(direction!=5)direct=direction;
+        }
+        public static StageActor Spawn(OpeningGame game,int type,int x,int y,int vx,int vy,int direction,Transform parent)
+        {
+            var a=new StageActor{Game=game,Type=type,x=x,y=y,xm=vx,ym=vy,direct=direction};a.Configure(game.Map.Stage);
+            a.Renderer=new GameObject("Spawned NPC "+type).AddComponent<SpriteRenderer>();a.Renderer.sortingOrder=1;a.Renderer.transform.SetParent(parent);return a;
+        }
+        public void Hit(int amount)
+        {
+            if(!Alive||(bits&32)==0)return;
+            if(IsStageBoss){HitBoss(amount);return;}
+            if(life<=0)return;
+            life-=amount;shock=16;
+            if(life>0)return;
+            if((bits&512)!=0){bits&=~32;Game.Captured=false;Game.QueueEvent(Event);}
+            else{Remove();if(FlagId!=0)Game.Flags.Add(FlagId);Game.DropReward(this);}
+        }
+    }
+}

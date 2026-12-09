@@ -1,0 +1,1 @@
+PASS LABYRINTH_MECHANICS_OK: 20 map lifecycle checks; Snake/Super Missile tiers 1-3 movement, visible sprites, expiry and ammunition; independent/shared boss HP; stream steering; booster activation; Curly gun attachment/fire; air tank. Collision and booster handling remain adapted, not frame-perfect parity.

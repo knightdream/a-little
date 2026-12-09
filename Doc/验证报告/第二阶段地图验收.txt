@@ -1,0 +1,4 @@
+PASS Start: 21x16, 336 rendered tiles, 0 breakable overlays; all cell values, positions, layers and crop rectangles checked.
+PASS Cave: 60x45, 2700 rendered tiles, 4 breakable overlays; all cell values, positions, layers and crop rectangles checked.
+PASS malformed input rejection and draw-layer boundaries. MAP_PREVIEW_OK
+Scope: static maps and camera rendering. No NPC/PXE/TSC, collision or gameplay. Keyboard/GUI interactions not manually verified.

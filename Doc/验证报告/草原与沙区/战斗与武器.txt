@@ -1,0 +1,1 @@
+PASS PROGRESSION_COMBAT_OK: 14 stage actor lifecycle checks; Fireball/Machine Gun/Missile/Blade levels 1-3 motion, visible frames, expiry and ammunition; level-3 machine-gun recoil; refill; attached actor retirement; more than 512 sequential spawns. Original movement functions with adapted collision, not exact CSE2 bullet collision parity.

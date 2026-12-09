@@ -67,3 +67,23 @@ NPC 的行为用状态机组织，思路对应 CSE2 的 `act_no`；移动和碰�
 ## CSE2 还原第一阶段：独立运行底座
 
 打开 `Assets/Scenes/CaveStoryFoundation.unity` 查看 50Hz 定点逻辑演示，菜单 `New Game → Foundation → Run Acceptance Checks` 执行自动检查。详细操作和验收范围见[第一阶段说明](../Doc/第一阶段运行底座.md)。该场景独立于现有 TestRoom，不含正式玩家跳跃和地图碰撞。
+
+## 第二阶段：原版地图预览
+
+打开 `Assets/Scenes/CaveStoryMaps.unity`，1/2 切换地图，WASD 移动镜头，滚轮缩放，F 适配，G 网格，T 属性，点击图块查看数据。此阶段没有玩家碰撞和 NPC，详见[第二阶段说明](../Doc/第二阶段原版地图与美术.md)。
+
+## 原版起点可玩片段
+
+入口场景 `Assets/Scenes/CaveStoryOpening.unity`，新增基础玩家运动及 Start/Cave 门交互，区别于地图调试查看器。尚未复原开场演出和完整关卡实体。详见 [起点可玩流程](../Doc/起点可玩流程.md)。
+
+起点可玩片段现有存档/补给交互：下键或 S，Z/Enter 确认，Esc 取消，F9 读档。独立 JSON 存档，不兼容或覆盖原版 Profile.dat；已通过独立临时文件读写与恢复测试。
+
+- [原版全部地图接入与索引](../Doc/原版全部地图接入.md)
+
+- [原版传送与开局敌人](../Doc/第三阶段传送与开局敌人.md)
+
+- [村庄剧情、Balrog 与 Igor](../Doc/第四阶段村庄剧情与Boss.md)
+
+- [第五阶段：草原、沙区与仓库剧情](../Doc/第五阶段草原与沙区.md)
+
+迷宫后的原版流程已扩展到 Core、水路、Ironhead、崩坏蛋之回廊和双龙后的外壁入口。详情及验收方法见 [第六阶段说明](../Doc/第六阶段迷宫核心与水路.md)。获得 Booster 后可按 B 装备，空中再次按跳跃使用；水流战使用四向移动。

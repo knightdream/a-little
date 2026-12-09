@@ -1,0 +1,7 @@
+PASS PuuBlack initial HP 300, source AI states 1,2,3,4, vulnerable-component damage and original post-battle event.
+PASS MonsterX initial HP 700, source AI states 11,100,101,200,201, vulnerable-component damage and original post-battle event.
+PASS BalrogMissiles initial HP 500, source AI states 1,2,3,10,11,20,21,0, vulnerable-component damage and original post-battle event.
+PASS Core initial HP 650, source AI states 201,210,211, vulnerable-component damage and original post-battle event.
+PASS Ironhead initial HP 400, source AI states 101,250,251,100, vulnerable-component damage and original post-battle event.
+PASS Sisters initial HP 500, source AI states 20,100,110, vulnerable-component damage and original post-battle event.
+PASS LABYRINTH_OK: source events/AI integration with controlled trigger positions and increased HP. Not a complete human keyboard traversal or frame parity test.
