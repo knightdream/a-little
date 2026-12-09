@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NewGame
 {
-    // The prototype uses original placeholder shapes; no Cave Story assets are required.
+    // Physics roots retain simple shapes; CaveArt attaches independently scaled visuals.
     public static class Prototype
     {
         private static Sprite square;

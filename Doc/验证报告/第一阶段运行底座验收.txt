@@ -1,0 +1,7 @@
+Foundation acceptance / 2026-12-09T14:27:11.5085490+08:00
+PASS: signed fixed-point units, world conversion, integer accumulation
+PASS: 20ms timing, remainder, catch-up cap, backlog retention and explicit pause reset
+PASS: buffered short tap, edge consumed once, held persists, focus clear
+PASS: 500-step traces identical at simulated 30/60/144 FPS and irregular frame intervals, with/without presentation conversion
+PASS: resource loading, dimensions, missing-resource and wrong-size diagnostics
+PASS: FOUNDATION_ACCEPTANCE_OK. These checks do not validate CSE2 player physics or OS key events between rendered frames.

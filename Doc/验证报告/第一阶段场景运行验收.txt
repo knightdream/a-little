@@ -1,0 +1,3 @@
+PASS: FOUNDATION_RUNTIME_OK
+Actual Play Mode: demo loads, clock advances, visual exists, hiding visual preserves clock progression, simulated focus loss pauses and resumes logic. Camera render saved (does not capture IMGUI).
+Not verified: real keyboard events, OS focus switching, monitor refresh rates and interactive GUI buttons.

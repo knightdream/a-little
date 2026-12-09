@@ -8,6 +8,7 @@ namespace NewGame
         public static void Spawn(Vector2 position)
         {
             var obj = Prototype.Box("Experience", position, new Vector2(.35f, .35f), Color.green);
+            CaveArt.Attach(obj, CaveArt.Get("Items",0,16,16,16), new Vector2(.45f,.45f),2);
             obj.AddComponent<BoxCollider2D>();
             var trigger = obj.AddComponent<CircleCollider2D>();
             trigger.radius = 1.6f;

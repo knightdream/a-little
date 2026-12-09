@@ -21,10 +21,17 @@ namespace NewGame
             view.backgroundColor = new Color(.06f, .09f, .16f);
             view.clearFlags = CameraClearFlags.SolidColor;
             TestRoom.Build();
+            var backdrop = new GameObject("Cave background");
+            var bg = backdrop.AddComponent<SpriteRenderer>();
+            bg.sprite = CaveArt.Get("Background", 0, 0, 64, 64);
+            bg.drawMode = SpriteDrawMode.Tiled;
+            bg.size = new Vector2(100, 40);
+            bg.sortingOrder = -10;
             var hero = Prototype.Box("Player", new Vector2(-8, 0), new Vector2(.7f, 1.2f), Color.cyan);
             hero.AddComponent<BoxCollider2D>();
             Prototype.Body(hero);
             player = hero.AddComponent<PlayerController>();
+            hero.AddComponent<CavePlayerVisual>();
             for (int i = 0; i < 3; i++)
                 Walker.Spawn(new Vector2(0 + i * 6, 0));
         }

@@ -40,6 +40,32 @@ namespace NewGame.Editor
             var enemies = Object.FindObjectsByType<Walker>(FindObjectsSortMode.None);
             if (hero == null || enemies.Length != 3 || hero.transform.position.y < -1.1f)
                 throw new System.Exception("Room spawn or floor collision failed.");
+            var artwork = hero.transform.Find("Artwork");
+            if (artwork == null || artwork.GetComponent<SpriteRenderer>().sprite == null)
+                throw new System.Exception("Player artwork missing.");
+            foreach (var enemy in enemies)
+                if (enemy.transform.Find("Artwork") == null)
+                    throw new System.Exception("Enemy artwork missing.");
+            foreach (string sheet in new[] { "Player", "Enemy", "Terrain", "Bullet", "Items", "Background", "Arms" })
+                if (Resources.Load<Texture2D>("CaveStory/" + sheet) == null)
+                    throw new System.Exception("Missing texture: " + sheet);
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                var camera = Camera.main;
+                var target = new RenderTexture(960, 600, 24);
+                camera.targetTexture = target;
+                camera.Render();
+                RenderTexture.active = target;
+                var image = new Texture2D(960, 600, TextureFormat.RGB24, false);
+                image.ReadPixels(new Rect(0, 0, 960, 600), 0, 0);
+                image.Apply();
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(Application.dataPath, "../art-preview.png"), image.EncodeToPNG());
+                camera.targetTexture = null;
+                RenderTexture.active = null;
+                Object.Destroy(image);
+                target.Release();
+                Object.Destroy(target);
+            }
             hero.Hurt(1);
             hero.Hurt(1);
             if (hero.Health != 4) throw new System.Exception("Damage protection failed.");

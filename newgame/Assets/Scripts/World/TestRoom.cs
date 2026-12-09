@@ -17,6 +17,7 @@ namespace NewGame
         private static void Ground(int x, int y)
         {
             var tile = Prototype.Box("Terrain", new Vector2(x, y), Vector2.one, new Color(.24f, .32f, .40f));
+            CaveArt.Attach(tile, CaveArt.Get("Terrain", 16, 0, 16, 16), Vector2.one, 0);
             tile.layer = 8;
             tile.AddComponent<BoxCollider2D>();
         }
