@@ -23,7 +23,7 @@ namespace NewGame.CaveStory
         public int WaterY=int.MaxValue,Air=1000,MovementMode;
         public bool PlayerInvincible=>invincible>0;
         public void FocusBoss(int index){cameraTarget=BossParts!=null&&index<BossParts.Length?BossParts[index]:null;}
-        public void ResetLabyrinthState(){WaterY=int.MaxValue;Air=1000;MovementMode=0;CurlyTargetWait=SuperX=SuperY=0;Player.BoostFuel=50;Player.BoostDirection=-1;}
+        public void ResetLabyrinthState(){InventoryOpen=false;WaterY=int.MaxValue;Air=1000;MovementMode=0;CurlyTargetWait=SuperX=SuperY=0;Player.BoostFuel=50;Player.BoostDirection=-1;}
         public void TickAir()
         {
             if(Player.Y>WaterY)Player.Flags|=0x100;
@@ -34,7 +34,7 @@ namespace NewGame.CaveStory
         }
         public bool TradeWeapon(int oldId,int newId,int extra)
         {
-            if(!HasWeapon(oldId)||(newId!=1&&newId!=2&&newId!=3&&newId!=4&&newId!=5&&newId!=9&&newId!=10))return false;
+            if(!HasWeapon(oldId)||(newId!=12&&newId!=1&&newId!=2&&newId!=3&&newId!=4&&newId!=5&&newId!=9&&newId!=10))return false;
             var old=Weapons.Find(w=>w.id==oldId);if(old==null){old=new WeaponState{id=oldId};Weapons.Add(old);}
             old.id=newId;old.capacity+=extra;old.ammo+=extra;old.level=1;old.experience=0;
             if(oldId==2)HasPolarStar=false;if(newId==2)HasPolarStar=true;

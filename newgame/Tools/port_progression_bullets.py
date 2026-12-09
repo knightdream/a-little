@@ -1,8 +1,8 @@
-"""Generate the projectile movement/animation used by weapons through the labyrinth and ruined egg corridor."""
+"""Generate the projectile movement/animation used by weapons through the final areas, including Nemesis and carried Curly shots."""
 from pathlib import Path
 import re
 root=Path(__file__).resolve().parents[2];src=(root/'CSE2/src/Bullet.cpp').read_text();fields=[];methods=[]
-names=['Frontia1','Frontia2','SuperMissile','SuperBom','PoleStar','FireBall','MachineGun','Missile','Bom','Sword1','Sword2','Sword3','Edge']
+names=['Nemesis','Frontia1','Frontia2','SuperMissile','SuperBom','PoleStar','FireBall','MachineGun','Missile','Bom','Sword1','Sword2','Sword3','Edge']
 for name in names:
  m=re.search(r'void ActBullet_'+name+r'\(BULLET \*bul(, int level)?\)\s*\{',src);s=src[m.end():src.index('\n}',m.end())]
  s=re.sub(r'// Fallthrough\s*(case ([^:]+):)',r'goto case \2;\n\1',s);s=re.sub(r'//[^\n]*','',s)
@@ -24,5 +24,5 @@ tbl=src[src.index('BULLET_TABLE gBulTbl[]'):src.index('void SetBullet')];rows=[]
 for line in tbl.splitlines():
  if line.strip().startswith('{') and re.search(r'\d',line):rows.append('new int[]{'+','.join(re.findall(r'0x[\da-fA-F]+|\d+',line))+'}')
 fields.append('public static readonly int[][] BulletTable={'+','.join(rows)+'};')
-out='// Generated from CSE2/src/Bullet.cpp. See CSE2/LICENCE.txt.\nnamespace NewGame.CaveStory { public sealed partial class OpeningCombat { public sealed partial class Shot {\n'+'\n'.join(fields+methods)+'\npublic void StepSource(){switch(Weapon){case 1:if(Level==1)ActFrontia1();else ActFrontia2(Level);break;case 2:ActPoleStar(Level);break;case 10:ActSuperMissile(Level);break;case 11:ActSuperBom(Level);break;case 3:ActFireBall(Level);break;case 4:ActMachineGun(Level);break;case 5:ActMissile(Level);break;case 6:ActBom(Level);break;case 8:ActEdge();break;case 9:if(Level==1)ActSword1();else if(Level==2)ActSword2();else ActSword3();break;}}\n}}}\n'
-(root/'newgame/Assets/Scripts/CaveStory/Gameplay/OriginalProgressionBullets.cs').write_text(out)
+out='// Generated from CSE2/src/Bullet.cpp. See CSE2/LICENCE.txt.\nnamespace NewGame.CaveStory { public sealed partial class OpeningCombat { public sealed partial class Shot {\n'+'\n'.join(fields+methods)+'\npublic void StepSource(){switch(Weapon){case 12:ActNemesis(Level);break;case 15:ActNemesis(1);break;case 1:if(Level==1)ActFrontia1();else ActFrontia2(Level);break;case 2:ActPoleStar(Level);break;case 10:ActSuperMissile(Level);break;case 11:ActSuperBom(Level);break;case 3:ActFireBall(Level);break;case 4:ActMachineGun(Level);break;case 5:ActMissile(Level);break;case 6:ActBom(Level);break;case 8:ActEdge();break;case 9:if(Level==1)ActSword1();else if(Level==2)ActSword2();else ActSword3();break;}}\n}}}\n'
+(root/'newgame/Assets/Scripts/CaveStory/Gameplay/OriginalProgressionBullets.cs').write_text('\n'.join(line.rstrip() for line in out.splitlines())+'\n')

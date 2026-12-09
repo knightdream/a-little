@@ -7,12 +7,13 @@ root=Path(__file__).resolve().parents[2]
 ids=[1,2,5,6,7,8,11,12,13,20,22,23,41,42,46,58,60,61,63,66,67,68,69,70,74,75,80,81,83,84,85,87,88,89]
 ids=sorted(set(ids+[15,16,17,79,147,148,149,150,151,192,193,4,9,14,21,24,26,27,28,29,31,33,34,35,36,38,40,44,45,47,48,49,50,51,53,54,55,56,57,78,82,86,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146]))
 ids=sorted(set(ids+list(range(152,220))+[18,25,32,39,43,52,73,259,271,272,334,335,336,347,349,359]))
+ids=sorted(set(ids+list(range(220,361))+[72,76,77]))
 fields=[];methods=[]
 src=(root/'CSE2/src/NpcAct140.cpp').read_text()
 for nm,body in re.findall(r'const RECT (grcKit[LR])\[21\] = \{(.*?)\};',src,re.S):
  fields.append('private static readonly Frame[] '+nm+'={'+','.join('new Frame('+v.strip()+')' for v in re.findall(r'\{([^{}]+)\}',body))+'};')
 for n in ids:
- source=root/f'CSE2/src/NpcAct{n//20*20:03}.cpp';s=source.read_text();m=re.search(r'void ActNpc%03d\(NPCHAR \*npc\)\s*\{'%n,s);s=s[m.end():s.index('\n}\n',m.end())]
+ source=root/f'CSE2/src/NpcAct{min(n//20*20,340):03}.cpp';s=source.read_text();m=re.search(r'void ActNpc%03d\(NPCHAR \*npc\)\s*\{'%n,s);s=s[m.end():s.index('\n}\n',m.end())]
  s=re.sub(r'// Fallthrough\s*(case\s+([^:]+):)',lambda m:'goto case '+m[2]+';\n'+m[1],s)
  s=re.sub(r'//[^\n]*','',s)
  def array(m):
@@ -69,6 +70,31 @@ for n in ids:
  s=s.replace('if (this.count1)','if (this.count1!=0)').replace('&& Random(0, 2))','&& Random(0, 2)!=0)')
  s=s.replace('((Game.Player.Flags & 8)!=0)!=0','(Game.Player.Flags & 8)!=0').replace('gMap.length','Game.Map.Data.Height')
  s=s.replace('gMap.width','Game.Map.Data.Width').replace('if (gMC.shock)','if (Game.PlayerInvincible)').replace(', 0, 0, 0, 0, 0);', ', 0, 0, 0, null, 0);')
+ s=s.replace('gBoss[','Game.BossParts[').replace('gMC.hit.bottom','4096').replace('gMC.hit.top','4096').replace('gMC.hit.front','2560').replace('gMC.hit.back','2560')
+ s=re.sub(r'(Game.Player.Flags & [1248])(?= &&)',r'(\1)!=0',s)
+ s=s.replace('|| gSuperXpos)', '|| gSuperXpos!=0)').replace('Game.BossParts[0].ani_no &&','Game.BossParts[0].ani_no!=0 &&')
+ s=s.replace('gMC.up','Game.AimingUp').replace('gMC.down','Game.AimingDown').replace('g_GameFlags & 2 &&','!Game.Script.Active &&').replace('gKeyTrg & gKeyShot','Game.ShotPressed')
+ s=s.replace('(void)this;', '').replace('static int flash;', '').replace('int direct;', 'int direct=0;')
+ if n==302:
+  a=s.index('for (n = 0xAA;');b=s.index('\n\t\t\t}',a)
+  s=s[:a]+"""this.pNpc=Game.Actors.Find(a=>a.Alive&&a.Event==this.direct);
+                if(this.pNpc==null){Remove();break;}"""+s[b:]
+  s=s.replace('this.pNpc = gBoss;','this.pNpc = Game.BossParts?[0];if(this.pNpc==null){Remove();break;}')
+ s=re.sub(r'(?<!\()(Game.Player.Flags & 2)(?= \|\||\))',r'(\1)!=0',s)
+ s=s.replace('if (Game.Equipment & EQUIP_BOOSTER_2_0)','if ((Game.Equipment & 32)!=0)').replace('&& this.shock)','&& this.shock!=0)').replace('if (this.pNpc.ani_no)','if (this.pNpc.ani_no!=0)').replace('if (this.bits & NPC_SHOOTABLE)','if ((this.bits & NPC_SHOOTABLE)!=0)')
+ s=s.replace(', 0, 0x100);', ', null, 0x100);')
+ s=s.replace('int x, y, direct;', 'int x=0,y=0,direct=0;').replace('int x, y, dir, pri;', 'int x=0,y=0,dir=0,pri=0;')
+ s=s.replace('int xm, ym, x, y, direct;', 'int xm=0,ym=0,x=0,y=0,direct=0;').replace('int pri, dir;', 'int pri=0,dir=0;').replace('int dir, pri;', 'int dir=0,pri=0;')
+ s=s.replace('this.surf = SURFACE_ID_LEVEL_SPRITESET_1;', 'sheet="Npcs/"+Game.Map.Stage.npc1;')
+ if n in [250,282]:
+  # These original terminal switch cases omit a redundant C++ break.
+  a=s.index('switch (this.act_no)');depth=0;end=None
+  for i in range(s.index('{',a),len(s)):
+   if s[i]=='{':depth+=1
+   if s[i]=='}':
+    depth-=1
+    if depth==0:end=i;break
+  s=s[:end]+'break;\n'+s[end:]
  methods.append('private void Act'+str(n)+'()\n{'+s+'\n}')
 header='''// State machines translated from CSE2/src/NpcAct*.cpp. Original code: Daisuke Amaya.
 // See CSE2/LICENCE.txt. Regenerate with Tools/port_village_actors.py; validate in Play Mode.
@@ -76,5 +102,5 @@ namespace NewGame.CaveStory { public sealed partial class StageActor {
 '''
 dispatch='public static bool HasPort(int type){switch(type){'+''.join('case '+str(n)+':' for n in ids)+'return true;default:return false;}}\n'
 dispatch+='private void RunPort(){switch(Type){'+''.join(f'case {n}:Act{n}();break;' for n in ids)+'}}\n'
-(root/'newgame/Assets/Scripts/CaveStory/Gameplay/OriginalActorBehaviors.cs').write_text(header+'\n'.join(fields)+dispatch+'\n'.join(methods)+'}}\n')
+(root/'newgame/Assets/Scripts/CaveStory/Gameplay/OriginalActorBehaviors.cs').write_text('\n'.join(line.rstrip() for line in (header+'\n'.join(fields)+dispatch+'\n'.join(methods)+'}}\n').splitlines())+'\n')
 print('Generated',len(ids),'actor state machines')

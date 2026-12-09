@@ -90,6 +90,9 @@ namespace NewGame.CaveStory
         public void Draw()
         {
             if(Renderer==null)return;Renderer.enabled=Alive;if(!Alive)return;
+            // Dormant boss parts sit above the map in ending scenes whose atlas has no boss frames.
+            // The original blitter clips these off-screen parts before sampling their source rectangle.
+            if(IsStageBoss&&y+view.bottom<0){Renderer.enabled=false;return;}
             int sx=0,sy=0,w=16,h=16;
             if(IsStageBoss||HasPort(Type)){sx=rect.left;sy=rect.top;w=rect.right-rect.left;h=rect.bottom-rect.top;if(w<=0||h<=0){Renderer.enabled=false;return;}}
             else switch(Type)

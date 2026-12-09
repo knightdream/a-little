@@ -1,5 +1,9 @@
 // Generated from CSE2/src/Bullet.cpp. See CSE2/LICENCE.txt.
 namespace NewGame.CaveStory { public sealed partial class OpeningCombat { public sealed partial class Shot {
+static readonly StageActor.Frame[] Nemesis_rcL={new StageActor.Frame(0, 112, 32, 128),new StageActor.Frame(0, 128, 32, 144)};
+static readonly StageActor.Frame[] Nemesis_rcU={new StageActor.Frame(32, 112, 48, 144),new StageActor.Frame(48, 112, 64, 144)};
+static readonly StageActor.Frame[] Nemesis_rcR={new StageActor.Frame(64, 112, 96, 128),new StageActor.Frame(64, 128, 96, 144)};
+static readonly StageActor.Frame[] Nemesis_rcD={new StageActor.Frame(96, 112, 112, 144),new StageActor.Frame(112, 112, 128, 144)};
 static readonly StageActor.Frame[] Frontia1_rcLeft={new StageActor.Frame(136, 80, 152, 80),new StageActor.Frame(120, 80, 136, 96),new StageActor.Frame(136, 64, 152, 80),new StageActor.Frame(120, 64, 136, 80)};
 static readonly StageActor.Frame[] Frontia1_rcRight={new StageActor.Frame(120, 64, 136, 80),new StageActor.Frame(136, 64, 152, 80),new StageActor.Frame(120, 80, 136, 96),new StageActor.Frame(136, 80, 152, 80)};
 static readonly StageActor.Frame[] Frontia2_rect={new StageActor.Frame(192, 16, 208, 32),new StageActor.Frame(208, 16, 224, 32),new StageActor.Frame(224, 16, 240, 32)};
@@ -29,6 +33,100 @@ static readonly StageActor.Frame[] Sword3_rcDown={new StageActor.Frame(296, 48, 
 static readonly StageActor.Frame[] Edge_rcLeft={new StageActor.Frame(0, 64, 24, 88),new StageActor.Frame(24, 64, 48, 88),new StageActor.Frame(48, 64, 72, 88),new StageActor.Frame(72, 64, 96, 88),new StageActor.Frame(96, 64, 120, 88)};
 static readonly StageActor.Frame[] Edge_rcRight={new StageActor.Frame(0, 88, 24, 112),new StageActor.Frame(24, 88, 48, 112),new StageActor.Frame(48, 88, 72, 112),new StageActor.Frame(72, 88, 96, 112),new StageActor.Frame(96, 88, 120, 112)};
 public static readonly int[][] BulletTable={new int[]{0,0,0,0,0,0,0,0,0,0,0,0},new int[]{4,1,20,36,4,4,2,2,8,8,8,8},new int[]{6,1,23,36,4,4,2,2,8,8,8,8},new int[]{8,1,30,36,4,4,2,2,8,8,8,8},new int[]{1,1,8,32,6,6,2,2,8,8,8,8},new int[]{2,1,12,32,6,6,2,2,8,8,8,8},new int[]{4,1,16,32,6,6,2,2,8,8,8,8},new int[]{2,2,100,8,8,16,4,2,8,8,8,8},new int[]{3,2,100,8,4,4,4,2,8,8,8,8},new int[]{3,2,100,8,4,4,4,2,8,8,8,8},new int[]{2,1,20,32,2,2,2,2,8,8,8,8},new int[]{4,1,20,32,2,2,2,2,8,8,8,8},new int[]{6,1,20,32,2,2,2,2,8,8,8,8},new int[]{0,10,50,40,2,2,2,2,8,8,8,8},new int[]{0,10,70,40,4,4,4,4,8,8,8,8},new int[]{0,10,90,40,4,4,0,0,8,8,8,8},new int[]{1,100,100,20,16,16,0,0,0,0,0,0},new int[]{1,100,100,20,16,16,0,0,0,0,0,0},new int[]{1,100,100,20,16,16,0,0,0,0,0,0},new int[]{1,1,20,8,2,2,2,2,4,4,4,4},new int[]{2,1,20,8,2,2,2,2,4,4,4,4},new int[]{2,1,20,8,4,4,4,4,4,4,4,4},new int[]{3,1,32,32,2,2,2,2,4,4,4,4},new int[]{0,100,0,36,8,8,8,8,12,12,12,12},new int[]{127,1,2,4,8,4,8,4,0,0,0,0},new int[]{15,1,30,36,8,8,4,2,8,8,8,8},new int[]{6,3,18,36,10,10,4,2,12,12,12,12},new int[]{1,100,30,36,6,6,4,4,12,12,12,12},new int[]{0,10,30,40,2,2,2,2,8,8,8,8},new int[]{0,10,40,40,4,4,4,4,8,8,8,8},new int[]{0,10,40,40,4,4,0,0,8,8,8,8},new int[]{2,100,100,20,12,12,0,0,0,0,0,0},new int[]{2,100,100,20,12,12,0,0,0,0,0,0},new int[]{2,100,100,20,12,12,0,0,0,0,0,0},new int[]{4,4,20,32,4,4,3,3,8,8,24,8},new int[]{4,2,20,32,2,2,2,2,8,8,24,8},new int[]{1,1,20,32,2,2,2,2,8,8,24,8},new int[]{4,4,30,64,6,6,3,3,8,8,8,8},new int[]{8,8,30,64,6,6,3,3,8,8,8,8},new int[]{12,12,30,64,6,6,3,3,8,8,8,8},new int[]{3,100,30,32,6,6,3,3,4,4,4,4},new int[]{6,100,30,32,6,6,3,3,4,4,4,4},new int[]{11,100,30,32,6,6,3,3,4,4,4,4},new int[]{4,4,20,32,4,4,3,3,8,8,24,8},new int[]{0,4,4,4,0,0,0,0,0,0,0,0},new int[]{1,1,1,36,1,1,1,1,1,1,1,1}};
+void ActNemesis(int level){
+	if (++this.count1 > this.life_count)
+	{
+		this.cond = 0;
+		SetCaret(this.x, this.y, CARET_SHOOT, DIR_LEFT);
+		return;
+	}
+
+	if (this.act_no == 0)
+	{
+		this.act_no = 1;
+		this.count1 = 0;
+
+		switch (this.direct)
+		{
+			case DIR_LEFT:
+				this.xm = -0x1000;
+				break;
+			case DIR_UP:
+				this.ym = -0x1000;
+				break;
+			case DIR_RIGHT:
+				this.xm = 0x1000;
+				break;
+			case DIR_DOWN:
+				this.ym = 0x1000;
+				break;
+		}
+
+		switch (level)
+		{
+			case 3:
+				this.xm /= 3;
+				this.ym /= 3;
+				break;
+		}
+	}
+	else
+	{
+		if (level == 1 && this.count1 % 4 == 1)
+		{
+			switch (this.direct)
+			{
+				case DIR_LEFT:
+					SetNpChar(4, this.x, this.y, -0x200, Random(-0x200, 0x200), DIR_RIGHT, null, 0x100);
+					break;
+				case DIR_UP:
+					SetNpChar(4, this.x, this.y, Random(-0x200, 0x200), -0x200, DIR_RIGHT, null, 0x100);
+					break;
+				case DIR_RIGHT:
+					SetNpChar(4, this.x, this.y, 0x200, Random(-0x200, 0x200), DIR_RIGHT, null, 0x100);
+					break;
+				case DIR_DOWN:
+					SetNpChar(4, this.x, this.y, Random(-0x200, 0x200), 0x200, DIR_RIGHT, null, 0x100);
+					break;
+			}
+		}
+
+		this.x += this.xm;
+		this.y += this.ym;
+	}
+
+	if (++this.ani_no > 1)
+		this.ani_no = 0;
+
+
+
+
+
+
+
+
+
+	switch (this.direct)
+	{
+		case DIR_LEFT:
+			this.rect = Nemesis_rcL[this.ani_no];
+			break;
+		case DIR_UP:
+			this.rect = Nemesis_rcU[this.ani_no];
+			break;
+		case DIR_RIGHT:
+			this.rect = Nemesis_rcR[this.ani_no];
+			break;
+		case DIR_DOWN:
+			this.rect = Nemesis_rcD[this.ani_no];
+			break;
+	}
+
+	this.rect.top += ((level - 1) / 2) * 32;
+	this.rect.bottom += ((level - 1) / 2) * 32;
+	this.rect.left += ((level - 1) % 2) * 128;
+	this.rect.right += ((level - 1) % 2) * 128;
+}
 void ActFrontia1(){
 	if (++this.count1 > this.life_count)
 	{
@@ -73,9 +171,9 @@ void ActFrontia1(){
 	if (this.ani_no > 3)
 		this.ani_no = 0;
 
-	
 
-	
+
+
 
 	if (this.direct == DIR_LEFT)
 		this.rect = Frontia1_rcLeft[this.ani_no];
@@ -83,7 +181,7 @@ void ActFrontia1(){
 		this.rect = Frontia1_rcRight[this.ani_no];
 }
 void ActFrontia2(int level){
-	
+
 
 	if (++this.count1 > this.life_count)
 	{
@@ -194,7 +292,7 @@ void ActFrontia2(int level){
 	if (this.ani_no > 2)
 		this.ani_no = 0;
 
-	
+
 
 	this.rect = Frontia2_rect[this.ani_no];
 
@@ -206,7 +304,7 @@ void ActFrontia2(int level){
 void ActSuperMissile(int level){
 	bool bHit;
 
-	
+
 
 	if (++this.count1 > this.life_count)
 	{
@@ -384,9 +482,9 @@ case 1:
 		}
 	}
 
-	
 
-	
+
+
 
 	switch (level)
 	{
@@ -457,7 +555,7 @@ void ActPoleStar(int level){
 	{
 		this.act_no = 1;
 
-		
+
 		switch (this.direct)
 		{
 			case DIR_LEFT:
@@ -474,7 +572,7 @@ void ActPoleStar(int level){
 				break;
 		}
 
-		
+
 		switch (level)
 		{
 			case 1:
@@ -515,18 +613,18 @@ void ActPoleStar(int level){
 	}
 	else
 	{
-		
+
 		this.x += this.xm;
 		this.y += this.ym;
 	}
 
-	
 
-	
 
-	
 
-	
+
+
+
+
 	switch (level)
 	{
 		case 1:
@@ -646,13 +744,13 @@ void ActFireBall(int level){
 			PlaySoundObject(34, SOUND_MODE_PLAY);
 	}
 
-	
 
-	
 
-	
 
-	
+
+
+
+
 
 	++this.ani_no;
 
@@ -685,11 +783,11 @@ void ActFireBall(int level){
 void ActMachineGun(int level){
 	int move=0;
 
-	
 
-	
 
-	
+
+
+
 
 	if (++this.count1 > this.life_count)
 	{
@@ -766,7 +864,7 @@ void ActMachineGun(int level){
 void ActMissile(int level){
 	bool bHit;
 
-	
+
 
 	if (++this.count1 > this.life_count)
 	{
@@ -939,11 +1037,11 @@ case 1:
 		}
 	}
 
-	
 
-	
 
-	
+
+
+
 
 	switch (level)
 	{
@@ -1044,9 +1142,9 @@ void ActSword1(){
 		this.y += this.ym;
 	}
 
-	
 
-	
+
+
 
 	if (++this.ani_wait > 1)
 	{
@@ -1102,9 +1200,9 @@ void ActSword2(){
 		this.y += this.ym;
 	}
 
-	
 
-	
+
+
 
 	if (++this.ani_wait > 1)
 	{
@@ -1121,13 +1219,13 @@ void ActSword2(){
 		this.rect = Sword2_rcRight[this.ani_no];
 }
 void ActSword3(){
-	
 
-	
 
-	
 
-	
+
+
+
+
 
 	switch (this.act_no)
 	{
@@ -1260,21 +1358,21 @@ case 1:
 			{
 				this.cond = 0;
 			#if true
-				return;	
+				return;
 			#endif
 			}
 
 			break;
 	}
 
-	
 
-	
+
+
 
 	if (this.direct == DIR_LEFT)
 		this.rect = Edge_rcLeft[this.ani_no];
 	else
 		this.rect = Edge_rcRight[this.ani_no];
 }
-public void StepSource(){switch(Weapon){case 1:if(Level==1)ActFrontia1();else ActFrontia2(Level);break;case 2:ActPoleStar(Level);break;case 10:ActSuperMissile(Level);break;case 11:ActSuperBom(Level);break;case 3:ActFireBall(Level);break;case 4:ActMachineGun(Level);break;case 5:ActMissile(Level);break;case 6:ActBom(Level);break;case 8:ActEdge();break;case 9:if(Level==1)ActSword1();else if(Level==2)ActSword2();else ActSword3();break;}}
+public void StepSource(){switch(Weapon){case 12:ActNemesis(Level);break;case 15:ActNemesis(1);break;case 1:if(Level==1)ActFrontia1();else ActFrontia2(Level);break;case 2:ActPoleStar(Level);break;case 10:ActSuperMissile(Level);break;case 11:ActSuperBom(Level);break;case 3:ActFireBall(Level);break;case 4:ActMachineGun(Level);break;case 5:ActMissile(Level);break;case 6:ActBom(Level);break;case 8:ActEdge();break;case 9:if(Level==1)ActSword1();else if(Level==2)ActSword2();else ActSword3();break;}}
 }}}

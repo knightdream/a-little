@@ -1,0 +1,12 @@
+PASS MaPignon initial HP 300, source AI states 110,120,130,140,200,210,220,221,300,301,310,320,330,331, vulnerable-component damage and original post-battle event.
+PASS RedDemon initial HP 300, source AI states 11,20,21,22,10, vulnerable-component damage and original post-battle event.
+PASS Misery initial HP 500, source AI states 101,110,111,112,150,151,160,161,100, vulnerable-component damage and original post-battle event.
+PASS Doctor initial HP 300, source AI states 20,100,101,102,103,10, vulnerable-component damage and original post-battle event.
+PASS MuscleDoctor initial HP 300, source AI states 8,10,11,40,41,16,17,18,100,101,102,103,30,31,32,15, vulnerable-component damage and original post-battle event.
+PASS UndeadCore initial HP 700, source AI states 211,200,201, vulnerable-component damage and original post-battle event.
+PASS plantation key/capture/letter/password/mask/sprinkler/controller/rocket and final cave/main boss chain.
+PASS HeavyPress initial HP 700, source AI states 101, vulnerable-component damage and original post-battle event.
+PASS BallosHuman initial HP 1000, source AI states 11,100,111,200,202,210,211,201,203,220,230,231,232,242,110, vulnerable-component damage and original post-battle event.
+PASS BallosRolling initial HP 800, source AI states 203,204,201, vulnerable-component damage and original post-battle event.
+PASS BallosFinal initial HP 1200, source AI states 311,312,313,314, vulnerable-component damage and original post-battle event.
+PASS PLANTATION_ENDGAME_OK. Original event branches and AI damage windows with controlled trigger positions and increased HP; not a human keyboard full traversal or frame-perfect comparison.

@@ -10,6 +10,7 @@ namespace NewGame.CaveStory
         public bool polarStar;
         public int[] flags,items,seenScenes;
         public WeaponState[] weapons;public int selectedWeapon=2;
+        public int trialTicks;
         public int equipment,weaponLevel=1,weaponExperience;
         public TeleportPermission[] teleports;
     }
@@ -20,7 +21,7 @@ namespace NewGame.CaveStory
         {
             if(data==null||data.version!=1||string.IsNullOrEmpty(data.stage)||data.maxHealth<1||data.maxHealth>999||data.health<1||data.health>data.maxHealth||(data.direction!=0&&data.direction!=2))throw new InvalidDataException("Unsupported or invalid opening save");
             if(data.weaponLevel<0||data.weaponLevel>3||data.weaponExperience<0||data.weaponExperience>200)throw new InvalidDataException("Invalid weapon progress");
-            if(data.weapons!=null){var ids=new System.Collections.Generic.HashSet<int>();foreach(var savedWeapon in data.weapons)if(savedWeapon==null||!ids.Add(savedWeapon.id)||(savedWeapon.id!=1&&savedWeapon.id!=10&&savedWeapon.id!=2&&savedWeapon.id!=3&&savedWeapon.id!=4&&savedWeapon.id!=5&&savedWeapon.id!=9)||savedWeapon.level<1||savedWeapon.level>3||savedWeapon.experience<0||savedWeapon.experience>200||savedWeapon.ammo<0||savedWeapon.ammo>savedWeapon.capacity||savedWeapon.capacity<0||savedWeapon.capacity>999)throw new InvalidDataException("Invalid saved weapon");}
+            if(data.weapons!=null){var ids=new System.Collections.Generic.HashSet<int>();foreach(var savedWeapon in data.weapons)if(savedWeapon==null||!ids.Add(savedWeapon.id)||(savedWeapon.id!=12&&savedWeapon.id!=1&&savedWeapon.id!=10&&savedWeapon.id!=2&&savedWeapon.id!=3&&savedWeapon.id!=4&&savedWeapon.id!=5&&savedWeapon.id!=9)||savedWeapon.level<1||savedWeapon.level>3||savedWeapon.experience<0||savedWeapon.experience>200||savedWeapon.ammo<0||savedWeapon.ammo>savedWeapon.capacity||savedWeapon.capacity<0||savedWeapon.capacity>999)throw new InvalidDataException("Invalid saved weapon");}
             StageEntry stage;
             try{stage=StageCatalog.Find(data.stage);}catch(ArgumentException){throw new InvalidDataException("Unknown saved stage");}
             var map=new MapData(Resources.Load<TextAsset>("CaveStory/Maps/"+stage.map).bytes,Resources.Load<TextAsset>("CaveStory/Tilesets/"+stage.tileset).bytes);

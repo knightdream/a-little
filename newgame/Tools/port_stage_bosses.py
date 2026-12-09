@@ -1,9 +1,9 @@
-"""Port six original stage bosses, including component hitboxes and damage routing."""
+"""Port all nine original stage bosses, including component hitboxes and damage routing."""
 from pathlib import Path
 import re
 root=Path(__file__).resolve().parents[2]
 constants={}
-for path in ['CommonDefines.h','NpChar.h','BossFrog.cpp','BossX.cpp','BossAlmo1.cpp','BossIronH.cpp','BossTwinD.cpp']:
+for path in ['CommonDefines.h','NpChar.h','BossFrog.cpp','BossX.cpp','BossAlmo1.cpp','BossIronH.cpp','BossTwinD.cpp','BossAlmo2.cpp','BossPress.cpp','BossBallos.cpp']:
  s=(root/'CSE2/src'/path).read_text();s=re.sub(r'//[^\n]*','',s)
  for enum in re.findall(r'enum\s+\w+\s*\{(.*?)\}',s,re.S):
   value=-1
@@ -15,9 +15,9 @@ for path in ['CommonDefines.h','NpChar.h','BossFrog.cpp','BossX.cpp','BossAlmo1.
    else:value+=1
    constants[name]=value
 methods=[];fields=[]
-for filename in ['BossOhm.cpp','BossFrog.cpp','BossX.cpp','BossAlmo1.cpp','BossIronH.cpp','BossTwinD.cpp']:
+for filename in ['BossOhm.cpp','BossFrog.cpp','BossX.cpp','BossAlmo1.cpp','BossIronH.cpp','BossTwinD.cpp','BossAlmo2.cpp','BossPress.cpp','BossBallos.cpp']:
  source=(root/'CSE2/src'/filename).read_text()
- for m in re.finditer(r'(?:static )?void (\w+)\((void|NPCHAR \*npc)\)\s*\{',source):
+ for m in re.finditer(r'(?:static )?void (\w+)\((void|NPCHAR \*npc)\)(?:\s*//[^\n]*)?\s*\{',source):
   s=source[m.end():source.index('\n}',m.end())];name=m[1]
   falls=re.findall(r'// Fallthrough\s*case\s+([^:]+):',s)
   s=re.sub(r'// Fallthrough\s*(case\s+([^:]+):)',lambda m:'goto case '+m[2]+';\n'+m[1],s)
@@ -49,7 +49,10 @@ for filename in ['BossOhm.cpp','BossFrog.cpp','BossX.cpp','BossAlmo1.cpp','BossI
   s=s.replace('->','.').replace('BOOL','bool').replace('FALSE','false').replace('int x, y, direct;', 'int x=0, y=0, direct=0;')
   s=re.sub(r'(Game\.BossParts\[[^]]+\]\.shock)(?=\))',r'\1!=0',s)
   s=re.sub(r'((?:\+\+flash|flash\+\+|npc\.act_wait) / 2 % 2)(?=\))',r'\1 != 0',s)
+  s=s.replace('flash / 2 % 2)', 'flash / 2 % 2 != 0)').replace('npc.act_wait / 3 % 2)', 'npc.act_wait / 3 % 2 != 0)')
   s=s.replace('if (npc.act_wait % 16)', 'if (npc.act_wait % 16 != 0)')
+  s=s.replace('#ifndef FIX_BUGS','#if !FIX_BUGS').replace('#ifdef FIX_MAJOR_BUGS','#if true').replace('static int life;', '')
+  if name=='ActBossChar_Undead':s=re.sub(r'(?<!\.)\blife\b','undeadPreviousLife',s)
   methods.append('private void '+name+'('+('StageActor npc' if m[2]!='void' else '')+'){'+s+'\n}')
-out='// Generated from CSE2 BossOhm/BossFrog/BossX/BossAlmo1/BossIronH/BossTwinD.cpp. See CSE2/LICENCE.txt.\nnamespace NewGame.CaveStory { public sealed partial class StageActor {\n'+'\n'.join(fields+methods)+'\npublic void StepBossSource(int kind){if(kind==1)ActBossChar_Omega();else if(kind==2)ActBossChar_Frog();else if(kind==3)ActBossChar_MonstX();else if(kind==4)ActBossChar_Core();else if(kind==5)ActBossChar_Ironhead();else if(kind==6)ActBossChar_Twin();}\n}}\n'
-(root/'newgame/Assets/Scripts/CaveStory/Gameplay/OriginalStageBosses.cs').write_text(out)
+out='// Generated from CSE2 BossOhm/BossFrog/BossX/BossAlmo1/BossIronH/BossTwinD/BossAlmo2/BossPress/BossBallos.cpp. See CSE2/LICENCE.txt.\nnamespace NewGame.CaveStory { public sealed partial class StageActor {\n'+'\n'.join(fields+methods)+'\npublic void StepBossSource(int kind){if(kind==1)ActBossChar_Omega();else if(kind==2)ActBossChar_Frog();else if(kind==3)ActBossChar_MonstX();else if(kind==4)ActBossChar_Core();else if(kind==5)ActBossChar_Ironhead();else if(kind==6)ActBossChar_Twin();else if(kind==7)ActBossChar_Undead();else if(kind==8)ActBossChar_Press();else if(kind==9)ActBossChar_Ballos();}\n}}\n'
+(root/'newgame/Assets/Scripts/CaveStory/Gameplay/OriginalStageBosses.cs').write_text('\n'.join(line.rstrip() for line in out.splitlines())+'\n')

@@ -12,10 +12,10 @@ namespace NewGame.CaveStory
         private int rechargeTicks;
         public bool HasWeapon(int id)=>id==2?HasPolarStar:Weapons.Exists(w=>w.id==id);
         public bool HasSelectedWeapon=>HasWeapon(SelectedWeapon);
-        public static string WeaponName(int id)=>id==1?"Snake":id==10?"Super Missile":id==2?"Polar Star":id==3?"Fireball":id==4?"Machine Gun":id==5?"Missile Launcher":id==9?"Blade":"Weapon";
+        public static string WeaponName(int id)=>id==12?"Nemesis":id==1?"Snake":id==10?"Super Missile":id==2?"Polar Star":id==3?"Fireball":id==4?"Machine Gun":id==5?"Missile Launcher":id==9?"Blade":"Weapon";
         public bool GiveWeapon(int id,int ammo)
         {
-            if(id!=1&&id!=10&&id!=2&&id!=3&&id!=4&&id!=5&&id!=9)return false;
+            if(id!=12&&id!=1&&id!=10&&id!=2&&id!=3&&id!=4&&id!=5&&id!=9)return false;
             if(id==2)HasPolarStar=true;
             var w=Weapons.Find(a=>a.id==id);if(w==null){w=new WeaponState{id=id};Weapons.Add(w);}w.capacity+=ammo;w.ammo=w.capacity;
             if(!HasSelectedWeapon)SelectWeapon(id);return true;
@@ -35,7 +35,7 @@ namespace NewGame.CaveStory
         private void StoreWeaponProgress(){var w=Weapons.Find(a=>a.id==SelectedWeapon);if(w!=null){w.level=WeaponLevel;w.experience=WeaponExperience;}}
         public void RefillWeapons(){foreach(var w in Weapons)w.ammo=w.capacity;}
         public bool SpendAmmo(){var w=Weapons.Find(a=>a.id==SelectedWeapon);if(w==null||w.capacity==0)return true;if(w.ammo==0)return false;w.ammo--;return true;}
-        public int ExperienceThreshold(int level)=>SelectedWeapon==1?new[]{30,40,16}[level-1]:SelectedWeapon==10?new[]{30,60,10}[level-1]:SelectedWeapon==3?new[]{10,20,20}[level-1]:SelectedWeapon==4?new[]{30,40,10}[level-1]:SelectedWeapon==5?new[]{10,20,10}[level-1]:SelectedWeapon==9?new[]{30,60,0}[level-1]:new[]{10,20,10}[level-1];
+        public int ExperienceThreshold(int level)=>SelectedWeapon==12?1:SelectedWeapon==1?new[]{30,40,16}[level-1]:SelectedWeapon==10?new[]{30,60,10}[level-1]:SelectedWeapon==3?new[]{10,20,20}[level-1]:SelectedWeapon==4?new[]{30,40,10}[level-1]:SelectedWeapon==5?new[]{10,20,10}[level-1]:SelectedWeapon==9?new[]{30,60,0}[level-1]:new[]{10,20,10}[level-1];
         private void StepWeaponRecharge(bool held)
         {
             if(SelectedWeapon!=4)return;if(held){rechargeTicks=0;return;}

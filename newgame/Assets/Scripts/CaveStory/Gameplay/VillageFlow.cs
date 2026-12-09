@@ -20,7 +20,7 @@ namespace NewGame.CaveStory
         public readonly Dictionary<int,int> Teleports=new Dictionary<int,int>();
         private int pendingEvent=-1;
         public bool TeleportMenu {get;private set;}
-        public StageActor Boss=>stageBossBar&&BossParts!=null&&BossParts[0].Alive&&BossParts[0].life>0?BossParts[0]:Actors.Find(a=>a.Alive&&a.life>0&&a.Event==BossEvent&&(a.Type==36||a.Type==68||a.Type==88||a.Type==118||a.Type==140||a.Type==160||a.Type==169));
+        public StageActor Boss=>stageBossBar&&BossParts!=null&&BossParts[0].Alive&&BossParts[0].life>0?BossParts[0]:Actors.Find(a=>a.Alive&&a.life>0&&a.Event==BossEvent&&(a.bits&512)!=0);
         public void QueueEvent(int ev){if(pendingEvent<0)pendingEvent=ev;}
         public void ResolvePendingEvent(){if(pendingEvent>=0&&!Script.Active){int ev=pendingEvent;pendingEvent=-1;StartEvent(ev);}}
         public StageActor SpawnActor(int type,int x,int y,int vx,int vy,int direction)

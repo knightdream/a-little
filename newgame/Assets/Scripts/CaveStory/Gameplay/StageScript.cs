@@ -8,11 +8,13 @@ namespace NewGame.CaveStory
     public sealed class StageScript
     {
         private readonly OpeningGame game;
-        private string text="",message="";
+        private string text="",message="",resourceOverride;
+        public void StartItem(int id){Stop();resourceOverride="CaveStory/ArmsItem";Start(6000+id);Tick();}
         private int pos,wait,choice=-1;private readonly int[] numbers=new int[4];private bool waitGround;
         public bool WorldFrozen {get;private set;}
         public bool Active {get;private set;}
         public bool Waiting {get;private set;}
+        public bool ChoicePending=>Waiting&&choice>=0;
         public string Error {get;private set;}
         public StageScript(OpeningGame game){this.game=game;}
         public static string Decode(byte[] bytes)
@@ -22,10 +24,10 @@ namespace NewGame.CaveStory
             for(int i=0;i<copy.Length;i++)if(i!=mid)copy[i]=unchecked((byte)(copy[i]-key));
             return Encoding.ASCII.GetString(copy);
         }
-        public void Stop(){Active=Waiting=false;wait=0;message="";choice=-1;waitGround=false;}
+        public void Stop(){resourceOverride=null;Active=Waiting=false;wait=0;message="";choice=-1;waitGround=false;}
         public void Start(int ev)
         {
-            string source=Decode(Resources.Load<TextAsset>("CaveStory/Maps/"+game.Map.MapName+"_tsc").bytes);
+            string source=Decode(Resources.Load<TextAsset>(resourceOverride??("CaveStory/Maps/"+game.Map.MapName+"_tsc")).bytes);
             var m=Regex.Match(source,@"(?m)^#"+ev.ToString("D4")+@"\s*");
             if(!m.Success){source=Decode(Resources.Load<TextAsset>("CaveStory/Head").bytes);m=Regex.Match(source,@"(?m)^#"+ev.ToString("D4")+@"\s*");}
             if(!m.Success){Fail("Missing event #"+ev);return;}
@@ -33,6 +35,7 @@ namespace NewGame.CaveStory
         }
         public void Resume(bool yes)
         {
+            if(resourceOverride!=null&&choice<0&&pos>=text.Length){Stop();return;}
             Waiting=false;
             if(choice>=0){int ev=choice;choice=-1;if(!yes)Start(ev);}
         }
@@ -72,7 +75,14 @@ namespace NewGame.CaveStory
                     case "FOB":game.FocusBoss(A(0));break;
                     case "UNI":game.MovementMode=A(0);break;
                     case "WAS":if((game.Player.Flags&8)==0){waitGround=true;return;}break;
-                    case "CSS":case "SSS":break;
+                    case "CSS":case "SSS":case "SPS":case "CPS":break;
+                    case "ZAM":game.ResetWeaponLevels();break;
+                    case "STC":game.RecordTime();break;
+                    case "XX1":game.EndingKind=A(0)==1?2:1;Waiting=true;game.ShowMessage(A(0)==1?"The island stops falling. Ballos's curse has ended.":"The island falls. You must escape with Sue.");break;
+                    case "CRE":game.BeginCredits();break;
+                    case "SIL":game.CreditIllustration=A(0);break;
+                    case "CIL":game.CreditIllustration=0;break;
+                    case "ESC":game.Restart();Stop();break;
                     case "FON":game.FocusActor(A(0));break;
                     case "FOM":game.FocusPlayer();break;
                     case "BSL":game.ShowBossBar(A(0));break;
@@ -102,7 +112,7 @@ namespace NewGame.CaveStory
                     case "CMP":game.Map.ChangeTile(A(0),A(1),(byte)A(2));break;
                     case "ML+":game.AddMaxHealth(A(0));break;
                     case "LI+":game.Heal(A(0));break;
-                    case "WAI":wait=A(0);break;
+                    case "WAI":if(resourceOverride!=null&&A(0)==9999){Waiting=true;game.ShowMessage(message.Trim());}else wait=A(0);break;
                     case "NOD":Waiting=true;game.ShowMessage(message.Trim());break;
                     case "YNJ":choice=A(0);Waiting=true;game.ShowMessage(message.Trim()+"\nYes: Z / No: Esc");break;
                     case "CLR":case "CLO":message="";break;
