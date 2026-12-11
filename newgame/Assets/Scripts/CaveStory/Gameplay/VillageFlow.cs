@@ -32,8 +32,8 @@ namespace NewGame.CaveStory
         public void AnimateActors(int ev,int state,int direction){foreach(var a in Actors)if(a.Alive&&a.Event==ev)a.Animate(state,direction);}
         public void StepScriptFrame()
         {
-            if(!Script.Active)return;
-            if(!Script.WorldFrozen){StepActors(false);if(!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();}}
+            if(Flow!=GameFlow.Playing||!Script.Active)return;
+            if(!Script.WorldFrozen){StepActors(false);if(Flow!=GameFlow.Playing)return;if(!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();}}
             Script.Tick();FollowCamera();Draw();
         }
         private void StepActors(bool collisions)

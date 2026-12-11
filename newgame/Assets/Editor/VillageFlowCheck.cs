@@ -67,7 +67,7 @@ namespace NewGame.Editor
             EditorApplication.update-=Tick;Directory.CreateDirectory(Output);
             try
             {
-                var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);
+                var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(g!=null&&g.Flow==GameFlow.Title)g.StartNewGame(false);g.SendMessage("OnApplicationFocus",false);
                 if(!continuous){g.HasPolarStar=true;g.Flags.UnionWith(new[]{301,302,320,321});g.Enter("Mimi",8,6);}
                 Talk(g,103);Check(g.Map.MapName=="Pool","Reservoir transfer");Talk(g,300);
                 Check(g.Items.Contains(4)&&g.Flags.Contains(370),"Locket not obtained");Touch(g,400);Talk(g,100);Check(g.Map.MapName=="Mimi","Reservoir exit");

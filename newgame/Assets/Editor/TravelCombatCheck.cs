@@ -42,7 +42,7 @@ namespace NewGame.Editor
             EditorApplication.update-=Tick;Directory.CreateDirectory(output);
             try
             {
-                var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);
+                var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(g!=null&&g.Flow==GameFlow.Title)g.StartNewGame(false);g.SendMessage("OnApplicationFocus",false);
                 Check(!g.HasPolarStar&&!g.Combat.Fire(2),"Unarmed shot");
                 Interact(g,10,3);Check(g.Map.MapName=="Cave"&&g.Player.X==37*8192,"Start to Cave");
                 int critters=g.Actors.Count(a=>a.Type==64),bats=g.Actors.Count(a=>a.Type==65);

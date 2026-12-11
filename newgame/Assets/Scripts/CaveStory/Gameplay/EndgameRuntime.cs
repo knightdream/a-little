@@ -31,7 +31,7 @@ namespace NewGame.CaveStory
   void DrawEndgameUI()
   {
    if((Equipment&256)!=0)GUI.Label(new Rect(Screen.width-180,50,175,24),"TIME "+(TrialTicks/50f).ToString("0.00"));
-   if(InventoryOpen){GUILayout.BeginArea(new Rect(Screen.width/2-180,Screen.height/2-200,360,400),GUI.skin.box);if(GUILayout.Button(ExtendedMovement?"New ORIGINAL game (resets current progress)":"New EXTENDED game (resets current progress)"))StartNewGame(!ExtendedMovement);GUILayout.Label("Inventory — select to inspect/use (I closes)");inventoryScroll=GUILayout.BeginScrollView(inventoryScroll);foreach(int id in Items.OrderBy(i=>i).ToArray())if(GUILayout.Button(ItemLabel(id)))UseItem(id);GUILayout.EndScrollView();GUILayout.EndArea();}
+   if(InventoryOpen){GUILayout.BeginArea(new Rect(Screen.width/2-180,Screen.height/2-200,360,400),GUI.skin.box);GUILayout.Label("Inventory — select to inspect/use (I closes)");inventoryScroll=GUILayout.BeginScrollView(inventoryScroll);foreach(int id in Items.OrderBy(i=>i).ToArray())if(GUILayout.Button(ItemLabel(id)))UseItem(id);GUILayout.EndScrollView();GUILayout.EndArea();}
    if(CreditsActive){GUI.BeginGroup(new Rect(Screen.width/2,0,Screen.width/2,Screen.height));float y=Screen.height-(Time.unscaledTime-creditsStart)*22;GUI.Label(new Rect(16,y,Screen.width/2-32,10000),creditText);GUI.EndGroup();}
    if(CreditIllustration>0){var t=Resources.Load<Texture2D>("CaveStory/Credits/Credit"+CreditIllustration.ToString("D2"));if(t!=null)GUI.DrawTexture(new Rect(0,Screen.height/4,Screen.width/2,Screen.height/2),t,ScaleMode.ScaleToFit);}
   }

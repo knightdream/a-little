@@ -1,0 +1,1 @@
+PASS ORIGINAL_MODE_OK: default original; identical 180-tick traces with/without Shift; extended sprint consumption; separate save paths; v2 mode/stamina roundtrip; legacy v1 remains extended; new-game mode switch clears quests. This proves extension isolation, not CSE2 frame-perfect physics.

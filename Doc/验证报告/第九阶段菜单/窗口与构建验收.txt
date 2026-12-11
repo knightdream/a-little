@@ -1,0 +1,5 @@
+PASS 2026-12-11 Unity 6000.0.28f1 macOS build: NEWGAME_MAC_BUILD_OK, exit 0.
+PASS native keyboard: New, Escape pause, restart confirmation defaults Cancel, cancel preserves play, resume, return-to-title confirmation, title, quit confirmation.
+PASS quit: menucheck app process absent after confirmation; user's A Little app remains running.
+PASS title screenshot saved as 标题窗口.png; default ORIGINAL, original title/Pixel art and Quote cursor visible.
+Scope: copied build with unique bundle identifier/name for isolated window control, same game code. No player save written. Death and save compatibility covered by OpeningMenuCheck, not a manual full campaign.

@@ -82,7 +82,7 @@ namespace NewGame.CaveStory
                     case "CRE":game.BeginCredits();break;
                     case "SIL":game.CreditIllustration=A(0);break;
                     case "CIL":game.CreditIllustration=0;break;
-                    case "ESC":game.Restart();Stop();break;
+                    case "ESC":game.ShowTitle();Stop();break;
                     case "FON":game.FocusActor(A(0));break;
                     case "FOM":game.FocusPlayer();break;
                     case "BSL":game.ShowBossBar(A(0));break;

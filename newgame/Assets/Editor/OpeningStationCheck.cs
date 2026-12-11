@@ -17,7 +17,7 @@ namespace NewGame.Editor
    string temp=Path.Combine(Path.GetTempPath(),"opening-save-check-"+Guid.NewGuid()+".json");
    try
    {
-    var game=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();Check(game!=null,"Missing game");
+    var game=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(game!=null&&game.Flow==GameFlow.Title)game.StartNewGame(false);Check(game!=null,"Missing game");
     Check(game.Stations.Count==2,"Station count");
     Check(game.Stations[0].Type==16&&game.Stations[0].X==15&&game.Stations[0].Y==7,"Save position");
     Check(game.Stations[1].Type==17&&game.Stations[1].X==14&&game.Stations[1].Y==7,"Refill position");

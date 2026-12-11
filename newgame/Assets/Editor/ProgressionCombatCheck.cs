@@ -16,7 +16,7 @@ namespace NewGame.Editor
   {
    if(!EditorApplication.isPlaying||Time.time<1){if(EditorApplication.timeSinceStartup>deadline)Finish(false,"Timeout");return;}EditorApplication.update-=Tick;
    try{
-    var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);g.AddMaxHealth(197);
+    var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(g!=null&&g.Flow==GameFlow.Title)g.StartNewGame(false);g.SendMessage("OnApplicationFocus",false);g.AddMaxHealth(197);
     foreach(string map in new[]{"Weed","Santa","Chako","Malco","Frog","Sand","Curly","CurlyS","Jenka1","Jenka2","Dark","Gard","SandE","MazeI"}){
      step="NPC lifecycle "+map;g.Enter(map,5,5);for(int t=0;t<200;t++)g.StepWorld();Check(g.Actors.Where(a=>a.Alive&&a.Type>0).All(a=>a.Renderer!=null),"Missing renderer");
     }

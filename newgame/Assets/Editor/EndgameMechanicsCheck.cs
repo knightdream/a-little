@@ -16,7 +16,7 @@ namespace NewGame.Editor
   {
    if(!EditorApplication.isPlaying||Time.time<1){if(EditorApplication.timeSinceStartup>deadline)Finish(false,"Timeout");return;}EditorApplication.update-=Tick;
    try{
-    var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);g.AddMaxHealth(197);
+    var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(g!=null&&g.Flow==GameFlow.Title)g.StartNewGame(false);g.SendMessage("OnApplicationFocus",false);g.AddMaxHealth(197);
     foreach(string map in new[]{"Oside","Itoh","Cent","Jail1","Momo","Lounge","CentW","Jail2","Blcny1","Priso1","Priso2","Ring1","Ring2","Ring3","Little","Blcny2","Prefa2","Hell1","Hell2","Hell3","Mapi","Hell4","Hell42","Statue","Ballo1","Ostep","Ballo2"}){
      step="NPC lifecycle "+map;g.Enter(map,5,5);for(int t=0;t<200;t++)g.StepWorld();Check(g.Actors.Where(a=>a.Alive&&a.Type>0).All(a=>a.Supported&&a.Renderer!=null),"Unsupported placed actor");
     }

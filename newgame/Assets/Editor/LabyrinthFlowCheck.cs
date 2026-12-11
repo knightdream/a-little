@@ -72,7 +72,7 @@ namespace NewGame.Editor
    if(!EditorApplication.isPlaying||Time.time<1){if(EditorApplication.timeSinceStartup>deadline)Finish(false,"Startup timeout");return;}
    EditorApplication.update-=Tick;Directory.CreateDirectory(Output);
    try{
-    var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);
+    var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(g!=null&&g.Flow==GameFlow.Title)g.StartNewGame(false);g.SendMessage("OnApplicationFocus",false);
     if(!continuous){g.Flags.UnionWith(new[]{623,201,324,120,103});g.Teleports[1]=6001;g.GiveWeapon(2,0);g.GiveWeapon(5,20);g.GiveWeapon(9,0);g.AddMaxHealth(496);g.Enter("MazeI",5,5);}
     Talk(g,402);Check(g.Flags.Contains(641),"Labyrinth switch");Talk(g,202);Check(g.Map.MapName=="MazeH","MazeH");Talk(g,101);
     Talk(g,102);Talk(g,300);Talk(g,320);Check(g.Items.Contains(17),"Clinic key");Talk(g,100);Talk(g,103);Talk(g,200);BossProbeAndKill(g,160,"PuuBlack");Check(g.Items.Contains(16)&&!g.Flags.Contains(710),"Clinic victory");Talk(g,100);Talk(g,102);Talk(g,300);Talk(g,320);Check(g.Flags.Contains(760),"Curly recovering");Talk(g,100);

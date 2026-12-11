@@ -1,0 +1,1 @@
+PASS Boot title; navigation; original/extended new games; no-save/valid/corrupt/legacy continue; independent saved files; restart/title/quit cancellation; death continue/restart/no-save; real Update pause/resume/title timer freeze; title assets. Programmatic menu actions, not physical keyboard or standalone quit verification.

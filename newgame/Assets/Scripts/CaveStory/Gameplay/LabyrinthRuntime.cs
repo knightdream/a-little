@@ -41,7 +41,7 @@ namespace NewGame.CaveStory
             if(SelectedWeapon==oldId){SelectedWeapon=newId;WeaponLevel=1;WeaponExperience=0;}return true;
         }
         public bool ExtendedMovement {get;private set;}
-        public string SavePath=>ExtendedMovement?OpeningSave.PathName:System.IO.Path.Combine(Application.persistentDataPath,"cse2-original-v2.json");
+        public string SavePath=>ModeSavePath(ExtendedMovement);
         public void StartNewGame(bool extended){ExtendedMovement=extended;Restart();}
         public const int MaxStamina=150;
         public int Stamina { get; private set; }=MaxStamina;

@@ -13,7 +13,7 @@ namespace NewGame.Editor
   static void Finish(int code,string message){EditorApplication.update-=Tick;EditorSettings.enterPlayModeOptionsEnabled=old;EditorSettings.enterPlayModeOptions=options;File.AppendAllText(Path.GetFullPath("../Doc/验证报告/起点流程验收.txt"),message+"\n");Debug.Log(message);EditorApplication.Exit(code);}
   static void Tick(){try{
    if(EditorApplication.timeSinceStartup>deadline)throw new Exception("Timeout");if(!EditorApplication.isPlaying||Time.time<2)return;
-   var game=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(game==null)throw new Exception("Missing game");
+   var game=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(game!=null&&game.Flow==GameFlow.Title)game.StartNewGame(false);if(game==null)throw new Exception("Missing game");
    if(phase==-1){game.SendMessage("OnApplicationFocus",true);resumed=Time.time;phase=0;return;}
    if(Time.time-resumed<4)return;
    if(phase==0){

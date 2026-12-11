@@ -24,7 +24,7 @@ namespace NewGame.CaveStory
         public void Restore(OpeningSnapshot data)
         {
             OpeningSave.Validate(data);ExtendedMovement=data.version==1||data.extendedMovement;Stamina=MaxStamina-data.spentStamina;TrialTicks=data.trialTicks;InventoryOpen=CreditsActive=false;CreditIllustration=EndingKind=0;Weapons=new List<WeaponState>(data.weapons??new WeaponState[0]);SelectedWeapon=data.selectedWeapon==0?2:data.selectedWeapon;SeenScenes.Clear();SeenScenes.UnionWith(data.seenScenes??new int[0]);Flags.Clear();Flags.UnionWith(data.flags??new int[0]);Items.Clear();Items.UnionWith(data.items??new int[0]);HasPolarStar=data.polarStar;Equipment=data.equipment;WeaponLevel=data.weaponLevel<=0?1:data.weaponLevel;WeaponExperience=data.weaponExperience;Teleports.Clear();foreach(var t in data.teleports??new TeleportPermission[0])Teleports[t.slot]=t.ev;Enter(data.stage,data.x/8192,data.y/8192);Player.X=data.x;Player.Y=data.y;Player.Direction=data.direction;Health=data.health;MaxHealth=data.maxHealth;
-            frameX=Player.X-160*512;frameY=Player.Y-120*512;ClampFrame();Draw();
+            frameX=Player.X-160*512;frameY=Player.Y-120*512;ClampFrame();Draw();SetFlow(GameFlow.Playing);
         }
         public bool LoadSavedGame()
         {
@@ -35,7 +35,7 @@ namespace NewGame.CaveStory
         {
             if(amount<=0||Health==0||invincible>0)return;
             LoseExperience(amount);Health=Mathf.Max(0,Health-amount);invincible=128;Player.VY=-1024;
-            if(Health==0){Script.Stop();ShowMessage("You died. F9: load saved game. R: restart.");}
+            if(Health==0)ShowDeathMenu();
         }
         public void AddMaxHealth(int n){MaxHealth+=n;Health=MaxHealth;}
         public void Heal(int n){Health=Mathf.Min(MaxHealth,Health+n);}
@@ -43,7 +43,7 @@ namespace NewGame.CaveStory
         public void RemoveActors(int ev){foreach(var a in Actors)if(a.Event==ev){a.Remove();if(a.FlagId>0)Flags.Add(a.FlagId);}}
         public void ChangeActors(int ev,int type,int direction){foreach(var a in Actors.ToArray())if(a.Alive&&a.Event==ev)a.Change(type,direction,Map.Stage);}
         public void StartEvent(int ev){Script.Stop();Script.Start(ev);Script.Tick();}
-        public void Restart(){Stamina=MaxStamina;EndingKind=0;CreditsActive=false;CreditIllustration=0;TrialTicks=0;Weapons.Clear();SelectedWeapon=2;SeenScenes.Clear();Flags.Clear();Items.Clear();Teleports.Clear();Equipment=0;WeaponLevel=1;WeaponExperience=0;HasPolarStar=false;Health=MaxHealth=3;Enter("Start",10,8);}
+        public void Restart(){InventoryOpen=false;SetFlow(GameFlow.Playing);Stamina=MaxStamina;EndingKind=0;CreditsActive=false;CreditIllustration=0;TrialTicks=0;Weapons.Clear();SelectedWeapon=2;SeenScenes.Clear();Flags.Clear();Items.Clear();Teleports.Clear();Equipment=0;WeaponLevel=1;WeaponExperience=0;HasPolarStar=false;Health=MaxHealth=3;Enter("Start",10,8);}
         public void Answer(bool yes)
         {
             if(TeleportMenu){if(yes&&Teleports.Count>0)SelectTeleport(Teleports.Keys.First());else CancelTeleport();return;}
@@ -77,11 +77,11 @@ namespace NewGame.CaveStory
             DisplayCamera.targetTexture=null;
             hero=new GameObject("Quote").AddComponent<SpriteRenderer>();hero.sortingOrder=1;
             weapon=new GameObject("Polar Star").AddComponent<SpriteRenderer>();weapon.transform.SetParent(hero.transform);weapon.sortingOrder=0;
-            Enter("Start",10,8);
+            ShowTitle();
         }
         public void Enter(string name,int x,int y)
         {
-            ResetLabyrinthState();Captured=PlayerHidden=TeleportMenu=false;BossEvent=ShakeTicks=0;pendingEvent=-1;FocusPlayer();
+            SetFlow(GameFlow.Playing);ResetLabyrinthState();Captured=PlayerHidden=TeleportMenu=false;BossEvent=ShakeTicks=0;pendingEvent=-1;FocusPlayer();
             Map.Load(name);Map.View.orthographicSize=7.5f;
             Script.Stop();dialogue=null;saveQuestion=false;Player.Place(x,y);lookX=0;invincible=0;interact=fire=false;input.Clear();
             Doors=StageDoors.Read(Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_pxe").bytes,Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_tsc").bytes);
@@ -110,8 +110,10 @@ namespace NewGame.CaveStory
         private void Update()
         {
             if(!focused)return;
-            if(Input.GetKeyDown(KeyCode.R)){Restart();return;}
-            if(Input.GetKeyDown(KeyCode.F9)){LoadSavedGame();return;}
+            if(HandleMenuInput())return;
+            if(Input.GetKeyDown(KeyCode.Escape)&&dialogue==null){if(InventoryOpen){InventoryOpen=false;ClearMenuInput();}else PauseGame();return;}
+            if(Input.GetKeyDown(KeyCode.R)){MenuExtended=ExtendedMovement;RequestMenuAction(MenuAction.NewGame);return;}
+            if(Input.GetKeyDown(KeyCode.F9)){MenuExtended=ExtendedMovement;RequestMenuAction(MenuAction.Continue);return;}
             if(Health==0)return;
             if(Input.GetKeyDown(KeyCode.I)&&!Script.Active){InventoryOpen=!InventoryOpen;}
             if(InventoryOpen)return;
@@ -136,17 +138,17 @@ namespace NewGame.CaveStory
             input.Sample(held);
             clock.Advance(Time.unscaledDeltaTime,()=>{
                 if(Script.Active){StepScriptFrame();interact=fire=false;input.Clear();return;}
-                if(dialogue!=null||Health==0)return;
+                if(Flow!=GameFlow.Playing||dialogue!=null||Health==0)return;
                 ShotPressed=fire;
-                StepWorld();
+                StepWorld();if(Flow!=GameFlow.Playing)return;
                 var command=input.Consume();bool press=interact;interact=false;
                 if(!Captured)TickPlayer((command.Held&Buttons.Left)!=0,(command.Held&Buttons.Right)!=0,(command.Held&Buttons.Jump)!=0,(command.Pressed&Buttons.Jump)!=0,up,down,sprint);
-                TickAir();
+                TickAir();if(Flow!=GameFlow.Playing)return;
                 ResolveActorSolids();
                 StepWeaponRecharge(Input.GetKey(KeyCode.X));if(SelectedWeapon==4&&!Captured)Combat.HeldFire(Input.GetKey(KeyCode.X),up?1:aimDown?3:Player.Direction);
                 if(SelectedWeapon==4)fire=false;
                 if(fire&&!Captured&&SelectedWeapon!=4){Combat.Fire(up?1:aimDown?3:Player.Direction);fire=false;}
-                Combat.Tick();
+                Combat.Tick();if(Flow!=GameFlow.Playing)return;
                 if(press&&!Captured&&!Script.Active)Interact();
                 ResolvePendingEvent();
                 FollowCamera();
@@ -156,6 +158,7 @@ namespace NewGame.CaveStory
         }
         public void StepWorld()
         {
+            if(Flow!=GameFlow.Playing)return;
             if((Equipment&256)!=0)TrialTicks++;
             if(invincible>0)invincible--;
             foreach(var station in Stations)station.Step();
@@ -203,6 +206,7 @@ namespace NewGame.CaveStory
         {
             if(screen==null)return;
             float scale=Mathf.Min(Screen.width/320f,Screen.height/240f);var rect=new Rect((Screen.width-320*scale)/2,(Screen.height-240*scale)/2,320*scale,240*scale);
+            if(Flow!=GameFlow.Playing){DrawOpeningMenu(rect);return;}
             GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.blackTexture);GUI.DrawTexture(rect,screen);
             if(fade>0){var old=GUI.color;GUI.color=new Color(1,1,1,fade/.15f);GUI.DrawTexture(rect,Texture2D.blackTexture);GUI.color=old;}
             var originalMatrix=GUI.matrix;

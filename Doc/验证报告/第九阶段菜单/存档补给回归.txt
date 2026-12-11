@@ -1,0 +1,1 @@
+PASS Station positions and save animation; refill and dialogue; save cancellation; isolated save write/replace/read; cross-stage restore; invalid-save rejection. Existing user saves untouched. Full physical keyboard route and save-confirmation button not manually tested.

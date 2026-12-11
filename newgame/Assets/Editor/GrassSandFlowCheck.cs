@@ -77,7 +77,7 @@ namespace NewGame.Editor
    if(!EditorApplication.isPlaying||Time.time<1){if(EditorApplication.timeSinceStartup>deadline)Finish(false,"Startup timeout");return;}
    EditorApplication.update-=Tick;Directory.CreateDirectory(Output);
    try{
-    var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);
+    var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();if(g!=null&&g.Flow==GameFlow.Title)g.StartNewGame(false);g.SendMessage("OnApplicationFocus",false);
     // Fixture begins at the previous milestone, after the Egg 00 conversation.
     if(!continuous){g.Flags.UnionWith(new[]{120,154,155,329,324,360,390,327,301,302,320,321});g.GiveWeapon(2,0);g.AddMaxHealth(197);g.Enter("Pens1",17,8);}
     Talk(g,102);Check(g.Map.MapName=="Mimi"&&!g.Flags.Contains(155),"Return-village scene");Talk(g,600);Check(g.Teleports.ContainsKey(2),"Grasstown permission");Talk(g,100);Talk(g,500);Check(g.SelectTeleport(2),"Grasstown selection");FinishEvent(g);Check(g.Map.MapName=="Weed","Grasstown arrival");
