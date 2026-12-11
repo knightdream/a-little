@@ -117,7 +117,9 @@ namespace NewGame.Editor
                 // Place back on the original arena floor after the isolated phase probe.
                 igor.x=289*8192;igor.y=7*8192;igor.xm=igor.ym=0;
                 g.GainExperience(30);Check(g.WeaponLevel==3,"Polar Star progression");BeatBoss(g,88);
-                Check(g.Flags.Contains(103)&&g.Boss==null,"Igor death did not unlock room");
+                Check(g.Flags.Contains(103),"Igor death did not set unlock flag");
+                Check(g.Actors.Any(a=>a.Alive&&a.Type==89),"Igor death presentation missing");
+                Check(g.Boss==null,"Igor death presentation revived boss bar");
                 Talk(g,108);Check(g.Map.MapName=="EggX","Egg 00 room");Talk(g,200);Check(g.Flags.Contains(120)&&g.Flags.Contains(154)&&g.Flags.Contains(155),"Sue follow-up flags");
                 report.Add("PASS corridor enemy presence, physical shield, ID-card conditional route, Igor 300 HP / walking-jump-projectile phases / projectile defeat, Egg 00 unlock and Sue conversation progression.");
                 Check(g.Script.Error==null,"Final script error");Finish(true,"VILLAGE_BOSSES_OK. Script/AI/projectile integration in Play Mode; characters positioned at original triggers by test, not a full human keyboard traversal.");

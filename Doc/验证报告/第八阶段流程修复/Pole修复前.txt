@@ -1,0 +1,5 @@
+FAIL — 修复前独立 Unity 复现，基线 8320e9d
+System.Exception: No interaction at Pole 14,9
+  at NewGame.Editor.TravelCombatCheck.Check (System.Boolean v, System.String m) [0x00009] in /private/tmp/yinhe-foundation-check/Assets/Editor/TravelCombatCheck.cs:16 
+  at NewGame.Editor.TravelCombatCheck.Interact (NewGame.CaveStory.OpeningGame g, System.Int32 x, System.Int32 y) [0x0000a] in /private/tmp/yinhe-foundation-check/Assets/Editor/TravelCombatCheck.cs:29 
+  at NewGame.Editor.TravelCombatCheck.Tick () [0x00278] in /private/tmp/yinhe-foundation-check/Assets/Editor/TravelCombatCheck.cs:50 

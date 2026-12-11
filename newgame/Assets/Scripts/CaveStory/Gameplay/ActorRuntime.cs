@@ -55,6 +55,7 @@ namespace NewGame.CaveStory
             if(life<=0)return;
             life-=amount;shock=16;
             if(life>0)return;
+            Game.FinishBossBar(this);
             if((bits&512)!=0){bits&=~32;Game.Captured=false;Game.QueueEvent(Event);}
             else{Remove();if(FlagId!=0)Game.Flags.Add(FlagId);Game.DropReward(this);}
         }

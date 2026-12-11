@@ -26,7 +26,8 @@ namespace NewGame.Editor
             for(int n=0;n<10000&&(g.Script.Active||g.DialogueOpen);n++){if(g.DialogueOpen)g.Answer(true);g.Script.Tick();}
             Check(!g.Script.Active&&!g.DialogueOpen,"Script did not finish");Check(g.Script.Error==null,"Script error: "+g.Script.Error);
         }
-        static void Interact(OpeningGame g,int x,int y){SetPosition(g,x,y);Check(g.Interact(),"No interaction at "+g.Map.MapName+" "+x+","+y);FinishEvent(g);}
+        // Gameplay advances NPCs before handling interaction; loaded NPCs have a one-time initialization step.
+        static void Interact(OpeningGame g,int x,int y){g.StepWorld();SetPosition(g,x,y);Check(g.Interact(),"No interaction at "+g.Map.MapName+" "+x+","+y);FinishEvent(g);}
         static void Render(OpeningGame g,string name)
         {
             for(int i=0;i<80;i++)g.SendMessage("FollowCamera");g.SendMessage("Draw");g.Map.View.Render();var rt=g.Map.View.targetTexture;RenderTexture.active=rt;
@@ -47,7 +48,7 @@ namespace NewGame.Editor
                 Interact(g,55,9);Check(g.Map.MapName=="Cave"&&!g.Flags.Contains(302),"Exit gate bypassed");
                 Interact(g,53,36);Check(g.Map.MapName=="Pole","Invisible PXE entrance was ignored");
                 Interact(g,14,9);Check(g.Map.MapName=="Pole"&&g.HasPolarStar&&g.Flags.Contains(1640)&&g.Player.X==14*8192,"Polar Star acquisition/transmission return");
-                Render(g,"北极星房间");Interact(g,14,9);Check(g.Map.MapName=="Pole","Chest granted twice");
+                Render(g,"北极星房间");int weapons=g.Weapons.Count;Interact(g,14,9);Check(g.Map.MapName=="Pole"&&g.Weapons.Count==weapons,"Chest granted twice");Check(g.Actors.Single(a=>a.Event==201).y==9*8192,"Open chest first-frame position");
                 Interact(g,7,9);Check(g.Map.MapName=="Cave"&&g.Player.X==53*8192,"Pole return");
                 Interact(g,6,24);Check(g.MaxHealth==6&&g.Flags.Contains(304),"Life capsule");
                 g.Enter("Cave",54,9);Check(!g.Actors.Any(a=>a.Type==32),"Capsule respawned");

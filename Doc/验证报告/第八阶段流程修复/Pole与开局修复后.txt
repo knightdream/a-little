@@ -1,0 +1,4 @@
+PASS original Start/Cave/Pole transfers; invisible entrances; locked exit; Polar Star chest, transmission return, capsule persistence; door has 6 HP and sets flag 301 on death.
+PASS destination events, first/repeat village branches, return travel, locked Arthur door, additional village exit; flags and weapon survive disk save/restore.
+PASS Critter proximity jump/landing, bat vertical oscillation, contact damage, invulnerability, death and restart. No manual full keyboard traversal; cutscene choreography/audio and later enemy types remain incomplete.
+PASS TRAVEL_COMBAT_OK
