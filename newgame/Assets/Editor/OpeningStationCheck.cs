@@ -28,6 +28,7 @@ namespace NewGame.Editor
     var snapshot=game.Snapshot();OpeningSave.Write(temp,snapshot);OpeningSave.Write(temp,snapshot); // overwrite path exercised
     game.Enter("Cave",37,11);game.Damage(1);game.Restore(OpeningSave.Read(temp));
     Check(game.Map.MapName=="Start"&&game.Player.X==15*8192&&game.Player.Y==7*8192&&game.Health==3,"Save restore");
+    game.StartNewGame(true); // Sprint is an explicit extension, never the original baseline.
     for(int i=0;i<20;i++){game.Player.Flags=8;game.TickPlayer(false,true,false,false,false,false,true);}
     Check(game.Stamina==OpeningGame.MaxStamina-20,"Sprint stamina consumption");
     var tired=game.Snapshot();

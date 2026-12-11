@@ -1,0 +1,65 @@
+{
+    "version": 2,
+    "x": 74536,
+    "y": 81920,
+    "direction": 0,
+    "health": 899,
+    "maxHealth": 899,
+    "stage": "EggX",
+    "polarStar": true,
+    "extendedMovement": false,
+    "flags": [
+        1640,
+        304,
+        301,
+        302,
+        1641,
+        1642,
+        320,
+        327,
+        370,
+        390,
+        360,
+        443,
+        440,
+        324,
+        441,
+        153,
+        140,
+        470,
+        103,
+        120,
+        105,
+        154,
+        155,
+        329,
+        106
+    ],
+    "items": [
+        4,
+        1,
+        7
+    ],
+    "seenScenes": [],
+    "weapons": [
+        {
+            "id": 2,
+            "level": 3,
+            "experience": 0,
+            "ammo": 0,
+            "capacity": 0
+        }
+    ],
+    "selectedWeapon": 2,
+    "trialTicks": 0,
+    "spentStamina": 0,
+    "equipment": 0,
+    "weaponLevel": 3,
+    "weaponExperience": 0,
+    "teleports": [
+        {
+            "slot": 1,
+            "ev": 6001
+        }
+    ]
+}

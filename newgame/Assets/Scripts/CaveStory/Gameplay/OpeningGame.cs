@@ -20,15 +20,15 @@ namespace NewGame.CaveStory
         public int MaxHealth {get;private set;}=3;
         public bool DialogueOpen => dialogue!=null;
         private string dialogue;private bool saveQuestion;
-        public OpeningSnapshot Snapshot()=>new OpeningSnapshot{stage=Map.MapName,x=Player.X,y=Player.Y,direction=Player.Direction,health=Health,maxHealth=MaxHealth,polarStar=HasPolarStar,flags=Flags.ToArray(),items=Items.ToArray(),weapons=SaveWeapons(),selectedWeapon=SelectedWeapon,seenScenes=SeenScenes.ToArray(),teleports=Teleports.Select(p=>new TeleportPermission{slot=p.Key,ev=p.Value}).ToArray(),spentStamina=MaxStamina-Stamina,trialTicks=TrialTicks,equipment=Equipment,weaponLevel=WeaponLevel,weaponExperience=WeaponExperience};
+        public OpeningSnapshot Snapshot()=>new OpeningSnapshot{extendedMovement=ExtendedMovement,stage=Map.MapName,x=Player.X,y=Player.Y,direction=Player.Direction,health=Health,maxHealth=MaxHealth,polarStar=HasPolarStar,flags=Flags.ToArray(),items=Items.ToArray(),weapons=SaveWeapons(),selectedWeapon=SelectedWeapon,seenScenes=SeenScenes.ToArray(),teleports=Teleports.Select(p=>new TeleportPermission{slot=p.Key,ev=p.Value}).ToArray(),spentStamina=MaxStamina-Stamina,trialTicks=TrialTicks,equipment=Equipment,weaponLevel=WeaponLevel,weaponExperience=WeaponExperience};
         public void Restore(OpeningSnapshot data)
         {
-            OpeningSave.Validate(data);Stamina=MaxStamina-data.spentStamina;TrialTicks=data.trialTicks;InventoryOpen=CreditsActive=false;CreditIllustration=EndingKind=0;Weapons=new List<WeaponState>(data.weapons??new WeaponState[0]);SelectedWeapon=data.selectedWeapon==0?2:data.selectedWeapon;SeenScenes.Clear();SeenScenes.UnionWith(data.seenScenes??new int[0]);Flags.Clear();Flags.UnionWith(data.flags??new int[0]);Items.Clear();Items.UnionWith(data.items??new int[0]);HasPolarStar=data.polarStar;Equipment=data.equipment;WeaponLevel=data.weaponLevel<=0?1:data.weaponLevel;WeaponExperience=data.weaponExperience;Teleports.Clear();foreach(var t in data.teleports??new TeleportPermission[0])Teleports[t.slot]=t.ev;Enter(data.stage,data.x/8192,data.y/8192);Player.X=data.x;Player.Y=data.y;Player.Direction=data.direction;Health=data.health;MaxHealth=data.maxHealth;
+            OpeningSave.Validate(data);ExtendedMovement=data.version==1||data.extendedMovement;Stamina=MaxStamina-data.spentStamina;TrialTicks=data.trialTicks;InventoryOpen=CreditsActive=false;CreditIllustration=EndingKind=0;Weapons=new List<WeaponState>(data.weapons??new WeaponState[0]);SelectedWeapon=data.selectedWeapon==0?2:data.selectedWeapon;SeenScenes.Clear();SeenScenes.UnionWith(data.seenScenes??new int[0]);Flags.Clear();Flags.UnionWith(data.flags??new int[0]);Items.Clear();Items.UnionWith(data.items??new int[0]);HasPolarStar=data.polarStar;Equipment=data.equipment;WeaponLevel=data.weaponLevel<=0?1:data.weaponLevel;WeaponExperience=data.weaponExperience;Teleports.Clear();foreach(var t in data.teleports??new TeleportPermission[0])Teleports[t.slot]=t.ev;Enter(data.stage,data.x/8192,data.y/8192);Player.X=data.x;Player.Y=data.y;Player.Direction=data.direction;Health=data.health;MaxHealth=data.maxHealth;
             frameX=Player.X-160*512;frameY=Player.Y-120*512;ClampFrame();Draw();
         }
         public bool LoadSavedGame()
         {
-            try{Restore(OpeningSave.Read(OpeningSave.PathName));notice="Save loaded.";return true;}
+            try{Restore(OpeningSave.Read(SavePath));notice="Save loaded.";return true;}
             catch(System.Exception e){notice="Cannot load save: "+e.Message;return false;}
         }
         public void Damage(int amount)
@@ -50,7 +50,7 @@ namespace NewGame.CaveStory
             if(dialogue==null)return;
             if(saveQuestion&&yes)
             {
-                try{OpeningSave.Write(OpeningSave.PathName,Snapshot());dialogue="Game saved.";saveQuestion=false;}
+                try{OpeningSave.Write(SavePath,Snapshot());dialogue="Game saved.";saveQuestion=false;}
                 catch(System.Exception e){dialogue="Save failed: "+e.Message;saveQuestion=false;}
             }
             else{dialogue=null;saveQuestion=false;input.Clear();interact=fire=false;clock.DiscardPending();if(Script.Waiting)Script.Resume(yes);}
@@ -211,7 +211,7 @@ namespace NewGame.CaveStory
             {
                 DrawMeter(10,10,LowHealth?"LOW HP":"HP",Health,MaxHealth,LowHealth?new Color(1f,.35f,.14f):new Color(.78f,.24f,.28f));
                 float row=34;
-                if(Stamina<MaxStamina){DrawMeter(10,row,"STA",Stamina,MaxStamina,new Color(.20f,.65f,.42f));row+=24;}
+                if(ExtendedMovement&&Stamina<MaxStamina){DrawMeter(10,row,"STA",Stamina,MaxStamina,new Color(.20f,.65f,.42f));row+=24;}
                 if(Air<1000){DrawMeter(10,row,"AIR",(Air+9)/10,100,new Color(.16f,.53f,.76f));row+=24;}
                 if((Equipment&33)!=0)DrawMeter(10,row,"FUEL",Player.BoostFuel,50,new Color(.70f,.49f,.19f));
                 if(HasSelectedWeapon&&dialogue==null)
@@ -225,6 +225,7 @@ namespace NewGame.CaveStory
             }
             finally{GUI.matrix=originalMatrix;}
             DrawVillageUI();DrawEndgameUI();
+            GUI.Label(new Rect(Screen.width-230,8,225,24),ExtendedMovement?"Extended mode (sprint)":"Original mode (no sprint)");
             if(dialogue!=null)
             {
                 var box=new Rect(rect.x+rect.width*.05f,rect.y+rect.height*(TeleportMenu?.25f:.77f),rect.width*.9f,rect.height*.21f);

@@ -10,6 +10,9 @@ namespace NewGame.Editor
 {
     public static class TravelCombatCheck
     {
+        static bool continuous;
+        public static void RunContinuous(){continuous=true;try{Tick();}finally{continuous=false;}}
+
         static double deadline;static bool old;static EnterPlayModeOptions options;
         static readonly List<string> report=new List<string>();
         static string output=>Path.GetFullPath("../Doc/验证报告/传送与战斗");
@@ -67,6 +70,7 @@ namespace NewGame.Editor
                 Interact(g,16,53);Check(g.Map.MapName=="Mimi","Arthur's locked door bypassed");
                 Interact(g,24,34);Check(g.Map.MapName=="MiBox","Village save room transfer");
                 report.Add("PASS destination events, first/repeat village branches, return travel, locked Arthur door, additional village exit; flags and weapon survive disk save/restore.");
+                if(continuous){Finish(true,"CONTINUOUS_OPENING_OK");return;}
                 g.Enter("Cave",37,11);var critter=g.Actors.First(a=>a.Type==64);g.Player.X=critter.x-24*512;g.Player.Y=critter.y;
                 bool jumped=false,landed=false;
                 for(int i=0;i<250;i++){critter.Step(g.Player,g.Map.Data);if(critter.act_no==3&&critter.ym<0)jumped=true;if(jumped&&critter.act_no==1)landed=true;}
@@ -84,7 +88,7 @@ namespace NewGame.Editor
         static void Finish(bool ok,string text)
         {
             EditorApplication.update-=Tick;Directory.CreateDirectory(output);report.Add((ok?"PASS ":"FAIL ")+text);File.WriteAllLines(Path.Combine(output,"验收.txt"),report);
-            EditorSettings.enterPlayModeOptionsEnabled=old;EditorSettings.enterPlayModeOptions=options;Debug.Log(text);EditorApplication.Exit(ok?0:1);
+            if(continuous){if(!ok)throw new Exception(text);return;}EditorSettings.enterPlayModeOptionsEnabled=old;EditorSettings.enterPlayModeOptions=options;Debug.Log(text);EditorApplication.Exit(ok?0:1);
         }
     }
 }

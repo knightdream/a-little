@@ -1,0 +1,6 @@
+PASS 01-opening Mimi flags=8 items=
+PASS 02-village EggX flags=25 items=1,4,7
+PASS 03-sand MazeI flags=76 items=1,4,7,9,10,15
+PASS Kazuma escape: original choice/outer-wall interaction/escape script completed; cinematic text/audio presentation remains SYS-13/16.
+PASS 04-outer-wall Oside flags=114 items=1,4,7,9,10,15,17,18,21
+PASS CONTINUOUS_CAMPAIGN_OK: one quest-state lineage from new game through the selected ending route; scripted triggers, controlled positions, HP/experience fixtures and AI damage helpers. NOT physical keyboard traversal or movement parity.

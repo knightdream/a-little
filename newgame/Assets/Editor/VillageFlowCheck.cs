@@ -10,6 +10,9 @@ namespace NewGame.Editor
 {
     public static class VillageFlowCheck
     {
+        static bool continuous;
+        public static void RunContinuous(){continuous=true;try{Tick();}finally{continuous=false;}}
+
         static bool old;static EnterPlayModeOptions options;static double deadline;
         static readonly List<string> report=new List<string>();
         static string Output=>Path.GetFullPath("../Doc/验证报告/村庄与Boss");
@@ -65,7 +68,7 @@ namespace NewGame.Editor
             try
             {
                 var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);
-                g.HasPolarStar=true;g.Flags.UnionWith(new[]{301,302,320,321});g.Enter("Mimi",8,6);
+                if(!continuous){g.HasPolarStar=true;g.Flags.UnionWith(new[]{301,302,320,321});g.Enter("Mimi",8,6);}
                 Talk(g,103);Check(g.Map.MapName=="Pool","Reservoir transfer");Talk(g,300);
                 Check(g.Items.Contains(4)&&g.Flags.Contains(370),"Locket not obtained");Touch(g,400);Talk(g,100);Check(g.Map.MapName=="Mimi","Reservoir exit");
                 Talk(g,105);Check(g.Map.MapName=="Barr","Shack entry");Touch(g,290);
@@ -87,10 +90,10 @@ namespace NewGame.Editor
                 balrog.x=5*8192;balrog.y=8*8192;balrog.Change(68,2,g.Map.Stage);
                 // Defeat uses real projectile hits; AI phases above run without replacing their behavior.
                 BeatBoss(g,68);Check(!g.Flags.Contains(361)&&!g.Flags.Contains(362)&&g.Flags.Contains(360),"Balrog death event did not unlock exit");
-                var victory=g.Snapshot();g.Flags.Clear();g.Flags.Add(370);g.Enter("Barr",9,9);g.StartEvent(1000);FinishEvent(g,false);
+                if(!continuous){var victory=g.Snapshot();g.Flags.Clear();g.Flags.Add(370);g.Enter("Barr",9,9);g.StartEvent(1000);FinishEvent(g,false);
                 Check(g.Boss==null&&!g.Flags.Contains(361)&&!g.Flags.Contains(362),"Balrog refusal branch");
-                g.Restore(victory);Talk(g,102);Check(g.Map.MapName=="Mimi","Broken shack exit after reload");
-                report.Add("PASS reservoir pendant -> Toroko trigger/surrender -> kidnapping scene -> Balrog 60 HP, charge/jump/grab/throw, fight and refusal branches -> original death event and reloaded broken exit.");
+                g.Restore(victory);}Talk(g,continuous?100:102);Check(g.Map.MapName=="Mimi","Shack exit after victory");
+                report.Add(continuous?"PASS reservoir pendant -> Toroko trigger/surrender -> kidnapping scene -> Balrog fight -> original death event and existing door exit (no room reload).":"PASS reservoir pendant -> Toroko trigger/surrender -> kidnapping scene -> Balrog 60 HP, charge/jump/grab/throw, fight and refusal branches -> original death event and reloaded broken exit.");
                 Talk(g,104);Check(g.Flags.Contains(327),"Jack not informed");Talk(g,104);Check(g.Map.MapName=="Cemet","Graveyard entry");
                 Check(g.Actors.Count(a=>a.Type==69)==12&&g.Actors.Any(a=>a.Type==80)&&g.Actors.Any(a=>a.Type==81),"Graveyard enemies");
                 Talk(g,300);Check(g.Items.Contains(1)&&g.Flags.Contains(390),"Arthur key");Talk(g,100);Talk(g,100);Check(g.Map.MapName=="Pens1"&&g.Flags.Contains(324),"Arthur house key gate");
@@ -129,7 +132,7 @@ namespace NewGame.Editor
         static void Finish(bool ok,string message)
         {
             EditorApplication.update-=Tick;Directory.CreateDirectory(Output);report.Add((ok?"PASS ":"FAIL ")+message);File.WriteAllLines(Path.Combine(Output,"验收.txt"),report);
-            EditorSettings.enterPlayModeOptionsEnabled=old;EditorSettings.enterPlayModeOptions=options;Debug.Log(message);EditorApplication.Exit(ok?0:1);
+            if(continuous){if(!ok)throw new Exception(message);return;}EditorSettings.enterPlayModeOptionsEnabled=old;EditorSettings.enterPlayModeOptions=options;Debug.Log(message);EditorApplication.Exit(ok?0:1);
         }
     }
 }

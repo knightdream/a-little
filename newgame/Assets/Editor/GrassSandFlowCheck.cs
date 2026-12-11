@@ -10,6 +10,9 @@ namespace NewGame.Editor
 {
  public static class GrassSandFlowCheck
  {
+        static bool continuous;
+        public static void RunContinuous(){continuous=true;try{Tick();}finally{continuous=false;}}
+
   static bool old;static EnterPlayModeOptions options;static double deadline;static string step;
   static List<string> lines=new List<string>();static string Output=>Path.GetFullPath("../Doc/验证报告/草原与沙区");
   static void Check(bool b,string reason){if(!b)throw new Exception(step+": "+reason);}
@@ -76,7 +79,7 @@ namespace NewGame.Editor
    try{
     var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);
     // Fixture begins at the previous milestone, after the Egg 00 conversation.
-    g.Flags.UnionWith(new[]{120,154,155,329,324,360,390,327,301,302,320,321});g.GiveWeapon(2,0);g.AddMaxHealth(197);g.Enter("Pens1",17,8);
+    if(!continuous){g.Flags.UnionWith(new[]{120,154,155,329,324,360,390,327,301,302,320,321});g.GiveWeapon(2,0);g.AddMaxHealth(197);g.Enter("Pens1",17,8);}
     Talk(g,102);Check(g.Map.MapName=="Mimi"&&!g.Flags.Contains(155),"Return-village scene");Talk(g,600);Check(g.Teleports.ContainsKey(2),"Grasstown permission");Talk(g,100);Talk(g,500);Check(g.SelectTeleport(2),"Grasstown selection");FinishEvent(g);Check(g.Map.MapName=="Weed","Grasstown arrival");
     Talk(g,200);Touch(g,502);Talk(g,101);Talk(g,500);Check(g.HasWeapon(3),"Fireball reward");Talk(g,100);
     Talk(g,103);Talk(g,200);Check(g.Flags.Contains(261),"Jelly quest");Talk(g,100);
@@ -103,6 +106,6 @@ namespace NewGame.Editor
     Finish(true,"GRASS_SAND_OK. Script/AI/projectile integration; trigger positions and combat player position are controlled fixtures, with increased HP. Not a complete human keyboard traversal or frame-for-frame parity test.");
    }catch(Exception e){Finish(false,step+"\n"+e);}
   }
-  static void Finish(bool ok,string message){EditorApplication.update-=Tick;Directory.CreateDirectory(Output);lines.Add((ok?"PASS ":"FAIL ")+message);File.WriteAllLines(Path.Combine(Output,"验收.txt"),lines);EditorSettings.enterPlayModeOptionsEnabled=old;EditorSettings.enterPlayModeOptions=options;Debug.Log(message);EditorApplication.Exit(ok?0:1);}
+  static void Finish(bool ok,string message){EditorApplication.update-=Tick;Directory.CreateDirectory(Output);lines.Add((ok?"PASS ":"FAIL ")+message);File.WriteAllLines(Path.Combine(Output,"验收.txt"),lines);if(continuous){if(!ok)throw new Exception(message);return;}EditorSettings.enterPlayModeOptionsEnabled=old;EditorSettings.enterPlayModeOptions=options;Debug.Log(message);EditorApplication.Exit(ok?0:1);}
  }
 }

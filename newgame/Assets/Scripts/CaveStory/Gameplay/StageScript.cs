@@ -102,7 +102,7 @@ namespace NewGame.CaveStory
                     case "SLP":Waiting=true;game.ShowTeleportMenu();break;
                     case "EQ+":game.Equipment|=A(0);break;
                     case "EQ-":game.Equipment&=~A(0);break;
-                    case "SVP":OpeningSave.Write(OpeningSave.PathName,game.Snapshot());break;
+                    case "SVP":OpeningSave.Write(game.SavePath,game.Snapshot());break;
                     case "AE+":game.RefillWeapons();break;
                     case "TAM":if(game.TradeWeapon(A(0),A(1),A(2))){}else Fail("weapon "+A(1));break;
                     case "HMC":game.PlayerHidden=true;break;

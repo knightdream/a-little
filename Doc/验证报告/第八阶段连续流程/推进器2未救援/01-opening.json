@@ -1,0 +1,39 @@
+{
+    "version": 2,
+    "x": 196608,
+    "y": 278528,
+    "direction": 2,
+    "health": 6,
+    "maxHealth": 6,
+    "stage": "Mimi",
+    "polarStar": true,
+    "extendedMovement": false,
+    "flags": [
+        1640,
+        304,
+        301,
+        302,
+        1641,
+        1642,
+        320,
+        321
+    ],
+    "items": [],
+    "seenScenes": [],
+    "weapons": [
+        {
+            "id": 2,
+            "level": 1,
+            "experience": 0,
+            "ammo": 0,
+            "capacity": 0
+        }
+    ],
+    "selectedWeapon": 2,
+    "trialTicks": 0,
+    "spentStamina": 0,
+    "equipment": 0,
+    "weaponLevel": 1,
+    "weaponExperience": 0,
+    "teleports": []
+}

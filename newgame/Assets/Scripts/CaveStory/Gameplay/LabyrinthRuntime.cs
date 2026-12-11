@@ -40,11 +40,15 @@ namespace NewGame.CaveStory
             if(oldId==2)HasPolarStar=false;if(newId==2)HasPolarStar=true;
             if(SelectedWeapon==oldId){SelectedWeapon=newId;WeaponLevel=1;WeaponExperience=0;}return true;
         }
+        public bool ExtendedMovement {get;private set;}
+        public string SavePath=>ExtendedMovement?OpeningSave.PathName:System.IO.Path.Combine(Application.persistentDataPath,"cse2-original-v2.json");
+        public void StartNewGame(bool extended){ExtendedMovement=extended;Restart();}
         public const int MaxStamina=150;
         public int Stamina { get; private set; }=MaxStamina;
         public void TickPlayer(bool left,bool right,bool jump,bool pressed,bool upKey,bool downKey,bool sprintHeld=false)
         {
             bool grounded=(Player.Flags&0x38)!=0;
+            sprintHeld=ExtendedMovement&&sprintHeld;
             bool running=sprintHeld&&left!=right&&grounded&&!pressed&&(Player.Flags&0x100)==0&&MovementMode==0&&Stamina>0;
             if(running)Stamina--;
             else if(grounded&&(!sprintHeld||left==right))Stamina=Math.Min(MaxStamina,Stamina+1);
