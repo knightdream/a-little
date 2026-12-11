@@ -40,10 +40,16 @@ namespace NewGame.CaveStory
             if(oldId==2)HasPolarStar=false;if(newId==2)HasPolarStar=true;
             if(SelectedWeapon==oldId){SelectedWeapon=newId;WeaponLevel=1;WeaponExperience=0;}return true;
         }
-        public void TickPlayer(bool left,bool right,bool jump,bool pressed,bool upKey,bool downKey)
+        public const int MaxStamina=150;
+        public int Stamina { get; private set; }=MaxStamina;
+        public void TickPlayer(bool left,bool right,bool jump,bool pressed,bool upKey,bool downKey,bool sprintHeld=false)
         {
+            bool grounded=(Player.Flags&0x38)!=0;
+            bool running=sprintHeld&&left!=right&&grounded&&!pressed&&(Player.Flags&0x100)==0&&MovementMode==0&&Stamina>0;
+            if(running)Stamina--;
+            else if(grounded&&(!sprintHeld||left==right))Stamina=Math.Min(MaxStamina,Stamina+1);
             if(MovementMode==1)Player.TickStream(Map.Data,left,right,upKey,downKey);
-            else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment);
+            else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment,running);
             if(Player.Y>WaterY)Player.Flags|=0x100;
         }
     }
@@ -57,7 +63,7 @@ namespace NewGame.CaveStory
             VY=up||down?VY+(up?-256:0)+(down?256:0):Math.Abs(VY)<128?0:VY-Math.Sign(VY)*128;
             int cap=(left||right)&&(up||down)?780:1024;VX=Math.Max(-cap,Math.Min(cap,VX));VY=Math.Max(-cap,Math.Min(cap,VY));X+=VX;Y+=VY;ResolveMap(map);Flags|=0x100;
         }
-        public void TickBoosted(MapData map,bool left,bool right,bool jump,bool pressed,bool up,bool down,int equipment)
+        public void TickBoosted(MapData map,bool left,bool right,bool jump,bool pressed,bool up,bool down,int equipment,bool running=false)
         {
             bool grounded=(Flags&0x38)!=0;
             if(grounded){BoostFuel=50;BoostDirection=-1;}
@@ -65,7 +71,7 @@ namespace NewGame.CaveStory
             if(!jump||BoostFuel==0){if(v2&&BoostDirection>=0){if(BoostDirection==0||BoostDirection==2)VX/=2;else if(BoostDirection==1)VY/=2;}BoostDirection=-1;}
             if(!grounded&&pressed&&BoostFuel>0&&(v1||v2)){BoostDirection=v2?(up?1:left?0:right?2:down?3:1):1;if(v1&&VY>256)VY/=2;if(v2){VX=BoostDirection==0?-1535:BoostDirection==2?1535:0;VY=BoostDirection==1?-1535:BoostDirection==3?1535:0;}}
             if(BoostDirection>=0&&jump&&BoostFuel>0){BoostFuel--;if(v2){if(BoostDirection==0||BoostDirection==2){if((Flags&5)!=0)VY=-256;VX=Math.Max(-1535,Math.Min(1535,VX+(Direction==0?-32:32)));}else if(BoostDirection==1)VY=Math.Max(-1535,VY-32);X+=VX;Y+=VY;ResolveMap(map);if(left)Direction=0;if(right)Direction=2;return;}}
-            Tick(map,left,right,jump,pressed,v1&&BoostDirection>=0&&jump?1:0);
+            Tick(map,left,right,jump,pressed,v1&&BoostDirection>=0&&jump?1:0,running);
         }
     }
 }

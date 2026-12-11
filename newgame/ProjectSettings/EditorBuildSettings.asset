@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/TestRoom.unity
-    guid: ce26f76672be24eefa412f1f098be5bc
+    path: Assets/Scenes/CaveStoryOpening.unity
+    guid: 30265a4e43c4543feabcacc28ac23a39
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

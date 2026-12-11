@@ -18,7 +18,7 @@ namespace NewGame.Editor
             PlayerSettings.resizableWindow = true;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/Scenes/TestRoom.unity" },
+                scenes = new[] { "Assets/Scenes/CaveStoryOpening.unity" },
                 locationPathName = "Builds/macOS/A Little.app",
                 target = BuildTarget.StandaloneOSX,
                 options = BuildOptions.Development

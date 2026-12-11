@@ -15,7 +15,6 @@ namespace NewGame.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             new GameObject("Game Bootstrap").AddComponent<GameBootstrap>();
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/TestRoom.unity");
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Scenes/TestRoom.unity", true) };
             AssetDatabase.SaveAssets();
             Debug.Log("NEWGAME_SETUP_OK: TestRoom created and scripts compiled.");
         }

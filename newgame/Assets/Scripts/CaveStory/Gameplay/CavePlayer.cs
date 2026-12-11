@@ -6,10 +6,10 @@ namespace NewGame.CaveStory
         public int X,Y,VX,VY,Flags,Direction;
         public bool Left,Right;
         public void Place(int x,int y){X=x*8192;Y=y*8192;VX=VY=Flags=0;}
-        public void Tick(MapData map,bool left,bool right,bool jump,bool pressed,int booster=0)
+        public void Tick(MapData map,bool left,bool right,bool jump,bool pressed,int booster=0,bool running=false)
         {
             Left=left;Right=right;bool ground=(Flags&0x38)!=0;int divisor=(Flags&0x100)!=0?2:1;
-            int max=812/divisor,resist=51/divisor,accel=(ground?85:32)/divisor;
+            int max=(running?1160:812)/divisor,resist=51/divisor,accel=(ground?85:32)/divisor;
             if(left&&VX>-max)VX-=accel;if(right&&VX<max)VX+=accel;
             if(left)Direction=0;if(right)Direction=2;
             if(ground){if(VX<0)VX=Math.Min(0,VX+resist);if(VX>0)VX=Math.Max(0,VX-resist);}
