@@ -1,0 +1,60 @@
+{
+    "version": 3,
+    "x": 40960,
+    "y": 65536,
+    "direction": 2,
+    "health": 3,
+    "maxHealth": 3,
+    "stage": "Pens1",
+    "polarStar": true,
+    "extendedMovement": false,
+    "flags": [
+        322
+    ],
+    "items": [
+        2,
+        18,
+        23,
+        26,
+        33
+    ],
+    "seenScenes": [],
+    "weapons": [
+        {
+            "id": 2,
+            "level": 1,
+            "experience": 0,
+            "ammo": 0,
+            "capacity": 0
+        },
+        {
+            "id": 5,
+            "level": 1,
+            "experience": 0,
+            "ammo": 20,
+            "capacity": 20
+        }
+    ],
+    "selectedWeapon": 2,
+    "trialTicks": 0,
+    "spentStamina": 0,
+    "movementMode": 0,
+    "selectedItem": 0,
+    "equipment": 2,
+    "weaponLevel": 1,
+    "weaponExperience": 0,
+    "teleports": [
+        {
+            "slot": 1,
+            "ev": 6001
+        },
+        {
+            "slot": 2,
+            "ev": 6002
+        },
+        {
+            "slot": 5,
+            "ev": 6005
+        }
+    ]
+}

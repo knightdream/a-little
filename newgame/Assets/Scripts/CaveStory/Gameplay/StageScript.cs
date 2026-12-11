@@ -99,6 +99,7 @@ namespace NewGame.CaveStory
                     case "MM0":game.Player.VX=0;break;
                     case "PS+":game.Teleports[A(0)]=A(1);break;
                     case "PS-":game.Teleports.Remove(A(0));break;
+                    case "MLP":if(game.OpenAreaMap(true))Waiting=true;break;
                     case "SLP":Waiting=true;game.ShowTeleportMenu();break;
                     case "EQ+":game.Equipment|=A(0);break;
                     case "EQ-":game.Equipment&=~A(0);break;

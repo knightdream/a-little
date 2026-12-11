@@ -32,7 +32,9 @@ namespace NewGame.CaveStory
         public void AnimateActors(int ev,int state,int direction){foreach(var a in Actors)if(a.Alive&&a.Event==ev)a.Animate(state,direction);}
         public void StepScriptFrame()
         {
-            if(Flow!=GameFlow.Playing||!Script.Active)return;
+            if(Flow!=GameFlow.Playing||InventoryOpen||AreaMapOpen||TeleportMenu)return;
+            if(ItemInspection){Script.Tick();CompleteItemInspection();return;}
+            if(!Script.Active)return;
             if(!Script.WorldFrozen){StepActors(false);if(Flow!=GameFlow.Playing)return;if(!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();}}
             Script.Tick();FollowCamera();Draw();
         }
@@ -75,22 +77,16 @@ namespace NewGame.CaveStory
         }
         public void ShowTeleportMenu()
         {
-            TeleportMenu=true;ShowMessage(Teleports.Count==0?"No permission to teleport.":"Choose a destination:");
+            TeleportSelection=0;TeleportMenu=true;ClearMenuInput();ShowMessage(Teleports.Count==0?"No permission to teleport.":"Choose a destination:");
         }
         public bool SelectTeleport(int slot)
         {
             if(!TeleportMenu||!Teleports.TryGetValue(slot,out int ev))return false;
-            TeleportMenu=false;dialogue=null;StartEvent(ev);return true;
+            TeleportMenu=false;dialogue=null;ClearMenuInput();StartEvent(ev);return true;
         }
-        private void CancelTeleport(){TeleportMenu=false;dialogue=null;Script.Stop();}
+        public void CancelTeleport(){TeleportMenu=false;dialogue=null;ClearMenuInput();StartEvent(0);}
         private void DrawVillageUI()
         {
-            if(TeleportMenu)
-            {
-                GUILayout.BeginArea(new Rect(Screen.width/2-200,Screen.height/2+115,400,150),GUI.skin.box);
-                foreach(var pair in Teleports.ToArray())if(GUILayout.Button(pair.Key==1?"Egg Corridor":pair.Key==2?"Grasstown":pair.Key==3?"Sand Zone":"Destination "+pair.Key))SelectTeleport(pair.Key);
-                if(GUILayout.Button("Cancel"))CancelTeleport();GUILayout.EndArea();
-            }
             var boss=Boss;
             if(boss!=null)
             {

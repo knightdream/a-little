@@ -63,7 +63,7 @@ namespace NewGame.CaveStory
         }
         public void ShowTitle()
         {
-            Script.Stop(); dialogue = null; saveQuestion = false;
+            ResetPlayerInterfaces();Script.Stop(); dialogue = null; saveQuestion = false;
             InventoryOpen = TeleportMenu = CreditsActive = false;
             CreditIllustration = 0; MenuExtended = ExtendedMovement;
             SetFlow(GameFlow.Title); RefreshMenuSave(); MenuSelection = MenuSaveAvailable ? 1 : 0;
@@ -76,7 +76,7 @@ namespace NewGame.CaveStory
         }
         private void ShowDeathMenu()
         {
-            Script.Stop(); dialogue = null; saveQuestion = false;
+            ResetPlayerInterfaces();Script.Stop(); dialogue = null; saveQuestion = false;
             InventoryOpen = TeleportMenu = false; MenuExtended = ExtendedMovement;
             SetFlow(GameFlow.Dead); MenuSelection = 0; RefreshMenuSave();
         }
