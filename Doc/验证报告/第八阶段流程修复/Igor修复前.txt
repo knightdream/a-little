@@ -1,4 +1,4 @@
 FAIL — 修复前独立 Unity 复现，基线 8320e9d
 System.Exception: Igor death did not unlock room
-  at NewGame.Editor.VillageFlowCheck.Check (System.Boolean b, System.String message) [0x00009] in /private/tmp/yinhe-foundation-check/Assets/Editor/VillageFlowCheck.cs:16 
-  at NewGame.Editor.VillageFlowCheck.Tick () [0x00f09] in /private/tmp/yinhe-foundation-check/Assets/Editor/VillageFlowCheck.cs:120 
+  at NewGame.Editor.VillageFlowCheck.Check (System.Boolean b, System.String message) [0x00009] in /private/tmp/yinhe-foundation-check/Assets/Editor/VillageFlowCheck.cs:16
+  at NewGame.Editor.VillageFlowCheck.Tick () [0x00f09] in /private/tmp/yinhe-foundation-check/Assets/Editor/VillageFlowCheck.cs:120
