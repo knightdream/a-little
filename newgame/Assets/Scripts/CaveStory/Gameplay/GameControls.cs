@@ -66,6 +66,13 @@ namespace NewGame.CaveStory
         }
         public bool Held(Command action) => (state & (1 << (int)action)) != 0;
         public bool Pressed(Command action) => (pressed & (1 << (int)action)) != 0;
+        public void SuppressHeld(Command action)
+        {
+            int mask = 1 << (int)action;
+            blocked |= state & mask;
+            state &= ~mask;
+            pressed &= ~mask;
+        }
         public void SuppressHeld() { blocked |= state; state = pressed = 0; }
         public void Sample(float x, float y, Func<KeyCode,bool> read)
         {

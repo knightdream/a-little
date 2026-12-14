@@ -49,6 +49,7 @@ namespace NewGame.CaveStory
             if(TeleportMenu){if(yes)ConfirmTeleportSelection();else CancelTeleport();return;}
             if(dialogue==null)return;
             if(Script.ChoicePending)Sound.Sound(18);
+            FinishDialogueInput();
             dialogue=null;input.Clear();interact=fire=false;clock.DiscardPending();
             if(Script.Waiting)Script.Resume(yes);
         }
@@ -137,7 +138,6 @@ namespace NewGame.CaveStory
                 HandleDialogue();
                 return;
             }
-            if(blockDialogueKeys)blockDialogueKeys=DialogueKeyHeld();
             if(controls.Pressed(Command.Pause)&&dialogue==null){if(InventoryOpen){InventoryOpen=false;ClearMenuInput();}else PauseGame();return;}
             if(Input.GetKeyDown(KeyCode.R)){MenuExtended=ExtendedMovement;RequestMenuAction(MenuAction.NewGame);return;}
             if(Input.GetKeyDown(KeyCode.F9)){MenuExtended=ExtendedMovement;RequestMenuAction(MenuAction.Continue);return;}
@@ -149,10 +149,10 @@ namespace NewGame.CaveStory
             Buttons held=Buttons.None;
             if(controls.Held(Command.Left))held|=Buttons.Left;
             if(controls.Held(Command.Right))held|=Buttons.Right;
-            if(!blockDialogueKeys&&controls.Held(Command.Jump))held|=Buttons.Jump;
+            if(controls.Held(Command.Jump))held|=Buttons.Jump;
             bool sprint=controls.Held(Command.Sprint);
             bool down=controls.Held(Command.Down);if(down&&!downWas)interact=true;downWas=down;
-            if(!blockDialogueKeys&&controls.Pressed(Command.Fire))fire=true;
+            if(controls.Pressed(Command.Fire))fire=true;
             up=controls.Held(Command.Up);lookDown=down;aimDown=down&&(Player.Flags&8)==0;
             input.Sample(held);
             clock.Advance(Time.unscaledDeltaTime,()=>{
@@ -164,7 +164,7 @@ namespace NewGame.CaveStory
                 if(!Captured)TickPlayer((command.Held&Buttons.Left)!=0,(command.Held&Buttons.Right)!=0,(command.Held&Buttons.Jump)!=0,(command.Pressed&Buttons.Jump)!=0,up,down,sprint);
                 TickAir();if(Flow!=GameFlow.Playing)return;
                 ResolveActorSolids();
-                if(!Captured)StepTrigger(!blockDialogueKeys&&controls.Held(Command.Fire),fire,up?1:aimDown?3:Player.Direction);
+                if(!Captured)StepTrigger(controls.Held(Command.Fire),fire,up?1:aimDown?3:Player.Direction);
                 fire=false;
                 Combat.StepStars();
                 Combat.Tick();if(Flow!=GameFlow.Playing)return;

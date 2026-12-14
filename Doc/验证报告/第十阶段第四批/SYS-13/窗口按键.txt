@@ -1,0 +1,4 @@
+QA13 ready
+QA13 X=True Right=False Z=False no=False
+QA13 X=False Right=True Z=False no=True
+QA13 Z=True final pending=False no=True saved=False

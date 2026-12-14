@@ -78,8 +78,55 @@ namespace NewGame.Editor
     Check(script.Top&&!script.Framed&&script.Face==0,"MS2");
     foreach(var name in new[]{"Face","TextBox","ItemImage","ArmsImage"})
         Check(Resources.Load<Texture2D>("CaveStory/"+name)!=null,"missing "+name);
-    Finish(true,"Mimi 104 portrait and 4-tick letters, acceleration and retained lines, 500 instant sign, 200 PRI and item, Pole 200 weapon and 160 ticks, station save, Head 16 cancel and 16 tick choice guard, MS2/MS3, 4 tick scroll, 4 textures loaded. Event fixtures, no physical input.");
+    VerifyInput();
+    Finish(true,"Mimi 104 portrait and 4-tick letters, acceleration and retained lines, 500 instant sign, 200 PRI and item, Pole 200 weapon and 160 ticks, station save, Head 16 cancel and 16 tick choice guard, MS2/MS3, 4 tick scroll, 4 textures loaded. Simulated keys: guard, held Z, X ignored on original YNJ, right, simultaneous left+confirm, extended cancel, held jump/fire isolation. Event fixtures, no physical input.");
    }catch(Exception e){Finish(false,e.ToString());}
+  }
+  static void VerifyInput()
+  {
+    var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+    var controls=(GameControls)typeof(OpeningGame).GetField("controls",flags).GetValue(g);
+    controls.Reset(false);
+    void Keys(params KeyCode[] keys)
+    {
+        controls.Sample(0,0,k=>Array.IndexOf(keys,k)>=0);
+        g.SendMessage("HandleDialogue");
+    }
+    string temp=Path.Combine(Path.GetTempPath(),"input-"+Guid.NewGuid());
+    g.TestSaveDirectory=temp;
+    try
+    {
+        g.StartNewGame(false);
+        g.StartEvent(16);ToPrompt();
+        int x=g.Player.X,y=g.Player.Y;
+        Keys(KeyCode.Z);
+        Check(g.Script.ChoicePending,"early confirm");
+        for(int i=0;i<16;i++)g.StepScriptFrame();
+        Keys(KeyCode.Z);
+        Check(g.Script.ChoicePending&&x==g.Player.X&&y==g.Player.Y,"held confirm or PRI moved");
+        Keys(KeyCode.X);
+        Check(g.Script.ChoicePending,"original X skipped choice");
+        Keys(KeyCode.RightArrow);
+        Check(g.Script.SelectNo,"select No");
+        Keys(KeyCode.LeftArrow,KeyCode.Z);
+        Check(!g.Script.ChoicePending,"confirm previous selection");
+        Drain();
+        Check(!File.Exists(g.SavePath)&&!g.Flags.Contains(431),"unexpected save");
+        controls.Sample(0,0,k=>k==KeyCode.Z||k==KeyCode.X);
+        Check(!controls.Held(Command.Jump)&&controls.Pressed(Command.Fire),"held jump blocked new fire");
+        g.ShowMessage("test");
+        Keys();Keys(KeyCode.X);
+        Check(!g.DialogueOpen,"X did not advance message");
+        controls.Sample(0,0,k=>k==KeyCode.X||k==KeyCode.Z);
+        Check(!controls.Held(Command.Fire)&&controls.Pressed(Command.Jump),"held fire blocked new jump");
+        g.StartNewGame(true);g.StartEvent(16);ToPrompt();
+        for(int i=0;i<16;i++)g.StepScriptFrame();
+        Keys();Keys(KeyCode.X);
+        Check(!g.Script.ChoicePending,"extended cancel");
+        Drain();
+        Check(!File.Exists(g.SavePath),"cancel saved");
+    }
+    finally{g.TestSaveDirectory=null;if(Directory.Exists(temp))Directory.Delete(temp,true);}
   }
   static void ToPrompt()
   {

@@ -4,39 +4,39 @@ namespace NewGame.CaveStory
 {
     public sealed partial class OpeningGame
     {
-        private bool blockDialogueKeys;
         private Texture2D textBox, portraits, giftItems, giftWeapons;
         private GUIStyle dialogueFont;
 
-        private bool DialogueKeyHeld() =>
-            controls.Held(Command.Jump)||controls.Held(Command.Fire);
+        private void FinishDialogueInput()
+        {
+            controls.SuppressHeld(Command.Jump);
+            controls.SuppressHeld(Command.Fire);
+            Script.Accelerate=false;
+        }
 
         private void HandleDialogue()
         {
             input.Clear();
             interact=fire=false;
             downWas=controls.Held(Command.Down);
-            blockDialogueKeys=Script.Accelerate=DialogueKeyHeld();
-            if(Script.ChoicePending&&Script.ChoiceDelay>0)
+            Script.Accelerate=!Script.FreeControl && (controls.Held(Command.Jump)||controls.Held(Command.Fire));
+            if(DialogueOpen && (!Script.ChoicePending || Script.ChoiceDelay==0))
             {
-                clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);
-                return;
-            }
-            if(Script.ChoicePending)
-            {
-                bool oldSelection=Script.SelectNo;
-                if(controls.Pressed(Command.Left))Script.SelectNo=false;
-                if(controls.Pressed(Command.Right))Script.SelectNo=true;
-                if(oldSelection!=Script.SelectNo)Sound.Sound(1);
-            }
-            if(DialogueOpen)
-            {
-                if(controls.Pressed(Command.Pause)||Input.GetKeyDown(KeyCode.N)||controls.Pressed(Command.Fire))Answer(false);
-                else if(Input.GetKeyDown(KeyCode.Y))Answer(true);
-                else if(controls.Pressed(Command.Jump)||Input.GetKeyDown(KeyCode.Return))
-                    Answer(!Script.ChoicePending||!Script.SelectNo);
+                bool confirm=controls.Pressed(Command.Jump)||Input.GetKeyDown(KeyCode.Return);
+                bool cancel=controls.Pressed(Command.Pause)||Input.GetKeyDown(KeyCode.N)||controls.Pressed(Command.Fire);
+                bool shortcuts=!Script.ChoicePending||ExtendedMovement;
+                // CSE2 TextScr mode 6 checks confirm before left/right. Cancel only advances NOD.
+                if(confirm) Answer(!Script.ChoicePending||!Script.SelectNo);
+                else if(shortcuts && cancel) Answer(false);
+                else if(shortcuts && Input.GetKeyDown(KeyCode.Y)) Answer(true);
+                else if(Script.ChoicePending)
+                {
+                    if(controls.Pressed(Command.Left)){Script.SelectNo=false;Sound.Sound(1);}
+                    else if(controls.Pressed(Command.Right)){Script.SelectNo=true;Sound.Sound(1);}
+                }
             }
             clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);
+            if(!DialogueOpen && (!Script.Active||Script.FreeControl)) FinishDialogueInput();
         }
 
         private static void Slice(Texture2D tex,int x,int y,int u,int v,int w,int h)
@@ -44,6 +44,22 @@ namespace NewGame.CaveStory
             if(!tex||u+w>tex.width||v+h>tex.height)return;
             GUI.DrawTextureWithTexCoords(new Rect(x,y,w,h),tex,
                 new Rect((float)u/tex.width,1f-(float)(v+h)/tex.height,(float)w/tex.width,(float)h/tex.height));
+        }
+
+        // Snap shared edges once in screen space. IMGUI rounds each scaled strip independently.
+        private void DrawFrame(Rect viewport,int top)
+        {
+            float scale=viewport.height/240f;
+            float Edge(int y)=>(Mathf.Round(viewport.y+y*scale)-viewport.y)/scale;
+            float start=Edge(top);
+            for(int i=0;i<8;i++)
+            {
+                float end=Edge(top+(i+1)*8);
+                int v=i==0?0:i==7?16:8;
+                GUI.DrawTextureWithTexCoords(new Rect(38,start,244,end-start),textBox,
+                    new Rect(0,1f-(v+8f)/textBox.height,244f/textBox.width,8f/textBox.height));
+                start=end;
+            }
         }
 
         private void DrawDialogue(Rect viewport)
@@ -65,8 +81,7 @@ namespace NewGame.CaveStory
             try
             {
                 int y=Script.Top?32:184;
-                if(Script.Framed)
-                    for(int i=0;i<8;i++)Slice(textBox,38,y-10+i*8,0,i==0?0:i==7?16:8,244,8);
+                if(Script.Framed && textBox)DrawFrame(viewport,y-10);
                 int face=Script.Face;
                 if(face!=0)Slice(portraits,52,y,face%6*48+Script.FaceOffset,face/6*48+3,48-Script.FaceOffset,45);
                 int left=face==0?52:108;
@@ -78,7 +93,14 @@ namespace NewGame.CaveStory
                     var line=new GUIContent(lines[i]);
                     dialogueFont.fontSize=10;
                     while(dialogueFont.fontSize>7&&dialogueFont.CalcSize(line).x>268-left)dialogueFont.fontSize--;
-                    GUI.Label(new Rect(0,Script.Scroll+(i-first)*16,268-left,15),line,dialogueFont);
+                    int lineY=Script.Scroll+(i-first)*16;
+                    if(!Script.Framed)
+                    {
+                        dialogueFont.normal.textColor=Color.black;
+                        GUI.Label(new Rect(1,lineY+1,268-left,15),line,dialogueFont);
+                        dialogueFont.normal.textColor=Color.white;
+                    }
+                    GUI.Label(new Rect(0,lineY,268-left,15),line,dialogueFont);
                 }
                 GUI.EndGroup();
                 int id=Script.Gift;
