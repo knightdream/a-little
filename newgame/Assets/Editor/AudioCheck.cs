@@ -20,6 +20,7 @@ namespace NewGame.Editor
     if(EditorApplication.timeSinceStartup>deadline)throw new Exception("timeout");
     if(!EditorApplication.isPlaying||Time.time<1)return;
     g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();
+    if(g.IntroActive)g.ShowTitle();
     var m=g.Sound;
     Check(m.Current==24&&m.EffectCount==86&&m.SongCount==42,"bank or title");
     Check(g.GetComponent<AudioSource>().isPlaying&&g.DisplayCamera.GetComponent<AudioListener>()!=null,"source/listener");

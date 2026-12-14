@@ -124,20 +124,20 @@ namespace NewGame.CaveStory
                     case "SPS":game.Sound.Noise(2);break;
                     case "ZAM":game.ResetWeaponLevels();break;
                     case "STC":game.RecordTime();break;
-                    case "XX1":game.EndingKind=A(0)==1?2:1;Waiting=true;game.ShowMessage(A(0)==1?"The island stops falling. Ballos's curse has ended.":"The island falls. You must escape with Sue.");break;
+                    case "XX1":game.BeginIsland(A(0));return;
                     case "CRE":game.BeginCredits();break;
-                    case "SIL":game.CreditIllustration=A(0);break;
-                    case "CIL":game.CreditIllustration=0;break;
+                    case "SIL":game.ShowIllustration(A(0));break;
+                    case "CIL":game.HideIllustration();break;
                     case "ESC":game.ShowTitle();Stop();break;
-                    case "FON":game.FocusActor(A(0));break;
-                    case "FOM":game.FocusPlayer();break;
+                    case "FON":game.FocusActor(A(0),A(1));break;
+                    case "FOM":game.FocusPlayer(A(0));break;
                     case "BSL":game.ShowBossBar(A(0));break;
                     case "QUA":game.ShakeTicks=A(0);break;
                     case "BOA":game.SetBossAction(A(0));break;
                     case "MNP":foreach(var a in game.Actors)if(a.Alive&&a.Event==A(0)){a.x=A(1)*8192;a.y=A(2)*8192;a.Animate(a.act_no,A(3));}break;
                     case "NCJ":if(game.Actors.Exists(a=>a.Alive&&a.Type==A(0)))Start(A(1));break;
                     case "SKJ":if(game.SeenScenes.Contains(A(0)))Start(A(1));break;
-                    case "SK+":game.SeenScenes.Add(A(0));break;
+                    case "SK+":game.SeenScenes.Add(A(0));if(A(0)==5)game.transmissionSeen=true;break;
                     case "SAT":case "CAT":autoTurbo=true;break;
                     case "SMP":game.Map.ChangeTile(A(0),A(1),unchecked((byte)(game.Map.Data.Tile(A(0),A(1))-1)));break;
                     case "ANP":game.AnimateActors(A(0),A(1),A(2));break;
@@ -174,6 +174,7 @@ namespace NewGame.CaveStory
                         else if(wait==9999&&(game.CreditsActive||(game.Map.MapName=="Oside"&&game.Flags.Contains(960))))
                         {
                             // Terminal scripts leave the last page on screen until the player exits.
+                            if(!game.CreditsActive)game.EndingKind=3;
                             EndingHold=true;Active=false;
                         }
                         break;

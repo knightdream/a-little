@@ -75,11 +75,12 @@ namespace NewGame.CaveStory
             DisplayCamera.targetTexture=null;
             hero=new GameObject("Quote").AddComponent<SpriteRenderer>();hero.sortingOrder=4;
             weapon=new GameObject("Polar Star").AddComponent<SpriteRenderer>();weapon.transform.SetParent(hero.transform);weapon.sortingOrder=3;
-            ShowTitle();
+            BeginIntro();
         }
         public void Enter(string name,int x,int y,bool transfer=false)
         {
-            SetFlow(GameFlow.Playing);ResetPlayerInterfaces();ResetLabyrinthState();Captured=PlayerHidden=TeleportMenu=false;BossEvent=ShakeTicks=0;pendingEvent=-1;FocusPlayer();
+            if(!transfer)ResetCinema();
+            SetFlow(GameFlow.Playing);ResetPlayerInterfaces();ResetLabyrinthState();Captured=TeleportMenu=false;PlayerHidden=transfer&&PlayerHidden;BossEvent=ShakeTicks=0;pendingEvent=-1;FocusPlayer();
             Effects.Reset(transfer);Sound.StopEffects();Map.Load(name);Map.View.orthographicSize=7.5f;
             Script.Stop();dialogue=null;Player.Place(x,y);lookDown=false;lookY=lookX=0;invincible=0;interact=fire=false;input.Clear();
             Doors=StageDoors.Read(Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_pxe").bytes,Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_tsc").bytes);
@@ -108,9 +109,16 @@ namespace NewGame.CaveStory
         {
             if(!focused)return;
             if(HandleVolume())return;
+            if(IntroActive)
+            {
+                if(Input.GetKey(KeyCode.Z)||Input.GetKey(KeyCode.Return)||Input.GetKey(KeyCode.Space))SkipIntro();
+                clock.Advance(Time.unscaledDeltaTime,StepIntro);
+                return;
+            }
             if(HandleMenuInput())return;
             if(Script.EndingHold)
             {
+                if(CreditsActive&&!Roll.Stopped)clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);
                 if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Return))
                 {
                     Script.Stop();CreditsActive=false;CreditIllustration=0;ShowTitle();
@@ -180,13 +188,13 @@ namespace NewGame.CaveStory
             lookX=Mathf.Clamp(lookX+(Player.Direction==0?-512:512),-32768,32768);
             lookY=Mathf.Clamp(lookY+(up?-512:lookDown?512:Mathf.Abs(lookY)>512?-System.Math.Sign(lookY)*512:0),-32768,32768);
             int tx=cameraTarget!=null&&cameraTarget.Alive?cameraTarget.x:Player.X+lookX,ty=cameraTarget!=null&&cameraTarget.Alive?cameraTarget.y:Player.Y+lookY;
-            frameX+=(tx-160*512-frameX)/8;frameY+=(ty-120*512-frameY)/8;ClampFrame();
+            frameX+=(tx-160*512-frameX)/focusSpeed;frameY+=(ty-120*512-frameY)/focusSpeed;ClampFrame();
         }
         private void ClampFrame(){frameX=Mathf.Clamp(frameX,0,Mathf.Max(0,((Map.Data.Width-1)*16-320)*512));frameY=Mathf.Clamp(frameY,0,Mathf.Max(0,((Map.Data.Height-1)*16-240)*512));}
         private void Draw()
         {
             int n=(Player.Flags&8)==0?(Player.VY<0?1:2):Mathf.Abs(Player.VX)>51?new[]{0,1,0,2}[(int)(clock.Steps/5)%4]:0;
-            hero.enabled=Health>0&&!Captured&&!PlayerHidden&&(invincible==0||(invincible/2)%2==0);
+            hero.enabled=!IntroActive&&!CreditsActive&&Health>0&&!Captured&&!PlayerHidden&&(invincible==0||(invincible/2)%2==0);
             hero.sprite=NewGame.CaveArt.Get("Player",n*16,(Player.Direction==2?16:0)+((Equipment&64)!=0?32:0),16,16);
             hero.transform.position=new Vector3(Player.X/512/16f,-Player.Y/512/16f,0);
             weapon.enabled=HasSelectedWeapon&&hero.enabled;
@@ -219,6 +227,14 @@ namespace NewGame.CaveStory
             if(Flow!=GameFlow.Playing){DrawOpeningMenu(rect);return;}
             GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.blackTexture);GUI.DrawTexture(rect,screen);
             Effects.Draw(rect,(int)(Map.View.transform.position.x*16)-160,frameY/512,false);
+            if(IntroActive||IslandActive||CreditsActive||Script.EndingHold||
+                (Script.Active&&!Script.FreeControl&&!TeleportMenu&&!AreaMapOpen&&!InventoryOpen))
+            {
+                Effects.Draw(rect,0,0,true);
+                DrawCinema(rect);
+                if(Script.Visible)DrawDialogue(rect);
+                if(dialogue==null||Script.Visible)return;
+            }
             if(Time.unscaledTime<volumeUntil)
                 GUI.Box(new Rect(Screen.width/2-120,12,240,26),$"Music {Sound.MusicVolume:P0}    SFX {Sound.EffectVolume:P0}");
             var originalMatrix=GUI.matrix;
@@ -241,7 +257,7 @@ namespace NewGame.CaveStory
             }
             finally{GUI.matrix=originalMatrix;}
             if(InventoryOpen||AreaMapOpen||TeleportMenu){DrawPlayerInterfaces(rect);return;}
-            DrawVillageUI();Effects.Draw(rect,0,0,true);DrawEndgameUI();
+            DrawVillageUI();Effects.Draw(rect,0,0,true);DrawTimer();
             GUI.Label(new Rect(Screen.width-230,8,225,24),ExtendedMovement?"Extended mode (sprint)":"Original mode (no sprint)");
             if(Script.Visible){DrawDialogue(rect);return;}
             if(dialogue!=null)

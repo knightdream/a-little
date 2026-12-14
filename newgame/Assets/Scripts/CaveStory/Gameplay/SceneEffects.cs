@@ -10,6 +10,7 @@ namespace NewGame.CaveStory
         public int FadeTick {get;private set;}
         public bool Mask {get;private set;}
         private int direction;
+        public void Cover(){Mask=true;}
         public void Fade(bool opening,int dir)
         {
             FadeMode=opening?1:2;

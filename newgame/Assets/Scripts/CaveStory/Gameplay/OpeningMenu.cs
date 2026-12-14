@@ -63,7 +63,7 @@ namespace NewGame.CaveStory
         }
         public void ShowTitle()
         {
-            ResetPlayerInterfaces();Script.Stop(); dialogue = null;
+            ResetCinema();ResetPlayerInterfaces();Script.Stop(); dialogue = null;
             InventoryOpen = TeleportMenu = CreditsActive = false;
             CreditIllustration = 0; MenuExtended = ExtendedMovement;
             Effects.Reset();Sound.StopEffects();Sound.Music(TitleMusic(BestTrialTicks));
@@ -89,7 +89,7 @@ namespace NewGame.CaveStory
                 if (Flow == GameFlow.Paused) SetFlow(GameFlow.Playing);
                 return;
             }
-            if (Flow == GameFlow.Title && action == MenuAction.NewGame) { StartNewGame(MenuExtended); return; }
+            if (Flow == GameFlow.Title && action == MenuAction.NewGame) { BeginStory(MenuExtended); return; }
             if ((Flow == GameFlow.Title || Flow == GameFlow.Dead) && action == MenuAction.Continue) { ContinueMenuSave(); return; }
             if (Flow != GameFlow.Title && Flow != GameFlow.Paused && Flow != GameFlow.Dead && Flow != GameFlow.Playing) return;
             confirmReturn = Flow; returnSelection = MenuSelection; pendingMenuAction = action;
@@ -102,7 +102,7 @@ namespace NewGame.CaveStory
             if (!yes) return;
             switch (pendingMenuAction)
             {
-                case MenuAction.NewGame: StartNewGame(ExtendedMovement); break;
+                case MenuAction.NewGame: BeginStory(ExtendedMovement); break;
                 case MenuAction.Continue: ContinueMenuSave(); break;
                 case MenuAction.Title: ShowTitle(); break;
                 case MenuAction.Quit:

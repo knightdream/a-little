@@ -15,8 +15,9 @@ namespace NewGame.CaveStory
         public void SpawnExperience(int x,int y,int value){while(value>0){int v=value>=20?20:value>=5?5:1;var a=SpawnActor(1,x,y,0,0,0);if(a==null)break;a.exp=v;value-=v;}}
         public int ShakeTicks,BossEvent,Equipment;
         private StageActor cameraTarget;
-        public void FocusActor(int ev){cameraTarget=Actors.Find(a=>a.Alive&&a.Event==ev);}
-        public void FocusPlayer(){cameraTarget=null;}
+        private int focusSpeed=8;
+        public void FocusActor(int ev,int speed=8){focusSpeed=Math.Max(1,speed);cameraTarget=Actors.Find(a=>a.Alive&&a.Event==ev);}
+        public void FocusPlayer(int speed=8){focusSpeed=Math.Max(1,speed);cameraTarget=null;}
         public readonly Dictionary<int,int> Teleports=new Dictionary<int,int>();
         private int pendingEvent=-1;
         public bool TeleportMenu {get;private set;}
@@ -34,8 +35,10 @@ namespace NewGame.CaveStory
         {
             if(Flow!=GameFlow.Playing||InventoryOpen||AreaMapOpen||TeleportMenu)return;
             if(ItemInspection){Script.Tick();CompleteItemInspection();return;}
+            if(IslandActive){StepIsland();return;}
+            if(CreditsActive)Roll.Step(this);
             if(!Script.Active)return;
-            if(!Script.WorldFrozen){StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();}}
+            if(!Script.WorldFrozen){StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();}}
             Script.Tick();FollowCamera();Draw();
         }
         private void StepActors(bool collisions)

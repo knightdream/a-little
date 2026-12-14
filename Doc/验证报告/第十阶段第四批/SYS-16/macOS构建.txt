@@ -1,0 +1,2 @@
+Build Finished, Result: Success.
+NEWGAME_MAC_BUILD_OK

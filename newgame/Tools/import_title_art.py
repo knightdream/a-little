@@ -7,6 +7,7 @@ from PIL import Image
 root = Path(__file__).resolve().parents[2]
 out = root / 'newgame/Assets/Resources/CaveStory'
 for source, name in [
+    ('CSE2/game_english/data/casts.pbm', 'Casts'),
     ('CSE2/game_english/data/Title.pbm', 'Title'),
     ('CSE2/assets/resources/BITMAP/pixel.bmp', 'Pixel'),
 ]:

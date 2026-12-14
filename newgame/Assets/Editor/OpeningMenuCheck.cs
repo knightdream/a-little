@@ -29,12 +29,16 @@ namespace NewGame.Editor
                 if(phase==0)
                 {
                     game=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();
-                    Check(game.Flow==GameFlow.Title&&game.Actors.Count==0&&!game.Map.View.enabled,"Boot must show title without live actors");
+                    Check(game.IntroActive,"Boot intro");
+                    game.SkipIntro();
+                    for(int i=0;i<25;i++)game.StepIntro();
+                    Check(game.Flow==GameFlow.Title&&!game.Map.View.enabled,"Title after intro");
                     temp=Path.Combine(Path.GetTempPath(),"cse2-menu-"+Guid.NewGuid());Directory.CreateDirectory(temp);game.TestSaveDirectory=temp;
                     game.SendMessage("OnApplicationFocus",true);game.RefreshMenuSave();
                     Check(!game.MenuSaveAvailable,"Isolated directory must have no save");game.MoveMenuSelection(1-game.MenuSelection);game.ActivateMenuSelection();
                     Check(game.Flow==GameFlow.Title&&!game.MenuSaveAvailable,"No-save continue should stay on title");
                     game.SelectMenuMode(true);game.RequestMenuAction(MenuAction.NewGame);
+                    ContinuousCampaignCheck.Drain(game);
                     Check(game.Flow==GameFlow.Playing&&game.ExtendedMovement&&game.Health==3,"Extended new game");
                     game.Flags.Add(301);game.GiveWeapon(2,0);OpeningSave.Write(game.SavePath,game.Snapshot());string bytes=File.ReadAllText(game.SavePath);
                     game.PauseGame();game.RequestMenuAction(MenuAction.NewGame);Check(game.Flow==GameFlow.Confirm&&game.MenuSelection==1,"Restart must default to cancel");game.ConfirmMenuAction(false);
@@ -42,9 +46,11 @@ namespace NewGame.Editor
                     game.RequestMenuAction(MenuAction.Title);game.ConfirmMenuAction(false);Check(game.Flow==GameFlow.Paused,"Cancel return title");
                     game.RequestMenuAction(MenuAction.Quit);game.ConfirmMenuAction(false);Check(game.Flow==GameFlow.Paused&&EditorApplication.isPlaying,"Cancel quit");
                     game.RequestMenuAction(MenuAction.Title);game.ConfirmMenuAction(true);game.SelectMenuMode(false);game.RequestMenuAction(MenuAction.NewGame);
+                    ContinuousCampaignCheck.Drain(game);
                     Check(!game.ExtendedMovement&&!game.Flags.Contains(301)&&File.ReadAllText(Path.Combine(temp,"cse2-opening-v1.json"))==bytes,"New original game overwrote extension save");
                     OpeningSave.Write(game.SavePath,game.Snapshot());game.PauseGame();game.RequestMenuAction(MenuAction.Title);game.ConfirmMenuAction(true);
                     game.SelectMenuMode(true);game.RequestMenuAction(MenuAction.Continue);
+                    Check(!game.Script.Active,"Continue replayed prologue");
                     Check(game.Flow==GameFlow.Playing&&game.ExtendedMovement&&game.Flags.Contains(301),"Title continue mode/progress");
                     game.Damage(999);Check(game.Flow==GameFlow.Dead&&game.Health==0,"Death menu");game.RequestMenuAction(MenuAction.Continue);
                     Check(game.Flow==GameFlow.Playing&&game.Health==3&&game.Flags.Contains(301),"Death continue");
@@ -77,7 +83,7 @@ namespace NewGame.Editor
                 Check(game.TrialTicks==ticks,"Title advanced timer");
                 var title=Resources.Load<Texture2D>("CaveStory/Title");var pixel=Resources.Load<Texture2D>("CaveStory/Pixel");
                 Check(title!=null&&title.width==320&&title.filterMode==FilterMode.Point&&pixel!=null,"Title art import");
-                Finish(true,"Boot title; navigation; original/extended new games; no-save/valid/corrupt/legacy continue; independent saved files; restart/title/quit cancellation; death continue/restart/no-save; real Update pause/resume/title timer freeze; title assets. Programmatic menu actions, not physical keyboard or standalone quit verification.");
+                Finish(true,"Boot intro skip; title; navigation; original/extended new games; no-save/valid/corrupt/legacy continue; independent saved files; restart/title/quit cancellation; death continue/restart/no-save; real Update pause/resume/title timer freeze; title assets. Programmatic menu actions, not physical keyboard or standalone quit verification.");
             }
             catch(Exception e){Finish(false,e.ToString());}
         }

@@ -32,13 +32,14 @@ namespace NewGame.Editor
    Talk(g,500,true);Check(g.Flags.Contains(960)&&g.Flags.Contains(940),"Kazuma escape choice");
    Talk(g,110);Check(g.Map.MapName=="Oside","Kazuma outer wall");Talk(g,400);
    Check(g.Flags.Contains(960)&&g.PlayerHidden&&!g.Actors.Any(a=>a.Alive&&(a.Event==400||a.Event==420)),"Kazuma escape staging");
-   Check(!g.Script.Active&&g.Script.Error==null&&g.Script.EndingHold&&g.Script.Message.Contains("The End"),"Kazuma final page missing");
-   File.AppendAllText(Path.Combine(Output,"验收.txt"),"PASS Kazuma escape: original choice/outer-wall interaction/escape script completed; cinematic text/audio presentation remains SYS-13/16.\n");
+   Check(g.EndingKind==3&&!g.CreditsActive&&g.Sound.Current==26&&!g.Script.Active&&g.Script.Error==null&&g.Script.EndingHold&&g.Script.Message.Contains("The End"),"Kazuma final page missing");
+   File.AppendAllText(Path.Combine(Output,"验收.txt"),"PASS Kazuma escape: original choice/outer-wall interaction/escape script, hidden player, end page, track 26 and no credit roll.\n");
    g.Restore(before);Check(g.Map.MapName=="EggX2"&&!g.Flags.Contains(960),"Kazuma branch restore");
   }
   static void Checkpoint(OpeningGame g,string label){Check(!g.ExtendedMovement,"Original mode lost");var s=g.Snapshot();OpeningSave.Write(Path.Combine(Output,label+".json"),s);File.AppendAllText(Path.Combine(Output,"验收.txt"),"PASS "+label+" "+g.Map.MapName+" flags="+g.Flags.Count+" items="+string.Join(",",g.Items.OrderBy(x=>x))+"\n");}
   static void Tick(){if(!EditorApplication.isPlaying||Time.time<1){if(EditorApplication.timeSinceStartup>deadline)Finish(false,"Startup timeout");return;}EditorApplication.update-=Tick;Directory.CreateDirectory(Output);File.WriteAllText(Path.Combine(Output,"验收.txt"),"");try{
-   var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);g.StartNewGame(false);
+   var g=UnityEngine.Object.FindFirstObjectByType<OpeningGame>();g.SendMessage("OnApplicationFocus",false);g.ShowTitle();g.SelectMenuMode(false);g.RequestMenuAction(MenuAction.NewGame);Drain(g);Check(g.Flags.Contains(430)&&g.SeenScenes.Contains(5)&&g.Map.MapName=="Start","Prologue");
+   File.AppendAllText(Path.Combine(Output,"验收.txt"),"PASS Title New, Start / Shelt transmission, flag 430, skip flag 5, Start return.\n");
    TravelCombatCheck.RunContinuous();Talk(g,100);Checkpoint(g,"01-opening");
    g.AddMaxHealth(899-g.MaxHealth); // Combat fixture only. No quest flags, items or weapons are inserted.
    VillageFlowCheck.RunContinuous();Checkpoint(g,"02-village");Talk(g,100);Talk(g,103);Talk(g,300);Check(g.HasWeapon(5),"Original missile chest");Talk(g,100);Talk(g,100);Check(g.Map.MapName=="Pens1","Egg corridor return");

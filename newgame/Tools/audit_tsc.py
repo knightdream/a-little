@@ -32,7 +32,9 @@ with (out/'TSC指令.tsv').open('w') as report:
             status = '空处理'
         elif cmd in 'SSS SPS CSS CPS CMU RMU SOU FMU'.split():
             status = '已接入音频混音器'
-        elif cmd in 'XX1 CRE SIL CIL FRE'.split():
+        elif cmd in 'XX1 CRE SIL CIL'.split():
+            status = '已接入岛屿与片尾演出'
+        elif cmd == 'FRE':
             status = '部分实现'
         print(cmd,'是' if cmd in commands else '否', uses[cmd],status,sep='\t',file=report)
 print(len(files),len(commands), len(handlers), set(uses)-handlers)

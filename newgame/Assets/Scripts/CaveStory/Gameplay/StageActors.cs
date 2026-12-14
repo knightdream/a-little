@@ -42,7 +42,7 @@ namespace NewGame.CaveStory
             destroy_voice=b[n*5+Type];hit_voice=b[n*6+Type];
             bits|=Word(b,Type*2);life=Word(b,n*2+Type*2);MaxLife=life;size=b[n*7+Type];exp=BitConverter.ToInt32(b,n*8+Type*4);damage=BitConverter.ToInt32(b,n*12+Type*4);
             hit=ReadBounds(b,n*16+Type*4);view=ReadBounds(b,n*20+Type*4);
-            sheet=b[n*4+Type]==21?"Npcs/"+stage.npc1:b[n*4+Type]==22?"Npcs/"+stage.npc2:b[n*4+Type]==23?"Npcs/Regu":"Items";
+            sheet=b[n*4+Type]==16?"Player":b[n*4+Type]==21?"Npcs/"+stage.npc1:b[n*4+Type]==22?"Npcs/"+stage.npc2:b[n*4+Type]==23?"Npcs/Regu":"Items";
         }
         static Bounds ReadBounds(byte[] b,int i)=>new Bounds{back=b[i]*512,top=b[i+1]*512,front=b[i+2]*512,bottom=b[i+3]*512};
         public void Change(int type,int direction,StageEntry stage)
