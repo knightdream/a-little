@@ -1,0 +1,19 @@
+PASS -1 hidden Quote track=24 frames=0,16,0,32 y=16
+PASS 0 hidden Quote track=24 frames=0,16,0,32 y=16
+PASS 18000 6:00.0 Quote track=24 frames=0,16,0,32 y=16
+PASS 18001 6:00.0 Quote track=24 frames=0,16,0,32 y=16
+PASS 300000 100:00.0 Quote track=24 frames=0,16,0,32 y=16
+PASS 300001 hidden Quote track=24 frames=0,16,0,32 y=16
+PASS 15000 5:00.0 Curly track=36 frames=0,16,0,32 y=112
+PASS 15001 5:00.0 Curly track=36 frames=0,16,0,32 y=112
+PASS 17999 5:59.9 Curly track=36 frames=0,16,0,32 y=112
+PASS 12000 4:00.0 Toroko track=40 frames=64,80,64,96 y=80
+PASS 12001 4:00.0 Toroko track=40 frames=64,80,64,96 y=80
+PASS 14999 4:59.9 Toroko track=40 frames=64,80,64,96 y=80
+PASS 9000 3:00.0 King track=41 frames=224,288,224,304 y=48
+PASS 9001 3:00.0 King track=41 frames=224,288,224,304 y=48
+PASS 11999 3:59.9 King track=41 frames=224,288,224,304 y=48
+PASS 1 0:00.0 Sue track=2 frames=0,32,0,48 y=16
+PASS 3050 1:01.0 Sue track=2 frames=0,32,0,48 y=16
+PASS 8999 2:59.9 Sue track=2 frames=0,32,0,48 y=16
+PASS Controlled Ballo1 1001 STC, cap, unequipped, zero, slower, faster, counter removal, title and mode switch. Batch mode does not write user preferences.

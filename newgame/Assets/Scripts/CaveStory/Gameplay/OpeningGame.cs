@@ -59,7 +59,7 @@ namespace NewGame.CaveStory
         private string notice="Original stage events; X to fire after acquiring Polar Star.";
         private void Awake()
         {
-            BestTrialTicks=Application.isBatchMode?0:PlayerPrefs.GetInt("CaveStoryBestTrialTicks",0);
+            BestTrialTicks=Application.isBatchMode?0:new TitleRecord(PlayerPrefs.GetInt(RecordKey,0)).Ticks;
             Script=new StageScript(this);
             Map=new GameObject("Stage renderer").AddComponent<MapPreview>();Map.enabled=false;
             screen=new RenderTexture(320,240,24);screen.filterMode=FilterMode.Point;Map.View.targetTexture=screen;Map.View.aspect=4f/3;Map.View.orthographicSize=7.5f;
@@ -108,6 +108,8 @@ namespace NewGame.CaveStory
         private void Update()
         {
             if(!focused)return;
+            if(Flow==GameFlow.Title)
+                titleClock.Advance(Time.unscaledDeltaTime,()=>titleTick=(titleTick+1)%40);
             if(HandleVolume())return;
             if(IntroActive)
             {
@@ -173,7 +175,7 @@ namespace NewGame.CaveStory
         public void StepWorld()
         {
             if(Flow!=GameFlow.Playing||PlayerInterfaceOpen)return;
-            if((Equipment&256)!=0)TrialTicks++;
+            if((Equipment&256)!=0&&TrialTicks<TitleRecord.MaxTicks)TrialTicks++;
             if(invincible>0)invincible--;
             foreach(var station in Stations)station.Step();
             StepActors(true);

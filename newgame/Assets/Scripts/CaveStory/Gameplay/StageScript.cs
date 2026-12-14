@@ -148,7 +148,7 @@ namespace NewGame.CaveStory
                     case "MLP":if(game.OpenAreaMap(true))Waiting=true;break;
                     case "SLP":Waiting=true;game.ShowTeleportMenu();break;
                     case "EQ+":game.Equipment|=A(0);break;
-                    case "EQ-":game.Equipment&=~A(0);break;
+                    case "EQ-":game.Equipment&=~A(0);if((A(0)&256)!=0)game.TrialTicks=0;break;
                     case "SVP":
                         try{OpeningSave.Write(game.SavePath,game.Snapshot());}
                         catch(Exception e)

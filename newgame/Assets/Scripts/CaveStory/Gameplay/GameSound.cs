@@ -34,11 +34,7 @@ namespace NewGame.CaveStory
             OutputPeak=peak;
         }
 
-        public static int TitleMusic(int ticks)
-        {
-            if(ticks<=0||ticks>=18000)return 24;
-            return ticks<9000?2:ticks<12000?41:ticks<15000?40:36;
-        }
+        public static int TitleMusic(int ticks)=>new TitleRecord(ticks).Music;
 
         // Old saves have no music field. Look only in the arrival event, never in later cutscenes.
         int StageMusic(string stage)

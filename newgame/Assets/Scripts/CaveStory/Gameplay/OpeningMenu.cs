@@ -63,6 +63,7 @@ namespace NewGame.CaveStory
         }
         public void ShowTitle()
         {
+            titleTick=0;titleClock.DiscardPending();
             ResetCinema();ResetPlayerInterfaces();Script.Stop(); dialogue = null;
             InventoryOpen = TeleportMenu = CreditsActive = false;
             CreditIllustration = 0; MenuExtended = ExtendedMovement;
@@ -187,8 +188,7 @@ namespace NewGame.CaveStory
                         MenuSprite("Title", new Rect(144, i * 16, 48, 16), r); GUI.color = Color.white;
                         if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { MenuSelection = i; ActivateMenuSelection(); }
                     }
-                    int frame = new[] { 0, 1, 0, 2 }[(int)(Time.unscaledTime * 5) % 4];
-                    MenuSprite("Player", new Rect(frame * 16, 16, 16, 16), new Rect(116, 127 + MenuSelection * 20, 16, 16));
+                    DrawTitleRecord();
                     if (GUI.Button(new Rect(74, 94, 172, 18), MenuExtended ? "< EXTENDED: sprint >" : "< ORIGINAL >", button)) SelectMenuMode(!MenuExtended);
                     MenuSprite("Pixel", new Rect(0, 0, 160, 16), new Rect(80, 192, 160, 16));
                     GUI.Label(new Rect(12, 170, 296, 20), MenuStatus, small);
