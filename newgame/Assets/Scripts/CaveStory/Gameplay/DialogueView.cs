@@ -37,7 +37,6 @@ namespace NewGame.CaveStory
                     Answer(!Script.ChoicePending||!Script.SelectNo);
             }
             clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);
-            fade=Mathf.Max(0,fade-Time.unscaledDeltaTime);
         }
 
         private static void Slice(Texture2D tex,int x,int y,int u,int v,int w,int h)

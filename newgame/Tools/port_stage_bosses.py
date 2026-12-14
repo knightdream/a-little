@@ -33,7 +33,7 @@ for filename in ['BossOhm.cpp','BossFrog.cpp','BossX.cpp','BossAlmo1.cpp','BossI
   s=s.replace('gMC.xm','Game.Player.VX').replace('gMC.ym','Game.Player.VY').replace('gMC.cond |= 0x20;','Game.WindPush=true;').replace('gMap.width','Game.Map.Data.Width')
   s=s.replace('gMC.x','Game.Player.X').replace('gMC.y','Game.Player.Y').replace('gMC.flag','Game.Player.Flags').replace('NULL','null').replace('TRUE','true').replace('(unsigned char)','').replace('unsigned char','int')
   for old,val in constants.items():s=re.sub(r'\b'+old+r'\b',str(val),s)
-  s=re.sub(r'\bSND_\w+\b','0',s).replace('SOUND_MODE_STOP','0').replace('FLASH_MODE_EXPLOSION','0')
+  s=re.sub(r'\bSND_\w+\b','0',s).replace('SOUND_MODE_STOP','0')
   def cond(m):
    e=m[1]
    e=re.sub(r'((?:(?:boss|npc)\.\w+|Game\.BossParts\[[^\]]+\]\.\w+|Game\.Player\.Flags)\s*&\s*(?:0x[\da-fA-F]+|\d+))',r'(\1)!=0',e)

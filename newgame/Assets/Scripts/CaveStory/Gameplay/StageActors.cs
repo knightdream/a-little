@@ -47,7 +47,7 @@ namespace NewGame.CaveStory
         static Bounds ReadBounds(byte[] b,int i)=>new Bounds{back=b[i]*512,top=b[i+1]*512,front=b[i+2]*512,bottom=b[i+3]*512};
         public void Change(int type,int direction,StageEntry stage)
         {
-            Type=type;bits&=~0x80ff;act_no=act_wait=ani_no=ani_wait=count1=count2=xm=ym=shock=0;rect=new Frame();Configure(stage);
+            pendingDamage=0;Type=type;bits&=~0x80ff;act_no=act_wait=ani_no=ani_wait=count1=count2=xm=ym=shock=0;rect=new Frame();Configure(stage);
             if(direction==4)direct=x<Game.Player.X?2:0;else if(direction!=5)direct=direction;
             if(HasPort(Type))RunPort();Draw();
         }
@@ -85,7 +85,7 @@ namespace NewGame.CaveStory
                 else if(act_no==4&&++ani_wait>2){ani_wait=0;if(--ani_no==0)act_no=1;}
             }
             else if(Type==32){if(++ani_wait>2){ani_wait=0;ani_no=(ani_no+1)%2;}}
-            if(shock>0)shock--;Draw();
+            StepDamage();Draw();
         }
         bool Near(CavePlayer p,int dx,int up,int down)=>x-dx*512<p.X&&x+dx*512>p.X&&y-up*512<p.Y&&y+down*512>p.Y;
         public void Draw()

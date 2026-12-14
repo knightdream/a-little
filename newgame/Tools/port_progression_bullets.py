@@ -12,7 +12,7 @@ for name in names:
  for old,new in re.findall(r'/\*(\w+):(\w+)\*/',s):s=s.replace('/*'+old+':'+new+'*/','');s=re.sub(r'\b'+old+r'\[',new+'[',s)
  s=s.replace('bul->','this.').replace('BOOL','bool').replace('FALSE','false').replace('TRUE','true').replace('NULL','null').replace('static unsigned int inc;','').replace('int move;','int move=0;')
  for field,prop in [('x','X'),('y','Y'),('xm','VX'),('ym','VY'),('direct','Direction')]:s=re.sub(r'gMC\.'+field+r'\b','owner.game.Player.'+prop,s)
- s=s.replace('!(gKey & gKeyShot)','!owner.TriggerHeld').replace('gMC.up','owner.Aim==1').replace('gMC.down','owner.Aim==3').replace('this.damage &&','this.damage!=0 &&').replace('CARET_PROJECTILE_DISSIPATION_TINY','CARET_PROJECTILE_DISSIPATION')
+ s=s.replace('!(gKey & gKeyShot)','!owner.TriggerHeld').replace('gMC.up','owner.Aim==1').replace('gMC.down','owner.Aim==3').replace('this.damage &&','this.damage!=0 &&')
  if name=='Sword3':s=s.replace('if (this.act_wait > 50)\n\t\t\t\tthis.cond = 0;', 'if (this.act_wait > 50)\n\t\t\t\tthis.cond = 0;\n break;')
  s=s.replace('#ifdef FIX_MAJOR_BUGS','#if true')
  def cond(m):
@@ -31,7 +31,7 @@ out='// Generated from CSE2/src/Bullet.cpp. See CSE2/LICENCE.txt.\nnamespace New
 # Terrain collision uses bullet bounds and flags, independent of NPC solidity.
 hit=(root/'CSE2/src/BulHit.cpp').read_text()
 block=hit[hit.index('int JudgeHitBulletBlock2'):hit.index('void HitBulletMap')]
-block=block.replace('unsigned char *atrb, BULLET *bul','int mask').replace(', BULLET *bul','').replace('bul->','this.').replace('Vanish(bul);','this.cond=0;')
+block=block.replace('unsigned char *atrb, BULLET *bul','int mask').replace(', BULLET *bul','').replace('bul->','this.').replace('Vanish(bul);','Vanish();')
 block=block[:block.index('BOOL block')] + """bool block(int i)=>(mask&(1<<i))!=0;
  int workX,workY,hit=0;
  """+block[block.index('workX ='):]
@@ -52,6 +52,7 @@ namespace NewGame.CaveStory { public sealed partial class OpeningCombat { public
     if(System.Math.Abs(X-tx*8192)<4096+blockXL&&System.Math.Abs(Y-ty*8192)<4096+blockYL){
      flag|=512;
      if(a==67&&(bbits&96)!=0){
+      owner.game.BreakTile(X,Y,tx,ty);
       owner.game.Map.ChangeTile(tx,ty,(byte)(map.Tile(tx,ty)-1));
       if((bbits&64)==0){cond=0;return;}
      }

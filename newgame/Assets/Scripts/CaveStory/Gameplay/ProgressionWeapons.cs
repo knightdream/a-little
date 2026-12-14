@@ -61,12 +61,13 @@ namespace NewGame.CaveStory
             public StageActor.Frame rect;
             public int x{get=>X;set=>X=value;}public int y{get=>Y;set=>Y=value;}public int xm{get=>DX;set=>DX=value;}public int ym{get=>DY;set=>DY=value;}
             private static uint inc,random=47;
-            private const int DIR_LEFT=0,DIR_UP=1,DIR_RIGHT=2,DIR_DOWN=3,SOUND_MODE_PLAY=1,CARET_EXHAUST=0,CARET_SHOOT=0,CARET_PROJECTILE_DISSIPATION=0;
+            private const int DIR_LEFT=0,DIR_UP=1,DIR_RIGHT=2,DIR_DOWN=3,SOUND_MODE_PLAY=1,CARET_EXHAUST=7,CARET_SHOOT=3,CARET_PROJECTILE_DISSIPATION=2,CARET_PROJECTILE_DISSIPATION_TINY=15;
             private int Random(int lo,int hi){random=random*1664525+1013904223;return lo+(int)(random%(uint)(hi-lo+1));}
-            private void SetCaret(int x,int y,int type,int dir){}
+            private void SetCaret(int x,int y,int type,int dir)=>owner.game.Effects.Emit(type,x,y,dir);
+            private void Vanish(){if(cond!=0)owner.game.WallHit(X,Y,Code);cond=0;}
             private void PlaySoundObject(int sound,int mode)=>owner.game.Sound.Sound(sound,mode);
             private void SetNpChar(int type,int x,int y,int vx,int vy,int dir,object parent,int index){if(StageActor.HasPort(type))owner.game.SpawnActor(type,x,y,vx,vy,dir);}
-            private void SetDestroyNpCharUp(int x,int y,int width,int count){for(int i=0;i<count;i++)owner.game.SpawnActor(4,x,y,0,-512,0);}
+            private void SetDestroyNpCharUp(int x,int y,int width,int count)=>owner.game.Burst(x,y,width,count,true);
             private void SetBullet(int code,int x,int y,int dir){owner.SpawnBullet(code,x,y,dir);}
         }
         public Shot SpawnBullet(int code,int x,int y,int direction)
@@ -92,6 +93,7 @@ namespace NewGame.CaveStory
             int y=game.Player.Y+(direction==1?-reach:direction==3?reach:missile?(level==3?1:0):id==1?2:3)*512;
             int code=(id-1)*3+level;
             game.Sound.Sound(id==1?33:id==3||id==9?34:id==4&&level==3?49:id==7?48:id==12?(level==1?117:level==2?49:60):32);
+            Muzzle(direction);
             SpawnBullet(code,x,y,direction);
             if(missile&&level==3){
                 int px=game.Player.X,py=game.Player.Y;
@@ -110,6 +112,7 @@ namespace NewGame.CaveStory
             {
                 if(!a.Alive||(a.bits&(32|4))==0||(a.bits&(32|8192))==(32|8192)||!a.Touches(s.X,s.Y,s.enemyXL,s.enemyYL))continue;
                 if(s.damage<=0&&s.Weapon==14||s.damage<0)continue;
+                if(s.damage>0)Impact(a,s);
                 if((a.bits&32)!=0){a.Hit(s.damage);s.life--;}
                 else if(s.Weapon!=6&&s.Weapon!=11)s.life=0;
                 if(s.Weapon==5||s.Weapon==10){s.life=0;break;}

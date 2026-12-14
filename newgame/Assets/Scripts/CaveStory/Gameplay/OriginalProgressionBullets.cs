@@ -102,7 +102,7 @@ void ActBubblin1(){
 	if (++this.act_wait > 40)
 	{
 		this.cond = 0;
-		SetCaret(this.x, this.y, CARET_PROJECTILE_DISSIPATION, DIR_LEFT);
+		SetCaret(this.x, this.y, CARET_PROJECTILE_DISSIPATION_TINY, DIR_LEFT);
 	}
 
 
@@ -187,7 +187,7 @@ void ActBubblin2(){
 	if (++this.act_wait > 60)
 	{
 		this.cond = 0;
-		SetCaret(this.x, this.y, CARET_PROJECTILE_DISSIPATION, DIR_LEFT);
+		SetCaret(this.x, this.y, CARET_PROJECTILE_DISSIPATION_TINY, DIR_LEFT);
 	}
 
 

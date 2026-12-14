@@ -66,7 +66,7 @@ namespace NewGame.CaveStory
             ResetPlayerInterfaces();Script.Stop(); dialogue = null;
             InventoryOpen = TeleportMenu = CreditsActive = false;
             CreditIllustration = 0; MenuExtended = ExtendedMovement;
-            Sound.StopEffects();Sound.Music(TitleMusic(BestTrialTicks));
+            Effects.Reset();Sound.StopEffects();Sound.Music(TitleMusic(BestTrialTicks));
             SetFlow(GameFlow.Title); RefreshMenuSave(); MenuSelection = MenuSaveAvailable ? 1 : 0;
         }
         public void PauseGame()

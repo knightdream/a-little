@@ -58,6 +58,7 @@ namespace NewGame.CaveStory
             int dx=direction==0?-6:direction==2?6:p.Direction==0?-1:1;
             int dy=direction==1?-8:direction==3?8:3;
             if(SpawnBullet(code,p.X+dx*512,p.Y+dy*512,direction)==null)return false;
+            Muzzle(direction);
             game.Sound.Sound(code==6?49:code+25);
             return true;
         }

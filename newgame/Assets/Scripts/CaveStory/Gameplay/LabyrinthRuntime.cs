@@ -5,7 +5,7 @@ namespace NewGame.CaveStory
     public sealed partial class StageActor
     {
         private int flash,destroy_voice;
-        private const int DIR_AUTO=4,CARET_TINY_PARTICLES=0;
+        private const int DIR_AUTO=4,CARET_TINY_PARTICLES=13;
         private int gCurlyShoot_wait {get=>Game.CurlyTargetWait;set=>Game.CurlyTargetWait=value;}
         private int gCurlyShoot_x {get=>Game.CurlyTargetX;set=>Game.CurlyTargetX=value;}
         private int gCurlyShoot_y {get=>Game.CurlyTargetY;set=>Game.CurlyTargetY=value;}
@@ -13,7 +13,7 @@ namespace NewGame.CaveStory
         private bool GetNPCFlag(int id)=>Game.Flags.Contains(id);
         private void SetBullet(int code,int x,int y,int direction){Game.Combat.SpawnBullet(code,x,y,direction);}
         private void LoseNpChar(StageActor actor,bool sound){actor.Remove();if(actor.FlagId!=0)Game.Flags.Add(actor.FlagId);Game.DropReward(actor);}
-        private void SetDestroyNpCharUp(int x,int y,int width,int count){for(int i=0;i<count;i++)SetNpChar(4,x+Random(-width,width),y,Random(-256,256),-512,0,null,0);}
+        private void SetDestroyNpCharUp(int x,int y,int width,int count)=>Game.Burst(x,y,width,count,true);
         private void CutNoise()=>Game.Sound.Noise(0);
         private void SetNoise(int value,int frequency)=>Game.Sound.Noise(value,frequency);
     }
@@ -58,7 +58,7 @@ namespace NewGame.CaveStory
             if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
             if(pressed&&grounded&&Player.VY<0)Sound.Sound(15);
             if(!grounded&&(Player.Flags&8)!=0&&oldVY>1024)Sound.Sound(23);
-            if((oldFlags&256)==0&&(Player.Flags&256)!=0&&MovementMode==0)Sound.Sound(56);
+            if((oldFlags&256)==0&&(Player.Flags&256)!=0&&MovementMode==0)Splash();
             if(oldVY< -512&&(Player.Flags&2)!=0)Sound.Sound(3);
         }
     }

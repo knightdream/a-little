@@ -1,0 +1,4 @@
+PASS 380 fade states / 114000 cells and 240 flash states match CSE2.
+PASS Start 100 to Cave 91, PRI, mask, MazeB 500 FLA, Omega 150 to 160 with shake and explosion.
+PASS Polar Star impact, 4 smoke, door destruction, 3 hit particles, signed damage, lifetime, 8 water drops, no duplicate splash, map cleanup, textures.
+PASS Controlled event and combat fixtures. Not a keyboard playthrough.

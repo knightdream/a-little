@@ -13,6 +13,7 @@ namespace NewGame.CaveStory { public sealed partial class OpeningCombat { public
     if(System.Math.Abs(X-tx*8192)<4096+blockXL&&System.Math.Abs(Y-ty*8192)<4096+blockYL){
      flag|=512;
      if(a==67&&(bbits&96)!=0){
+      owner.game.BreakTile(X,Y,tx,ty);
       owner.game.Map.ChangeTile(tx,ty,(byte)(map.Tile(tx,ty)-1));
       if((bbits&64)==0){cond=0;return;}
      }
@@ -123,7 +124,7 @@ int JudgeHitBulletBlock2(int x, int y, int mask)
 	else
 	{
 		if ((hit & 0xF)!=0)
-			this.cond=0;
+			Vanish();
 	}
 
 	return hit;
@@ -140,7 +141,7 @@ int JudgeHitBulletTriangleA(int x, int y)
 		if ((this.bbits & 8)!=0)
 			this.y = ((y * 16) * 0x200) - ((this.x - ((x * 16) * 0x200)) / 2) + (6 * 0x200);
 		else
-			this.cond=0;
+			Vanish();
 
 		hit |= 0x82;
 	}
@@ -159,7 +160,7 @@ int JudgeHitBulletTriangleB(int x, int y)
 		if ((this.bbits & 8)!=0)
 			this.y = ((y * 16) * 0x200) - ((this.x - ((x * 16) * 0x200)) / 2) - (2 * 0x200);
 		else
-			this.cond=0;
+			Vanish();
 
 		hit |= 0x82;
 	}
@@ -178,7 +179,7 @@ int JudgeHitBulletTriangleC(int x, int y)
 		if ((this.bbits & 8)!=0)
 			this.y = ((y * 16) * 0x200) + ((this.x - ((x * 16) * 0x200)) / 2) - (2 * 0x200);
 		else
-			this.cond=0;
+			Vanish();
 
 		hit |= 0x42;
 	}
@@ -197,7 +198,7 @@ int JudgeHitBulletTriangleD(int x, int y)
 		if ((this.bbits & 8)!=0)
 			this.y = ((y * 16) * 0x200) + ((this.x - ((x * 16) * 0x200)) / 2) + (6 * 0x200);
 		else
-			this.cond=0;
+			Vanish();
 
 		hit |= 0x42;
 	}
@@ -216,7 +217,7 @@ int JudgeHitBulletTriangleE(int x, int y)
 		if ((this.bbits & 8)!=0)
 			this.y = ((y * 16) * 0x200) + ((this.x - ((x * 16) * 0x200)) / 2) - (6 * 0x200);
 		else
-			this.cond=0;
+			Vanish();
 
 		hit |= 0x28;
 	}
@@ -235,7 +236,7 @@ int JudgeHitBulletTriangleF(int x, int y)
 		if ((this.bbits & 8)!=0)
 			this.y = ((y * 16) * 0x200) + ((this.x - ((x * 16) * 0x200)) / 2) + (2 * 0x200);
 		else
-			this.cond=0;
+			Vanish();
 
 		hit |= 0x28;
 	}
@@ -254,7 +255,7 @@ int JudgeHitBulletTriangleG(int x, int y)
 		if ((this.bbits & 8)!=0)
 			this.y = ((y * 16) * 0x200) - ((this.x - ((x * 16) * 0x200)) / 2) + (2 * 0x200);
 		else
-			this.cond=0;
+			Vanish();
 
 		hit |= 0x18;
 	}
@@ -273,7 +274,7 @@ int JudgeHitBulletTriangleH(int x, int y)
 		if ((this.bbits & 8)!=0)
 			this.y = ((y * 16) * 0x200) - ((this.x - ((x * 16) * 0x200)) / 2) - (6 * 0x200);
 		else
-			this.cond=0;
+			Vanish();
 
 		hit |= 0x18;
 	}

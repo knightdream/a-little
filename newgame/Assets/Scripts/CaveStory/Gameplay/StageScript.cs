@@ -65,6 +65,8 @@ namespace NewGame.CaveStory
         public void Tick()
         {
             if(!Active)return;
+            // Fade progression is independent of PRI and also runs in headless event checks.
+            if(game.Effects.FadeMode!=0){game.Effects.AdvanceFade();return;}
             if(Visible)
             {
                 FaceOffset=Math.Max(0,FaceOffset-8);
@@ -110,7 +112,7 @@ namespace NewGame.CaveStory
                     case "AM-":game.TakeWeapon(A(0));break;
                     case "TRA":
                         if(A(0)>=StageCatalog.Entries.Length){Fail("stage "+A(0));return;}
-                        game.Enter(StageCatalog.Entries[A(0)].map,A(2),A(3));Start(A(1));break;
+                        game.Enter(StageCatalog.Entries[A(0)].map,A(2),A(3),true);Start(A(1));break;
                     case "MYD":game.FaceEvent(A(0));break;
                     case "MOV":game.Player.Place(A(0),A(1));break;
                     case "MYB":game.Player.VY=-512;if(A(0)==0||A(0)==2){game.Player.Direction=A(0);game.Player.VX=A(0)==0?512:-512;}break;
@@ -193,7 +195,9 @@ namespace NewGame.CaveStory
                     case "RMU":game.Sound.Recall();break;
                     case "SOU":game.Sound.Sound(A(0));break;
                     case "FMU":game.Sound.Fade();break;
-                    case "FAI":case "FAO":case "MNA":case "FLA":break;
+                    case "FAI":case "FAO":game.Effects.Fade(op=="FAI",A(0));return;
+                    case "FLA":game.Effects.Flash(0,0,2);break;
+                    case "MNA":break;
                     default:Fail("<"+op+" in "+game.Map.MapName);break;
                 }
             }

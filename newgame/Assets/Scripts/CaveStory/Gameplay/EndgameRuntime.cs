@@ -7,7 +7,7 @@ namespace NewGame.CaveStory
  public sealed partial class StageActor
  {
   private int undeadPreviousLife;
-  private const int DIR_DOWN=3,DIR_UP=1,CARET_BUBBLE=0;
+  private const int DIR_DOWN=3,DIR_UP=1,CARET_BUBBLE=1;
   private int code_flag {get=>FlagId;set=>FlagId=value;}
   private bool IsActiveSomeBullet()=>Game.Combat.Shots.Count>0;
   private void DeleteMapParts(int x,int y){Game.Map.ChangeTile(x,y,0);}

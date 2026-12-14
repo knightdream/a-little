@@ -17,6 +17,7 @@ namespace NewGame.CaveStory
         public void HitBoss(int amount)
         {
             var target=(cond&16)!=0?Game.BossParts[0]:this;if(target.life<=0)return;
+            target.AccumulateDamage(amount);
             target.life=System.Math.Max(0,target.life-amount);
             if(target.shock==0)Game.Sound.Sound(hit_voice!=0?hit_voice:target.hit_voice);
             target.shock=shock=8;
@@ -41,7 +42,7 @@ namespace NewGame.CaveStory
         {
             if(BossParts==null||!BossParts[0].Alive)return;
             BossParts[0].StepBossSource(Map.Stage.boss);
-            foreach(var p in BossParts){if(p.Alive&&(p.bits&8)==0)p.Collide(Map.Data);if(p.shock>0)p.shock--;p.Draw();}
+            foreach(var p in BossParts){if(p.Alive&&(p.bits&8)==0)p.Collide(Map.Data);p.StepDamage();p.Draw();}
         }
         public void SetBossAction(int state){if(BossParts!=null){BossParts[0].act_no=state;BossParts[0].act_wait=0;}}
         public void ShowBossBar(int ev){bossBarActive=true;BossEvent=ev;stageBossBar=ev==0;if(stageBossBar&&BossParts!=null)BossParts[0].MaxLife=System.Math.Max(1,BossParts[0].life);}

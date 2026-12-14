@@ -470,7 +470,7 @@ case 30:
 			{
 				Game.BossParts[0].act_wait = 0;
 				Game.BossParts[0].act_no = 160;
-				SetFlash(Game.BossParts[0].x, Game.BossParts[0].y, 0);
+				SetFlash(Game.BossParts[0].x, Game.BossParts[0].y, FLASH_MODE_EXPLOSION);
 				PlaySoundObject(35, SOUND_MODE_PLAY);
 			}
 
@@ -1836,7 +1836,7 @@ case 603:
 			{
 				npc.act_wait = 0;
 				npc.act_no = 1001;
-				SetFlash(npc.x, npc.y, 0);
+				SetFlash(npc.x, npc.y, FLASH_MODE_EXPLOSION);
 				PlaySoundObject(35, SOUND_MODE_PLAY);
 			}
 
@@ -3158,7 +3158,7 @@ case 1001:
 			{
 				npc.act_no = 1020;
 				npc.act_wait = 0;
-				SetFlash(Game.BossParts[0].x, Game.BossParts[0].y, 0);
+				SetFlash(Game.BossParts[0].x, Game.BossParts[0].y, FLASH_MODE_EXPLOSION);
 				PlaySoundObject(35, SOUND_MODE_PLAY);
 			}
 
@@ -3793,7 +3793,7 @@ case 501:
 			{
 				Game.BossParts[0].act_wait = 0;
 				Game.BossParts[0].act_no = 1001;
-				SetFlash(Game.BossParts[0].x, Game.BossParts[0].y, 0);
+				SetFlash(Game.BossParts[0].x, Game.BossParts[0].y, FLASH_MODE_EXPLOSION);
 				PlaySoundObject(35, SOUND_MODE_PLAY);
 			}
 
@@ -4728,7 +4728,7 @@ case 1001:
 			{
 				Game.BossParts[0].act_wait = 0;
 				Game.BossParts[0].act_no = 1002;
-				SetFlash(Game.BossParts[0].x, Game.BossParts[0].y, 0);
+				SetFlash(Game.BossParts[0].x, Game.BossParts[0].y, FLASH_MODE_EXPLOSION);
 				PlaySoundObject(35, SOUND_MODE_PLAY);
 			}
 

@@ -26,7 +26,9 @@ with (out/'TSC指令.tsv').open('w') as report:
         status = '已有分支，语义待逐项核对'
         if cmd not in handlers:
             status = '缺失'
-        elif cmd in 'FAI FAO MNA FLA'.split():
+        elif cmd in ('FAI','FAO','FLA'):
+            status = '已接入逐帧转场与闪光'
+        elif cmd == 'MNA':
             status = '空处理'
         elif cmd in 'SSS SPS CSS CPS CMU RMU SOU FMU'.split():
             status = '已接入音频混音器'
