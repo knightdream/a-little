@@ -25,7 +25,7 @@ namespace NewGame.Editor
     game.Player.Place(14,7);game.Player.Flags=8;game.Damage(2);Check(game.Health==1,"Damage setup");
     Check(game.Interact()&&game.Health==3&&game.Script.Visible,"Refill interaction");
     for(int i=0;i<500&&!game.DialogueOpen;i++)game.StepScriptFrame();
-    Check(game.DialogueOpen&&game.Script.Message.Contains("Health refilled"),"refill prompt");
+    Check(game.DialogueOpen&&game.Script.Message.Contains("体力得到了回复"),"refill prompt");
     game.Answer(true);game.StepScriptFrame();Check(!game.DialogueOpen,"Dismiss refill");
     game.Player.Place(15,7);game.Player.Flags=8;Check(game.Interact()&&game.Script.Visible,"Save interaction");
     for(int i=0;i<500&&!game.DialogueOpen;i++)game.StepScriptFrame();

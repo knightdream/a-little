@@ -201,12 +201,13 @@ namespace NewGame.CaveStory
                 {
                     case '[':
                         int end=source.IndexOf(']',pos);
-                        LastLine=source.Substring(pos,end-pos);
+                        string referenceLine=source.Substring(pos,end-pos);
+                        LastLine=Chinese.Credit(source,pos-1);
                         pos=end+1;
                         int cast=Number();
                         if(cast==110)Ballos=true;
                         if(strips.Count<16)strips.Add(new Strip{x=x,y=248*512,text=LastLine,cast=cast});
-                        Trace?.Invoke($"{Ticks},S,{cast},{x},[{LastLine}]");
+                        Trace?.Invoke($"{Ticks},S,{cast},{x},[{referenceLine}]");
                         Lines++;
                         return;
                     case '-':wait=Number();return;

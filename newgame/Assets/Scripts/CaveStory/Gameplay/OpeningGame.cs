@@ -28,8 +28,8 @@ namespace NewGame.CaveStory
         }
         public bool LoadSavedGame()
         {
-            try{Restore(OpeningSave.Read(SavePath));notice="Save loaded.";return true;}
-            catch(System.Exception e){notice="Cannot load save: "+e.Message;return false;}
+            try{Restore(OpeningSave.Read(SavePath));notice="已读取存档。";return true;}
+            catch(System.Exception e){notice="读档失败："+e.Message;return false;}
         }
         public void Damage(int amount)
         {
@@ -57,9 +57,18 @@ namespace NewGame.CaveStory
         public Camera DisplayCamera {get;private set;}
         private SpriteRenderer hero,weapon;private Vector2 dialogueScroll;private GameObject doorRoot;private RenderTexture screen;
         private int frameX,frameY,lookX;private bool downWas,interact,focused=true;
-        private string notice="Original stage events; Fire after acquiring Polar Star.";
+        private string notice="取得北极星后即可射击。";
+        private const float SplashFade = 0.6f;
+        private const float SplashDuration = 2 * SplashFade + 1f;
+        private Texture2D studioSplash;
+        private float splashStart = -1f;
+
         private void Awake()
         {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Application.targetFrameRate=60;
+            Input.multiTouchEnabled=true;
+#endif
             BestTrialTicks=Application.isBatchMode?0:new TitleRecord(PlayerPrefs.GetInt(RecordKey,0)).Ticks;
             Script=new StageScript(this);
             Map=new GameObject("Stage renderer").AddComponent<MapPreview>();Map.enabled=false;
@@ -76,8 +85,11 @@ namespace NewGame.CaveStory
             DisplayCamera.targetDisplay=0;
             DisplayCamera.targetTexture=null;
             hero=new GameObject("Quote").AddComponent<SpriteRenderer>();hero.sortingOrder=4;
-            weapon=new GameObject("Polar Star").AddComponent<SpriteRenderer>();weapon.transform.SetParent(hero.transform);weapon.sortingOrder=3;
-            BeginIntro();
+            weapon=new GameObject("北极星").AddComponent<SpriteRenderer>();weapon.transform.SetParent(hero.transform);weapon.sortingOrder=3;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            studioSplash = Resources.Load<Texture2D>("NogeSplash");
+#endif
+            if (!studioSplash) BeginIntro();
         }
         public void Enter(string name,int x,int y,bool transfer=false)
         {
@@ -90,7 +102,7 @@ namespace NewGame.CaveStory
             Actors=StageActor.Load(Map.Stage,Flags,doorRoot.transform,this);
             Combat=new OpeningCombat(this,doorRoot.transform);LoadStageBoss();
             var pending=Actors.Where(a=>!a.Supported).Select(a=>a.Type).Distinct().ToArray();
-            notice=pending.Length==0?null:"Area in progress: some characters and events are not available yet.";
+            notice=pending.Length==0?null:"部分角色和事件暂未开放。";
             Stations=OpeningStation.Load(name,doorRoot.transform,Flags);
             frameX=Player.X-160*512;frameY=Player.Y-120*512;ClampFrame();Draw();
         }
@@ -105,12 +117,25 @@ namespace NewGame.CaveStory
             }
             foreach(var a in Actors)if(a.Alive&&((a.bits&8192)!=0||a.Type==126)&&System.Math.Abs(Player.X-a.x)<8*512&&System.Math.Abs(Player.Y-a.y)<12*512)
             {Player.VX=0;StartEvent(a.Event);return true;}
-            notice="No interactive object nearby.";return false;
+            notice="附近没有可互动的物体。";return false;
         }
         private void Update()
         {
             if(!focused)return;
-            controls.Sample(Input.GetAxisRaw("PadX"), Input.GetAxisRaw("PadY"), ReadKey);
+            if (studioSplash)
+            {
+                if (splashStart < 0 || Time.realtimeSinceStartup - splashStart < SplashDuration) return;
+                Resources.UnloadAsset(studioSplash);
+                studioSplash = null;
+                resetFocus = true;
+                BeginIntro();
+                return;
+            }
+            int touchMask=0;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            touchMask=ReadTouches();
+#endif
+            controls.Sample(Input.GetAxisRaw("PadX"), Input.GetAxisRaw("PadY"), ReadKey, touchMask);
             if (resetFocus) { controls.SuppressHeld(); resetFocus=false; return; }
             if (settingsOpen) { SettingsInput(); return; }
             if(Flow==GameFlow.Title)
@@ -230,8 +255,41 @@ namespace NewGame.CaveStory
 
         private void OnGUI()
         {
+            if (studioSplash)
+            {
+                if (Event.current.type == EventType.Repaint)
+                {
+                    if (splashStart < 0) splashStart = Time.realtimeSinceStartup;
+                    var area = new Rect(0, 0, Screen.width, Screen.height);
+                    GUI.DrawTexture(area, Texture2D.blackTexture);
+                    float elapsed = Time.realtimeSinceStartup - splashStart;
+                    float edge = Mathf.Min(elapsed, SplashDuration - elapsed);
+                    float opacity = Mathf.SmoothStep(0f, 1f, edge / SplashFade);
+                    var previousColor = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, opacity);
+                    GUI.DrawTexture(area, studioSplash, ScaleMode.ScaleToFit);
+                    GUI.color = previousColor;
+                }
+                return;
+            }
             if(screen==null)return;
+            var previousFont=GUI.skin.font;
+            GUI.skin.font=Chinese.Font;
+            try { DrawLocalized(); }
+            finally { GUI.skin.font=previousFont; }
+        }
+        private void DrawLocalized()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            DrawGame(MobileViewport());
+            DrawTouches();
+#else
             float scale=Mathf.Min(Screen.width/320f,Screen.height/240f);var rect=new Rect((Screen.width-320*scale)/2,(Screen.height-240*scale)/2,320*scale,240*scale);
+            DrawGame(rect);
+#endif
+        }
+        private void DrawGame(Rect rect)
+        {
             if(Flow!=GameFlow.Playing){DrawOpeningMenu(rect);return;}
             GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.blackTexture);GUI.DrawTexture(rect,screen);
             Effects.Draw(rect,(int)(Map.View.transform.position.x*16)-160,frameY/512,false);
@@ -246,7 +304,7 @@ namespace NewGame.CaveStory
                 if(dialogue==null||Script.Visible)return;
             }
             if(Time.unscaledTime<volumeUntil)
-                GUI.Box(new Rect(Screen.width/2-120,12,240,26),$"Music {Sound.MusicVolume:P0}    SFX {Sound.EffectVolume:P0}");
+                GUI.Box(new Rect(Screen.width/2-120,12,240,26),$"音乐 {Sound.MusicVolume:P0}    音效 {Sound.EffectVolume:P0}");
             var originalMatrix=GUI.matrix;
             GUI.matrix=originalMatrix*Matrix4x4.TRS(new Vector3(rect.x,rect.y,0),Quaternion.identity,new Vector3(rect.width/640f,rect.height/480f,1));
             try
@@ -257,7 +315,7 @@ namespace NewGame.CaveStory
                     if((Equipment&33)!=0)DrawMeter(484,36,"FUEL",Player.BoostFuel,50,new Color(.70f,.49f,.19f));
                 }
                 if(dialogue==null&&Boss==null&&!string.IsNullOrEmpty(notice))
-                    GUI.Label(new Rect(310,432,320,42),notice);
+                    GUI.Label(new Rect(310,432,320,42),notice,new GUIStyle(GUI.skin.label){fontSize=15,wordWrap=true});
             }
             finally{GUI.matrix=originalMatrix;}
             if(InventoryOpen||AreaMapOpen||TeleportMenu){DrawPlayerInterfaces(rect);return;}
@@ -275,7 +333,7 @@ namespace NewGame.CaveStory
                     dialogueScroll=GUILayout.BeginScrollView(dialogueScroll,GUILayout.Height(59));
                     GUILayout.Label(dialogue,new GUIStyle(GUI.skin.label){wordWrap=true});GUILayout.EndScrollView();
                     GUILayout.BeginHorizontal();GUILayout.FlexibleSpace();
-                    if(GUILayout.Button("Continue (Jump / Enter)"))Answer(true);
+                    if(GUILayout.Button("继续"))Answer(true);
                     GUILayout.EndHorizontal();GUILayout.EndArea();
                 }
                 finally{GUI.matrix=originalMatrix;}

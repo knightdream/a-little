@@ -45,16 +45,16 @@ namespace NewGame.CaveStory
         {
             MenuSaveAvailable = false;
             string path = ModeSavePath(MenuExtended);
-            if (!File.Exists(path)) { MenuStatus = "No save in this mode. Choose NEW to begin."; return; }
+            if (!File.Exists(path)) { MenuStatus = "当前模式暂无存档，请选择新游戏。"; return; }
             try
             {
                 var save = OpeningSave.Read(path);
                 if ((save.version == 1 || save.extendedMovement) != MenuExtended)
                     throw new InvalidDataException("Save belongs to the other mode.");
                 MenuSaveAvailable = true;
-                MenuStatus = "Saved: " + save.stage + "  HP " + save.health + "/" + save.maxHealth;
+                MenuStatus = "存档：" + Chinese.Stage(save.stage) +  "  生命 " + save.health + "/" + save.maxHealth;
             }
-            catch (Exception) { MenuStatus = "Save cannot be read. It has not been changed."; }
+            catch (Exception) { MenuStatus = "无法读取存档，原文件已保留。"; }
         }
         public void SelectMenuMode(bool extended)
         {
@@ -74,7 +74,7 @@ namespace NewGame.CaveStory
         {
             if (Flow != GameFlow.Playing) return;
             SetFlow(GameFlow.Paused); MenuExtended = ExtendedMovement;
-            MenuSelection = 0; MenuStatus = "Progress since your last save is not stored automatically.";
+            MenuSelection = 0; MenuStatus = "上次存档后的进度不会自动保存。";
         }
         private void ShowDeathMenu()
         {
@@ -125,7 +125,7 @@ namespace NewGame.CaveStory
                 if ((data.version == 1 || data.extendedMovement) != MenuExtended) throw new InvalidDataException("Mode mismatch");
                 Restore(data);
             }
-            catch (Exception) { MenuStatus = "Could not load save. Current progress and file are unchanged."; notice = MenuStatus; }
+            catch (Exception) { MenuStatus = "读档失败，当前进度和存档均未更改。"; notice = MenuStatus; }
         }
         public void MoveMenuSelection(int delta)
         {
@@ -181,39 +181,39 @@ namespace NewGame.CaveStory
                 DrawVolume(small);
                 if (Flow == GameFlow.Title)
                 {
-                    MenuSprite("Title", new Rect(0, 0, 144, 40), new Rect(88, 40, 144, 40));
+                    GUI.Label(new Rect(40,32,240,54),"洞窟物语",new GUIStyle(small){fontSize=29,fontStyle=FontStyle.Bold});
                     for (int i = 0; i < 2; i++)
                     {
                         var r = new Rect(136, 128 + i * 20, 48, 16);
                         GUI.color = i == 1 && !MenuSaveAvailable ? new Color(.5f,.5f,.5f) : Color.white;
-                        MenuSprite("Title", new Rect(144, i * 16, 48, 16), r); GUI.color = Color.white;
+                        GUI.Label(r,i==0?"新游戏":"继续游戏",new GUIStyle(small){fontSize=10,padding=new RectOffset()}); GUI.color = Color.white;
                         if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { MenuSelection = i; ActivateMenuSelection(); }
                     }
-                    if (GUI.Button(new Rect(132, 167, 56, 16), "Settings", button)) { MenuSelection = 2; ActivateMenuSelection(); }
+                    if (GUI.Button(new Rect(132, 167, 56, 16), "设置", button)) { MenuSelection = 2; ActivateMenuSelection(); }
                     DrawTitleRecord();
-                    if (GUI.Button(new Rect(74, 94, 172, 18), MenuExtended ? "< EXTENDED: sprint >" : "< ORIGINAL >", button)) SelectMenuMode(!MenuExtended);
+                    if (GUI.Button(new Rect(74, 94, 172, 18), MenuExtended ? "〈 扩展模式 · 可冲刺 〉" : "〈 原版模式 〉", button)) SelectMenuMode(!MenuExtended);
                     MenuSprite("Pixel", new Rect(0, 0, 160, 16), new Rect(80, 198, 160, 16));
                     GUI.Label(new Rect(12, 183, 296, 15), MenuStatus, small);
-                    GUI.Label(new Rect(12, 214, 296, 12), "F6/F7 music    F8/F10 sound    ( - / + )", small);
-                    GUI.Label(new Rect(12, 225, 296, 12), "Jump / Enter: confirm    Esc: quit", small);
+                    GUI.Label(new Rect(12, 214, 296, 12), "点击模式名称可切换玩法", small);
+                    GUI.Label(new Rect(12, 225, 296, 12), "选择新游戏或继续游戏", small);
                 }
                 else
                 {
-                    string title = Flow == GameFlow.Confirm ? "Confirm" : Flow == GameFlow.Dead ? "You died" : "Paused";
+                    string title = Flow == GameFlow.Confirm ? "确认" : Flow == GameFlow.Dead ? "你倒下了" : "已暂停";
                     GUI.Label(new Rect(40, 30, 240, 28), title, new GUIStyle(small) { fontSize = 18 });
                     if (Flow == GameFlow.Confirm)
                     {
-                        string message = pendingMenuAction == MenuAction.Quit ? "Quit the game?" : pendingMenuAction == MenuAction.Title ? "Return to title?" : pendingMenuAction == MenuAction.Continue ? "Load the last save?" : "Start a new game?";
-                        GUI.Label(new Rect(25, 66, 270, 35), message + "\nUnsaved progress will be lost. Saved files stay intact.", small);
-                        for (int i = 0; i < 2; i++) if (GUI.Button(new Rect(72, 114 + i * 27, 176, 23), (MenuSelection == i ? "> " : "") + (i == 0 ? "Yes" : "Cancel"), button)) ConfirmMenuAction(i == 0);
+                        string message = pendingMenuAction == MenuAction.Quit ? "退出游戏吗？" : pendingMenuAction == MenuAction.Title ? "返回标题画面吗？" : pendingMenuAction == MenuAction.Continue ? "读取上次存档吗？" : "重新开始游戏吗？";
+                        GUI.Label(new Rect(25, 66, 270, 35), message + "\n未保存的进度会丢失，已有存档不受影响。", small);
+                        for (int i = 0; i < 2; i++) if (GUI.Button(new Rect(72, 114 + i * 27, 176, 23), (MenuSelection == i ? "> " : "") + (i == 0 ? "是" : "取消"), button)) ConfirmMenuAction(i == 0);
                     }
                     else
                     {
-                        string[] labels = { Flow == GameFlow.Dead ? "Continue from save" : "Resume", "New game", "Return to title", "Quit", "Settings" };
+                        string[] labels = { Flow == GameFlow.Dead ? "读取存档" : "继续", "新游戏", "返回标题", "退出游戏", "设置" };
                         for (int i = 0; i < (Flow == GameFlow.Paused ? 5 : 4); i++) if (GUI.Button(new Rect(72, 60 + i * 24, 176, 23), (MenuSelection == i ? "> " : "") + labels[i], button)) { MenuSelection = i; ActivateMenuSelection(); }
                         GUI.Label(new Rect(20, 181, 280, 33), MenuStatus, small);
                     }
-                    GUI.Label(new Rect(20, 220, 280, 15), "Arrows: select   Jump / Enter: confirm   Esc: back", small);
+                    GUI.Label(new Rect(20, 220, 280, 15), "选择菜单项继续", small);
                 }
             }
             finally { GUI.matrix = matrix; GUI.color = color; }

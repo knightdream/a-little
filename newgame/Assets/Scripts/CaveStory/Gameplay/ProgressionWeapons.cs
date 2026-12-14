@@ -12,7 +12,7 @@ namespace NewGame.CaveStory
         private int rechargeTicks,bubbleRecharge;
         public bool HasWeapon(int id)=>id==2?HasPolarStar:Weapons.Exists(w=>w.id==id);
         public bool HasSelectedWeapon=>HasWeapon(SelectedWeapon);
-        public static string WeaponName(int id)=>id==7?"Bubbler":id==13?"Spur":id==12?"Nemesis":id==1?"Snake":id==10?"Super Missile":id==2?"Polar Star":id==3?"Fireball":id==4?"Machine Gun":id==5?"Missile Launcher":id==9?"Blade":"Weapon";
+        public static string WeaponName(int id)=>id==7?"泡泡枪":id==13?"突波":id==12?"复仇女神":id==1?"蛇枪":id==10?"超级飞弹":id==2?"北极星":id==3?"火球":id==4?"机枪":id==5?"飞弹":id==9?"剑":"武器";
         public bool GiveWeapon(int id,int ammo)
         {
             if(id!=7&&id!=13&&id!=12&&id!=1&&id!=10&&id!=2&&id!=3&&id!=4&&id!=5&&id!=9)return false;

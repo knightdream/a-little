@@ -74,12 +74,13 @@ namespace NewGame.CaveStory
             pressed &= ~mask;
         }
         public void SuppressHeld() { blocked |= state; state = pressed = 0; }
-        public void Sample(float x, float y, Func<KeyCode,bool> read)
+        public void Sample(float x, float y, Func<KeyCode,bool> read, int touchMask=0)
         {
             int next = (x < -.5f ? 1 : x > .5f ? 2 : 0) | (y > .5f ? 4 : y < -.5f ? 8 : 0);
             for (int i = 0; i < Count; i++)
                 if (read(keyboard[i]) || (fallback[i] != 0 && read(fallback[i])) ||
                     read(KeyCode.JoystickButton0 + buttons[i])) next |= 1 << i;
+            next |= touchMask;
             blocked &= next;
             next &= ~blocked;
             pressed = next & ~state;

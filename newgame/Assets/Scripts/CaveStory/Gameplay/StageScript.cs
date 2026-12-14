@@ -9,7 +9,7 @@ namespace NewGame.CaveStory
     {
         private readonly OpeningGame game;
         private string text="",message="",resourceOverride;
-        public void StartItem(int id){Stop();resourceOverride="CaveStory/ArmsItem";Start(6000+id);Tick();}
+        public void StartItem(int id){Stop();resourceOverride="ArmsItem";Start(6000+id);Tick();}
         private int pos,wait,choice=-1;private readonly int[] numbers=new int[4];private bool waitGround;
         public string Message => message;
         public int Face {get;private set;}
@@ -49,9 +49,9 @@ namespace NewGame.CaveStory
             resourceOverride=null;Active=Waiting=false;wait=0;message="";choice=-1;waitGround=false;}
         public void Start(int ev)
         {
-            string source=Decode(Resources.Load<TextAsset>(resourceOverride??("CaveStory/Maps/"+game.Map.MapName+"_tsc")).bytes);
+            string source=Chinese.Script(resourceOverride??("Maps/"+game.Map.MapName+"_tsc"));
             var m=Regex.Match(source,@"(?m)^#"+ev.ToString("D4")+@"\s*");
-            if(!m.Success){source=Decode(Resources.Load<TextAsset>("CaveStory/Head").bytes);m=Regex.Match(source,@"(?m)^#"+ev.ToString("D4")+@"\s*");}
+            if(!m.Success){source=Chinese.Script("Head");m=Regex.Match(source,@"(?m)^#"+ev.ToString("D4")+@"\s*");}
             if(!m.Success){Fail("Missing event #"+ev);return;}
             text=Regex.Replace(source.Substring(m.Index+m.Length),@"\A(?:#\d{4}\s*)+","");pos=0;choice=-1;wait=0;message="";Waiting=false;Active=true;Error=null;
         }
@@ -61,7 +61,7 @@ namespace NewGame.CaveStory
             Waiting=false;
             if(choice>=0){int ev=choice;choice=-1;if(!yes)Start(ev);}
         }
-        void Fail(string reason){Error=reason;Stop();game.ShowMessage("Event not implemented: "+reason);}
+        void Fail(string reason){Error=reason;Stop();game.ShowMessage("暂未实现的事件："+reason);}
         public void Tick()
         {
             if(!Active)return;
@@ -153,7 +153,7 @@ namespace NewGame.CaveStory
                         try{OpeningSave.Write(game.SavePath,game.Snapshot());}
                         catch(Exception e)
                         {
-                            Stop();game.ShowMessage("Save failed: "+e.Message);
+                            Stop();game.ShowMessage("存档失败："+e.Message);
                         }
                         break;
                     case "AE+":game.RefillWeapons();break;

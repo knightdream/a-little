@@ -74,7 +74,7 @@ namespace NewGame.CaveStory
         }
         public void ShowTeleportMenu()
         {
-            TeleportSelection=0;TeleportMenu=true;ClearMenuInput();ShowMessage(Teleports.Count==0?"No permission to teleport.":"Choose a destination:");
+            TeleportSelection=0;TeleportMenu=true;ClearMenuInput();ShowMessage(Teleports.Count==0?"尚未取得传送许可。":"请选择目的地");
         }
         public bool SelectTeleport(int slot)
         {

@@ -1,0 +1,4 @@
+PASS Kings 500 + 25 ticks, title, Start 200, Shelt 500, Start 91, flag 430, session SKJ 5.
+PASS normal: 900 island frames, 13 illustrations, 7 maps, 219 lines, 223 CSE2 events, stop tick 11668, seven characters + end card.
+PASS true: 751 island frames, 14 illustrations, 8 maps, 232 lines, 236 CSE2 events, stop tick 12417, seven characters + end card.
+PASS Controlled event fixtures. Not a keyboard playthrough.

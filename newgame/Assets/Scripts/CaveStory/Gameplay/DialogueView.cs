@@ -73,7 +73,7 @@ namespace NewGame.CaveStory
             }
             if(dialogueFont==null)
             {
-                dialogueFont=new GUIStyle {fontSize=10,alignment=TextAnchor.MiddleLeft};
+                dialogueFont=new GUIStyle {font=Chinese.Font,fontSize=10,alignment=TextAnchor.MiddleLeft};
                 dialogueFont.normal.textColor=Color.white;
             }
             var old=GUI.matrix;
@@ -114,7 +114,10 @@ namespace NewGame.CaveStory
                 }
                 if(Script.ChoicePending)
                 {
-                    Slice(textBox,216,144+Mathf.Max(0,Script.ChoiceDelay-14)*4,152,48,92,32);
+                    int top=144+Mathf.Max(0,Script.ChoiceDelay-14)*4;
+                    var choiceStyle=new GUIStyle(GUI.skin.button){fontSize=11,padding=new RectOffset()};
+                    GUI.Box(new Rect(216,top,46,32),"是",choiceStyle);
+                    GUI.Box(new Rect(262,top,46,32),"否",choiceStyle);
                     if(Script.ChoiceDelay>0)return;
                     Slice(textBox,Script.SelectNo?252:211,154,112,88,16,16);
                     if(GUI.Button(new Rect(216,144,46,32),"",GUIStyle.none))Answer(true);

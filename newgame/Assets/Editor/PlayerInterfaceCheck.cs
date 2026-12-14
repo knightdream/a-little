@@ -46,7 +46,7 @@ namespace NewGame.Editor
     bad=g.Snapshot();bad.selectedWeapon=13;try{g.Restore(bad);throw new Exception("Unowned selection accepted");}catch(InvalidDataException){}
     g.StartNewGame(false);g.Enter("Mimi",10,10);g.StartEvent(200);Drain();g.Items.UnionWith(new[]{18,23,26,33});g.GiveWeapon(2,0);g.GiveWeapon(5,20);g.Teleports[1]=6001;g.Teleports[2]=6002;g.Teleports[5]=6005;
     g.Enter("Pens1",5,8);Directory.CreateDirectory(Output);OpeningSave.Write(Path.Combine(Output,"界面验收专用存档.json"),g.Snapshot());
-    Check(Resources.Load<Texture2D>("CaveStory/ItemImage")!=null&&PlayerUiText.ItemName(26)=="Sue's Letter"&&PlayerUiText.Destination(5)=="Plantation","UI resources / metadata");
+    Check(Resources.Load<Texture2D>("CaveStory/ItemImage")!=null&&PlayerUiText.ItemName(26)=="数的亲笔信"&&PlayerUiText.Destination(5)=="大农场","UI resources / metadata");
     g.Equipment|=256;mode=0;BeginFreeze();return;
    }
    if(EditorApplication.timeSinceStartup<until)return;

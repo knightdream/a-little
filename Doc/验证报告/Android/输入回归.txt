@@ -1,0 +1,5 @@
+PASS stick threshold, diagonal, hold, focus suppression, release and fresh action.
+PASS touch masks, simultaneous move and jump, independent release, focus and keyboard.
+PASS invalid bindings, conflict swap, isolated PlayerPrefs roundtrip, reset.
+PASS keyboard and simulated controller through title, pause, settings, resume, inventory, section switch and remapped dialogue confirm.
+PASS Simulated inputs. Physical devices require manual verification.

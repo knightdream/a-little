@@ -1,0 +1,1 @@
+795644f2ce0ed309ffa392072705d8a40e9ce6a421cfcdd50576763de1d0b789  newgame/Builds/Android/A-Little-zh-CN.apk

@@ -13,13 +13,13 @@ namespace NewGame.CaveStory
         public static string Text(string resource,int ev)
         {
             string key=resource+":"+ev;if(cache.TryGetValue(key,out string value))return value;
-            string source=StageScript.Decode(Resources.Load<TextAsset>("CaveStory/"+resource).bytes);
+            string source=Chinese.Script(resource);
             var block=Regex.Match(source,@"(?ms)^#"+ev.ToString("D4")+@"\s*(.*?)(?=^#|\z)");
             var message=Regex.Match(block.Groups[1].Value,@"<MSG(?:<TUR)?([^<]*)");
             return cache[key]=message.Groups[1].Value.Trim().Replace("\r","");
         }
         public static string ItemName(int id)=>Text("ArmsItem",5000+id);
-        public static string ItemDescription(int id)=>id==2?"Displays this area's terrain and your position.":Text("ArmsItem",6000+id);
+        public static string ItemDescription(int id)=>id==2?"显示当前区域的地形和你的位置。":Text("ArmsItem",6000+id);
         public static string Destination(int slot)=>Text("StageSelect",1000+slot);
     }
     public sealed partial class OpeningGame
@@ -106,7 +106,7 @@ namespace NewGame.CaveStory
         }
         public bool OpenAreaMap(bool fromScript=false)
         {
-            if(Flow!=GameFlow.Playing||!CanOpenAreaMap||Map.Data==null){notice="Map System is not available.";return false;}
+            if(Flow!=GameFlow.Playing||!CanOpenAreaMap||Map.Data==null){notice="尚未取得地图系统。";return false;}
             if(!fromScript&&(Script.Active||DialogueOpen||InventoryOpen||TeleportMenu))return false;
             if(areaMapTexture!=null)Destroy(areaMapTexture);
             var data=Map.Data;areaMapTexture=new Texture2D(data.Width,data.Height,TextureFormat.RGB24,false){filterMode=FilterMode.Point};
@@ -166,16 +166,16 @@ namespace NewGame.CaveStory
                 DrawPanel(new Rect(8,8,304,224));
                 if(AreaMapOpen)
                 {
-                    GUI.Label(new Rect(18,13,284,22),Map.Stage.title+" - Map System",label);
+                    GUI.Label(new Rect(18,13,284,22),Chinese.Stage(Map.MapName)+" · 地图系统",label);
                     float fit=Mathf.Min(280f/Map.Data.Width,166f/Map.Data.Height);float scale=fit>=1?Mathf.Floor(fit):fit;
                     var r=new Rect(160-Map.Data.Width*scale/2,116-Map.Data.Height*scale/2,Map.Data.Width*scale,Map.Data.Height*scale);
                     GUI.DrawTexture(r,areaMapTexture,ScaleMode.StretchToFill);
                     if((int)(Time.unscaledTime*6)%2==0){var cell=AreaMapPlayerCell;GUI.DrawTexture(new Rect(r.x+cell.x*scale,r.y+cell.y*scale,Mathf.Max(1,scale),Mathf.Max(1,scale)),Texture2D.whiteTexture);}
-                    if(GUI.Button(new Rect(90,207,140,18),"Close: Esc",button))CloseAreaMap();return;
+                    if(GUI.Button(new Rect(90,207,140,18),"关闭",button))CloseAreaMap();return;
                 }
                 if(TeleportMenu)
                 {
-                    GUI.Label(new Rect(18,15,284,20),"Teleport - choose destination",label);
+                    GUI.Label(new Rect(18,15,284,20),"传送 · 选择目的地",label);
                     var slots=AvailableTeleportSlots();TeleportSelection=Mathf.Clamp(TeleportSelection,0,Mathf.Max(0,slots.Length-1));
                     for(int i=0;i<slots.Length;i++)
                     {
@@ -184,14 +184,14 @@ namespace NewGame.CaveStory
                         GUI.Label(new Rect(r.x,r.y+18,r.width,20),PlayerUiText.Destination(slot),label);
                         if(GUI.Button(r,GUIContent.none,GUIStyle.none)){TeleportSelection=i;ConfirmTeleportSelection();}
                     }
-                    GUI.Label(new Rect(20,155,280,30),slots.Length==0?"No permission to teleport.":PlayerUiText.Destination(slots[TeleportSelection]),label);
-                    GUI.Label(new Rect(20,186,280,18),"Arrows: select   Jump / Enter: teleport",label);
-                    if(GUI.Button(new Rect(90,207,140,18),"Cancel: Esc",button))CancelTeleport();return;
+                    GUI.Label(new Rect(20,155,280,30),slots.Length==0?"尚未取得传送许可。":PlayerUiText.Destination(slots[TeleportSelection]),label);
+                    GUI.Label(new Rect(20,186,280,18),"选择目的地后确认传送",label);
+                    if(GUI.Button(new Rect(90,207,140,18),"取消",button))CancelTeleport();return;
                 }
                 ClampInventory();
-                if(GUI.Button(new Rect(18,15,136,20),(InventoryWeapons?"> ":"")+"Weapons (Tab)",button)&&!InventoryWeapons)SwitchInventorySection();
-                if(GUI.Button(new Rect(166,15,136,20),(!InventoryWeapons?"> ":"")+"Items (Tab)",button)&&InventoryWeapons)SwitchInventorySection();
-                GUI.Label(new Rect(18,36,284,12),"Arrows: move    Tab: switch",new GUIStyle(label){fontSize=7,padding=new RectOffset(0,0,0,0)});
+                if(GUI.Button(new Rect(18,15,136,20),(InventoryWeapons?"> ":"")+"武器",button)&&!InventoryWeapons)SwitchInventorySection();
+                if(GUI.Button(new Rect(166,15,136,20),(!InventoryWeapons?"> ":"")+"道具",button)&&InventoryWeapons)SwitchInventorySection();
+                GUI.Label(new Rect(18,36,284,12),"选择武器或道具查看说明",new GUIStyle(label){fontSize=7,padding=new RectOffset(0,0,0,0)});
                 var ids=InventoryWeapons?UiWeapons():UiItems();int firstRow=Mathf.Max(0,InventorySelection/6-3);
                 for(int i=firstRow*6;i<Mathf.Min(ids.Length,(firstRow+4)*6);i++)
                 {
@@ -199,12 +199,12 @@ namespace NewGame.CaveStory
                     int id=ids[i];MenuSprite(InventoryWeapons?"ArmsImage":"ItemImage",InventoryWeapons?new Rect(id%16*16,id/16*16,16,16):new Rect(id%8*32,id/8*16,32,16),new Rect(r.x+(InventoryWeapons?13:5),r.y+2,InventoryWeapons?16:32,16));
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none)){InventorySelection=i;ClampInventory();}
                 }
-                string name=ids.Length==0?(InventoryWeapons?"No weapon":"No item"):InventoryWeapons?WeaponName(ids[InventorySelection]):PlayerUiText.ItemName(ids[InventorySelection]);
+                string name=ids.Length==0?(InventoryWeapons?"暂无武器":"暂无道具"):InventoryWeapons?WeaponName(ids[InventorySelection]):PlayerUiText.ItemName(ids[InventorySelection]);
                 string description=ids.Length==0?"":InventoryWeapons?PlayerUiText.Text("ArmsItem",1000+ids[InventorySelection]):PlayerUiText.ItemDescription(ids[InventorySelection]);
-                if(InventoryWeapons&&ids.Length>0){var w=Weapons.Find(entry=>entry.id==ids[InventorySelection]);if(w!=null)name+="  Lv "+(w.id==SelectedWeapon?WeaponLevel:w.level)+"  "+(w.capacity==0?"Unlimited":w.ammo+"/"+w.capacity);}
+                if(InventoryWeapons&&ids.Length>0){var w=Weapons.Find(entry=>entry.id==ids[InventorySelection]);if(w!=null)name+="  Lv "+(w.id==SelectedWeapon?WeaponLevel:w.level)+"  "+(w.capacity==0?"无限":w.ammo+"/"+w.capacity);}
                 GUI.Label(new Rect(18,139,284,16),name,label);GUI.Label(new Rect(18,157,284,47),description,label);
-                if(GUI.Button(new Rect(18,208,136,18),"Jump / Enter: select/use",button))ActivateInventory();
-                if(GUI.Button(new Rect(166,208,136,18),"Close: Esc",button))CloseInventory();
+                if(GUI.Button(new Rect(18,208,136,18),"选择／使用",button))ActivateInventory();
+                if(GUI.Button(new Rect(166,208,136,18),"关闭",button))CloseInventory();
             }
             finally{GUI.matrix=matrix;}
         }

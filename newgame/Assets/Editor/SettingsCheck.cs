@@ -47,6 +47,16 @@ namespace NewGame.Editor
             c.Sample(0,0,k=>k==KeyCode.Space);
             Check(c.Pressed(Command.Jump),"release");
             report.AppendLine("PASS stick threshold, diagonal, hold, focus suppression, release and fresh action.");
+            int right=1<<(int)Command.Right, jump=1<<(int)Command.Jump;
+            c.Sample(0,0,k=>false);
+            c.Sample(0,0,k=>false,right|jump);
+            Check(c.Pressed(Command.Right)&&c.Pressed(Command.Jump),"touch diagonal jump");
+            c.Sample(0,0,k=>false,right);
+            Check(c.Held(Command.Right)&&!c.Pressed(Command.Right)&&!c.Held(Command.Jump),"independent finger release");
+            c.SuppressHeld();
+            c.Sample(0,0,k=>k==KeyCode.X,right);
+            Check(!c.Held(Command.Right)&&c.Pressed(Command.Fire),"touch focus and keyboard");
+            report.AppendLine("PASS touch masks, simultaneous move and jump, independent release, focus and keyboard.");
             Check(!c.Bind(0,KeyCode.R)&&!c.BindButton(0,20),"invalid bindings");
             c.Bind(4,KeyCode.X);c.BindButton(4,1);
             Check(c.Key(5)==KeyCode.Z&&c.Button(5)==0,"swap");

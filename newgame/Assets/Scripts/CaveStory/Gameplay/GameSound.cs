@@ -65,7 +65,7 @@ namespace NewGame.CaveStory
         void DrawVolume(GUIStyle style)
         {
             if(Time.unscaledTime<volumeUntil||Flow==GameFlow.Title)
-                GUI.Label(new Rect(0,4,320,18),$"Music {Sound.MusicVolume:P0}     SFX {Sound.EffectVolume:P0}",style);
+                GUI.Label(new Rect(0,4,320,18),$"音乐 {Sound.MusicVolume:P0}     音效 {Sound.EffectVolume:P0}",style);
         }
     }
 }
