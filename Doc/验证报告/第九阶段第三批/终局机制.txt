@@ -1,0 +1,1 @@
+PASS ENDGAME_MECHANICS_OK: 27 map NPC lifecycle checks; Nemesis tiers 1-3; real projectile collision on Heavy Press shared weak point; carried Curly gun and shot; original spike tile collision; timer/items/flags/Nemesis save roundtrip. Controlled fixtures, not frame-perfect comparison.

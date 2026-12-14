@@ -49,7 +49,7 @@ namespace NewGame.CaveStory
                 if(!collisions||!a.Alive)continue;
                 if((a.Type==1||a.Type==87||a.Type==86&&(HasWeapon(5)||HasWeapon(10)))&&a.Touches(Player.X,Player.Y,4*512,7*512))
                 {if(a.Type==1)GainExperience(a.exp);else if(a.Type==86){var w=Weapons.Find(n=>n.id==(HasWeapon(10)?10:5));w.ammo=Math.Min(w.capacity,w.ammo+a.exp);}else Heal(a.exp);a.Remove();continue;}
-                if(a.Enemy&&(a.bits&128)==0&&(a.bits&8192)==0&&!Captured&&a.Touches(Player.X,Player.Y,4*512,7*512)){Damage(a.damage);if(invincible==128)Player.VX=Player.X<a.x?-512:512;}
+                if(a.Enemy&&(a.bits&128)==0&&(a.bits&8192)==0&&!Captured&&a.Touches(Player.X,Player.Y,4*512,7*512)){Damage(a.damage);}
                 if((a.bits&256)!=0&&a.Touches(Player.X,Player.Y,4*512,7*512))QueueEvent(a.Event);
             }
             for(int i=Actors.Count-1;i>=0;i--)if(!Actors[i].Alive&&!Actors[i].IsStageBoss){Destroy(Actors[i].Renderer.gameObject);Actors.RemoveAt(i);}
@@ -59,20 +59,13 @@ namespace NewGame.CaveStory
             foreach(var a in Actors)
             {
                 if(!a.Alive)continue;
-                if((a.bits&1)!=0)
-                {
-                    int hit=ResolveSoftActor(a);Player.Flags|=hit;
-                    if((a.bits&128)!=0&&(((hit&4)!=0&&a.xm<0)||((hit&1)!=0&&a.xm>0)||((hit&8)!=0&&a.ym<0)||((hit&2)!=0&&a.ym>0)))Damage(a.damage);
-                    continue;
-                }
-                if((a.bits&64)==0||!a.Touches(Player.X,Player.Y,2560,4096))continue;
-                int l=Player.X+2560-(a.x-a.hit.back),r=a.x+a.hit.front-(Player.X-2560);
-                int u=Player.Y+4096-(a.y-a.hit.top),d=a.y+a.hit.bottom-(Player.Y-4096);
-                int m=Math.Min(Math.Min(l,r),Math.Min(u,d));
-                if(m==l){Player.X-=l;Player.VX=0;Player.Flags|=4;}
-                else if(m==r){Player.X+=r;Player.VX=0;Player.Flags|=1;}
-                else if(m==u){Player.Y-=u;Player.VY=Math.Min(0,Player.VY);Player.Flags|=8;}
-                else{Player.Y+=d;Player.VY=Math.Max(0,Player.VY);Player.Flags|=2;}
+                int hit;
+                if((a.bits&1)!=0)hit=ResolveSoftActor(a);
+                else if((a.bits&64)!=0)hit=ResolveHardActor(a);
+                else continue;
+                Player.Flags|=hit;
+                if((a.bits&128)!=0&&(a.bits&8192)==0&&!Captured&&a.damage>0&&
+                   (((hit&4)!=0&&a.xm<0)||((hit&1)!=0&&a.xm>0)||((hit&8)!=0&&a.ym<0)||((hit&2)!=0&&a.ym>0)))Damage(a.damage);
             }
         }
         public void ShowTeleportMenu()

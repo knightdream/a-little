@@ -13,16 +13,20 @@ namespace NewGame.CaveStory
             if(left&&VX>-max)VX-=accel;if(right&&VX<max)VX+=accel;
             if(left)Direction=0;if(right)Direction=2;
             if(ground){if(VX<0)VX=Math.Min(0,VX+resist);if(VX>0)VX=Math.Max(0,VX-resist);}
-            if(pressed&&ground)VY=-1280/divisor;
+            if(pressed&&ground&&(Flags&0x2000)==0)VY=-1280/divisor;
             if((Flags&0x1000)!=0)VX-=136;if((Flags&0x2000)!=0)VY-=128;if((Flags&0x4000)!=0)VX+=136;if((Flags&0x8000)!=0)VY+=85;
-            if(booster==1&&(Flags&0x2000)==0&&VY>-1024){VY-=32;if((Flags&2)!=0)VY=512;}
-            else VY+=((Flags&0x2000)!=0||VY<0&&jump?32:80)/divisor;
+            if(booster==2){
+                if(BoostDirection==0||BoostDirection==2){if((Flags&5)!=0)VY=-256;VX+=Direction==0?-32:32;}
+                else if(BoostDirection==1)VY-=32;
+            }
+            else if(booster==1&&(Flags&0x2000)==0&&VY>-1024){VY-=32;if((Flags&2)!=0)VY=512;}
+            else VY+=((Flags&0x2000)==0&&VY<0&&jump?32:80)/divisor;
             if(!pressed)
             {
                 if((Flags&0x10)!=0&&VX<0)VY=-VX;if((Flags&0x20)!=0&&VX>0)VY=VX;
                 if((Flags&8)!=0&&(((Flags&0x80000)!=0&&VX<0)||((Flags&0x10000)!=0&&VX>0)||(Flags&0x60000)==0x60000))VY=1024;
             }
-            int cap=divisor==2?767:1535;VX=Math.Max(-cap,Math.Min(cap,VX));VY=Math.Max(-cap,Math.Min(cap,VY));
+            int cap=divisor==2&&(Flags&0xf000)==0?767:1535;VX=Math.Max(-cap,Math.Min(cap,VX));VY=Math.Max(-cap,Math.Min(cap,VY));
             if(VX>resist||VX< -resist)X+=VX;Y+=VY;
             ResolveMap(map);
         }
@@ -44,7 +48,7 @@ namespace NewGame.CaveStory
                 }
                 if((a==0x42||a==0x62)&&Math.Abs(X-x*8192)<8*512&&Math.Abs(Y-y*8192)<7*512)Flags|=a==0x62?0xD00:0x400;
                 if((a>=0x80&&a<=0x83||a>=0xa0&&a<=0xa3)&&Math.Abs(X-x*8192)<11*512&&Math.Abs(Y-y*8192)<14*512)Flags|=0x1000<<(a&3);
-                if(a==0x60||a==0x61||(a>=0x70&&a<=0x77))Flags|=JudgeHitMyCharWater(x,y);
+                if((a>=0xa0&&a<=0xa3)||a==0x60||a==0x61||(a>=0x70&&a<=0x77))Flags|=JudgeHitMyCharWater(x,y);
             }
         }
     }

@@ -26,7 +26,7 @@ namespace NewGame.CaveStory
         public void ResetLabyrinthState(){InventoryOpen=false;WaterY=int.MaxValue;Air=1000;MovementMode=0;CurlyTargetWait=SuperX=SuperY=0;Player.BoostFuel=50;Player.BoostDirection=-1;}
         public void TickAir()
         {
-            if(Player.Y>WaterY)Player.Flags|=0x100;
+            if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
             if((Equipment&16)!=0||(Player.Flags&0x100)==0){Air=1000;return;}
             if(--Air>0)return;Air=0;
             if(Flags.Contains(4000)){Air=1000;StartEvent(1100);}
@@ -34,7 +34,7 @@ namespace NewGame.CaveStory
         }
         public bool TradeWeapon(int oldId,int newId,int extra)
         {
-            if(!HasWeapon(oldId)||(newId!=12&&newId!=1&&newId!=2&&newId!=3&&newId!=4&&newId!=5&&newId!=9&&newId!=10))return false;
+            if(!HasWeapon(oldId)||(newId!=7&&newId!=13&&newId!=12&&newId!=1&&newId!=2&&newId!=3&&newId!=4&&newId!=5&&newId!=9&&newId!=10))return false;
             var old=Weapons.Find(w=>w.id==oldId);if(old==null){old=new WeaponState{id=oldId};Weapons.Add(old);}
             old.id=newId;old.capacity+=extra;old.ammo+=extra;old.level=1;old.experience=0;
             if(oldId==2)HasPolarStar=false;if(newId==2)HasPolarStar=true;
@@ -54,7 +54,7 @@ namespace NewGame.CaveStory
             else if(grounded&&(!sprintHeld||left==right))Stamina=Math.Min(MaxStamina,Stamina+1);
             if(MovementMode==1)Player.TickStream(Map.Data,left,right,upKey,downKey);
             else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment,running);
-            if(Player.Y>WaterY)Player.Flags|=0x100;
+            if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
         }
     }
     public sealed partial class CavePlayer
@@ -74,8 +74,9 @@ namespace NewGame.CaveStory
             bool v2=(equipment&32)!=0,v1=(equipment&1)!=0;
             if(!jump||BoostFuel==0){if(v2&&BoostDirection>=0){if(BoostDirection==0||BoostDirection==2)VX/=2;else if(BoostDirection==1)VY/=2;}BoostDirection=-1;}
             if(!grounded&&pressed&&BoostFuel>0&&(v1||v2)){BoostDirection=v2?(up?1:left?0:right?2:down?3:1):1;if(v1&&VY>256)VY/=2;if(v2){VX=BoostDirection==0?-1535:BoostDirection==2?1535:0;VY=BoostDirection==1?-1535:BoostDirection==3?1535:0;}}
-            if(BoostDirection>=0&&jump&&BoostFuel>0){BoostFuel--;if(v2){if(BoostDirection==0||BoostDirection==2){if((Flags&5)!=0)VY=-256;VX=Math.Max(-1535,Math.Min(1535,VX+(Direction==0?-32:32)));}else if(BoostDirection==1)VY=Math.Max(-1535,VY-32);X+=VX;Y+=VY;ResolveMap(map);if(left)Direction=0;if(right)Direction=2;return;}}
-            Tick(map,left,right,jump,pressed,v1&&BoostDirection>=0&&jump?1:0,running);
+            bool active=BoostDirection>=0&&jump&&BoostFuel>0;
+            if(active)BoostFuel--;
+            Tick(map,left,right,jump,pressed,active?(v2?2:1):0,running);
         }
     }
 }

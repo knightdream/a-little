@@ -81,7 +81,8 @@ namespace NewGame.CaveStory
         private SpriteRenderer AddTile(string name,int x,int y,Sprite sprite,int layer)
         {
             var tile=new GameObject(name);tile.transform.SetParent(root.transform,false);tile.transform.localPosition=new Vector3(x,-y,0);
-            var renderer=tile.AddComponent<SpriteRenderer>();renderer.sprite=sprite;renderer.sortingOrder=layer;return renderer;
+            var renderer=tile.AddComponent<SpriteRenderer>();renderer.sprite=sprite;// Game.cpp draws wind after stars, then solid foreground and its overlay.
+            renderer.sortingOrder=layer==0?-2:layer==4?6:layer==2?7:8;return renderer;
         }
         public void Fit()
         {

@@ -12,7 +12,7 @@ namespace NewGame.CaveStory
         public static StageActor CreateBossPart(OpeningGame game,Transform parent,int index)
         {
             var a=new StageActor{Game=game,Type=-1,IsStageBoss=true,Alive=index==0,bossCond=index==0?128:0,sheet="Npcs/"+game.Map.Stage.npc2};
-            a.Renderer=new GameObject("Boss part "+index).AddComponent<SpriteRenderer>();a.Renderer.transform.SetParent(parent);a.Renderer.sortingOrder=1;return a;
+            a.Renderer=new GameObject("Boss part "+index).AddComponent<SpriteRenderer>();a.Renderer.transform.SetParent(parent);a.Renderer.sortingOrder=-1;return a;
         }
         public void HitBoss(int amount)
         {

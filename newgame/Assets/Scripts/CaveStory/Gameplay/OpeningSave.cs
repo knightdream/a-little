@@ -10,7 +10,7 @@ namespace NewGame.CaveStory
         public bool polarStar,extendedMovement;
         public int[] flags,items,seenScenes;
         public WeaponState[] weapons;public int selectedWeapon=2;
-        public int trialTicks, spentStamina, movementMode, selectedItem;
+        public int trialTicks, spentStamina, movementMode, selectedItem, stars;
         public int equipment,weaponLevel=1,weaponExperience;
         public TeleportPermission[] teleports;
     }
@@ -21,7 +21,7 @@ namespace NewGame.CaveStory
         {
             if(data==null||(data.version<1||data.version>3)||string.IsNullOrEmpty(data.stage)||data.maxHealth<1||data.maxHealth>999||data.health<1||data.health>data.maxHealth||(data.direction!=0&&data.direction!=2))throw new InvalidDataException("Unsupported or invalid opening save");
             if(data.weaponLevel<0||data.weaponLevel>3||data.weaponExperience<0||data.weaponExperience>200)throw new InvalidDataException("Invalid weapon progress");
-            if(data.weapons!=null){var ids=new System.Collections.Generic.HashSet<int>();foreach(var savedWeapon in data.weapons)if(savedWeapon==null||!ids.Add(savedWeapon.id)||(savedWeapon.id!=12&&savedWeapon.id!=1&&savedWeapon.id!=10&&savedWeapon.id!=2&&savedWeapon.id!=3&&savedWeapon.id!=4&&savedWeapon.id!=5&&savedWeapon.id!=9)||savedWeapon.level<1||savedWeapon.level>3||savedWeapon.experience<0||savedWeapon.experience>200||savedWeapon.ammo<0||savedWeapon.ammo>savedWeapon.capacity||savedWeapon.capacity<0||savedWeapon.capacity>999)throw new InvalidDataException("Invalid saved weapon");}
+            if(data.weapons!=null){var ids=new System.Collections.Generic.HashSet<int>();foreach(var savedWeapon in data.weapons)if(savedWeapon==null||!ids.Add(savedWeapon.id)||(savedWeapon.id!=7&&savedWeapon.id!=13&&savedWeapon.id!=12&&savedWeapon.id!=1&&savedWeapon.id!=10&&savedWeapon.id!=2&&savedWeapon.id!=3&&savedWeapon.id!=4&&savedWeapon.id!=5&&savedWeapon.id!=9)||savedWeapon.level<1||savedWeapon.level>3||savedWeapon.experience<0||savedWeapon.experience>200||savedWeapon.ammo<0||savedWeapon.ammo>savedWeapon.capacity||savedWeapon.capacity<0||savedWeapon.capacity>999)throw new InvalidDataException("Invalid saved weapon");}
             if(data.teleports!=null)
             {
                 var slots=new System.Collections.Generic.HashSet<int>();
@@ -33,7 +33,7 @@ namespace NewGame.CaveStory
             }
             if(data.spentStamina<0||data.spentStamina>OpeningGame.MaxStamina)
                 throw new InvalidDataException("Invalid saved stamina");
-            if(data.trialTicks<0||data.equipment<0||data.equipment>511)throw new InvalidDataException("Invalid timer or equipment");
+            if(data.stars<0||data.stars>3||data.trialTicks<0||data.equipment<0||data.equipment>511)throw new InvalidDataException("Invalid timer or equipment");
             if(data.items!=null&&(Array.Exists(data.items,id=>id<1||id>39)||new System.Collections.Generic.HashSet<int>(data.items).Count!=data.items.Length))throw new InvalidDataException("Invalid inventory");
             if(data.version>=3&&(data.movementMode<0||data.movementMode>1||data.selectedItem<0||data.selectedItem>39))throw new InvalidDataException("Invalid saved selection or movement mode");
             if(data.weapons!=null&&data.weapons.Length>0&&!Array.Exists(data.weapons,w=>w.id==data.selectedWeapon)&&!(data.selectedWeapon==2&&data.polarStar))throw new InvalidDataException("Selected weapon not owned");
