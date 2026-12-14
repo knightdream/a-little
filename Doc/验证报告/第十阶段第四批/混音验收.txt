@@ -1,0 +1,1 @@
+PASS: 42 music IDs, 86 unique PCM slots, 16 effect probes, loop, recall, fade, noise switching and mute.

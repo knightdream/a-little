@@ -9,8 +9,10 @@ namespace NewGame.CaveStory
         {
             if(!HasSelectedWeapon)return;
             if(amount>0&&WeaponLevel==3&&WeaponExperience+amount>=ExperienceThreshold(3)&&(Equipment&128)!=0)StarCount=Mathf.Min(3,StarCount+1);
+            int before=WeaponLevel;
             WeaponExperience+=amount;
             while(WeaponLevel<3&&WeaponExperience>=ExperienceThreshold(WeaponLevel)){WeaponExperience-=ExperienceThreshold(WeaponLevel);WeaponLevel++;}
+            if(WeaponLevel>before&&SelectedWeapon!=13)Sound.Sound(27);
             if(WeaponLevel==3)WeaponExperience=Mathf.Min(ExperienceThreshold(3),WeaponExperience);
         }
         private void LoseExperience(int amount)

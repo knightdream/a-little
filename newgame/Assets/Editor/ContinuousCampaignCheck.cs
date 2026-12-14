@@ -32,7 +32,7 @@ namespace NewGame.Editor
    Talk(g,500,true);Check(g.Flags.Contains(960)&&g.Flags.Contains(940),"Kazuma escape choice");
    Talk(g,110);Check(g.Map.MapName=="Oside","Kazuma outer wall");Talk(g,400);
    Check(g.Flags.Contains(960)&&g.PlayerHidden&&!g.Actors.Any(a=>a.Alive&&(a.Event==400||a.Event==420)),"Kazuma escape staging");
-   Check(!g.Script.Active&&g.Script.Error==null,"Kazuma escape script completion");
+   Check(!g.Script.Active&&g.Script.Error==null&&g.Script.EndingHold&&g.Script.Message.Contains("The End"),"Kazuma final page missing");
    File.AppendAllText(Path.Combine(Output,"验收.txt"),"PASS Kazuma escape: original choice/outer-wall interaction/escape script completed; cinematic text/audio presentation remains SYS-13/16.\n");
    g.Restore(before);Check(g.Map.MapName=="EggX2"&&!g.Flags.Contains(960),"Kazuma branch restore");
   }

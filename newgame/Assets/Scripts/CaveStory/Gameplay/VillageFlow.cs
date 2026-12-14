@@ -48,7 +48,7 @@ namespace NewGame.CaveStory
                 var a=Actors[i];a.Step(Player,Map.Data);
                 if(!collisions||!a.Alive)continue;
                 if((a.Type==1||a.Type==87||a.Type==86&&(HasWeapon(5)||HasWeapon(10)))&&a.Touches(Player.X,Player.Y,4*512,7*512))
-                {if(a.Type==1)GainExperience(a.exp);else if(a.Type==86){var w=Weapons.Find(n=>n.id==(HasWeapon(10)?10:5));w.ammo=Math.Min(w.capacity,w.ammo+a.exp);}else Heal(a.exp);a.Remove();continue;}
+                {Sound.Sound(a.Type==1?14:a.Type==86?42:20);if(a.Type==1)GainExperience(a.exp);else if(a.Type==86){var w=Weapons.Find(n=>n.id==(HasWeapon(10)?10:5));w.ammo=Math.Min(w.capacity,w.ammo+a.exp);}else Heal(a.exp);a.Remove();continue;}
                 if(a.Enemy&&(a.bits&128)==0&&(a.bits&8192)==0&&!Captured&&a.Touches(Player.X,Player.Y,4*512,7*512)){Damage(a.damage);}
                 if((a.bits&256)!=0&&a.Touches(Player.X,Player.Y,4*512,7*512))QueueEvent(a.Event);
             }

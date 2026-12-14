@@ -11,6 +11,23 @@ namespace NewGame.CaveStory
         private string text="",message="",resourceOverride;
         public void StartItem(int id){Stop();resourceOverride="CaveStory/ArmsItem";Start(6000+id);Tick();}
         private int pos,wait,choice=-1;private readonly int[] numbers=new int[4];private bool waitGround;
+        public string Message => message;
+        public int Face {get;private set;}
+        public int Gift {get;private set;}
+        public bool Visible {get;private set;}
+        public bool Top {get;private set;}
+        public bool Framed {get;private set;}
+        public bool SelectNo {get;set;}
+        public bool Accelerate {get;set;}
+        private bool turbo,autoTurbo;
+        private int delay;
+        public int WaitTicks => wait;
+        public bool EndingHold {get;private set;}
+        public int FaceOffset {get;private set;}
+        public int GiftOffset {get;private set;}
+        public int ChoiceDelay {get;private set;}
+        public int Scroll {get;private set;}
+        public bool FreeControl {get;private set;}
         public bool WorldFrozen {get;private set;}
         public bool Active {get;private set;}
         public bool Waiting {get;private set;}
@@ -24,7 +41,12 @@ namespace NewGame.CaveStory
             for(int i=0;i<copy.Length;i++)if(i!=mid)copy[i]=unchecked((byte)(copy[i]-key));
             return Encoding.ASCII.GetString(copy);
         }
-        public void Stop(){resourceOverride=null;Active=Waiting=false;wait=0;message="";choice=-1;waitGround=false;}
+        public void Stop()
+        {
+            FaceOffset=GiftOffset=ChoiceDelay=Scroll=0;
+            FreeControl=EndingHold=Visible=Top=Framed=WorldFrozen=autoTurbo=turbo=Accelerate=SelectNo=false;
+            Face=Gift=delay=0;
+            resourceOverride=null;Active=Waiting=false;wait=0;message="";choice=-1;waitGround=false;}
         public void Start(int ev)
         {
             string source=Decode(Resources.Load<TextAsset>(resourceOverride??("CaveStory/Maps/"+game.Map.MapName+"_tsc")).bytes);
@@ -42,11 +64,31 @@ namespace NewGame.CaveStory
         void Fail(string reason){Error=reason;Stop();game.ShowMessage("Event not implemented: "+reason);}
         public void Tick()
         {
-            if(!Active||Waiting)return;if(waitGround){if((game.Player.Flags&8)==0)return;waitGround=false;}if(wait>0){wait--;return;}
+            if(!Active)return;
+            if(Visible)
+            {
+                FaceOffset=Math.Max(0,FaceOffset-8);
+                GiftOffset=Math.Max(0,GiftOffset-1);
+            }
+            if(ChoiceDelay>0)ChoiceDelay--;
+            if(Waiting)return;
+            if(Scroll>0){Scroll-=4;return;}
+            if(delay>0&&!Accelerate){delay--;return;}
+            delay=0;
+            if(waitGround){if((game.Player.Flags&8)==0)return;waitGround=false;}if(wait==9999)return;
+            if(wait>0){wait--;return;}
             for(int guard=0;guard<256&&Active&&!Waiting&&wait==0;guard++)
             {
                 if(pos>=text.Length||text[pos]=='#'){Stop();return;}
-                if(text[pos]!='<'){message+=text[pos++];continue;}
+                if(text[pos]!='<')
+                {
+                    char ch=text[pos++];
+                    if(!Visible||ch=='\r')continue;
+                    message+=ch;
+                    if(ch=='\n'&&message.Split('\n').Length>3){Scroll=16;return;}
+                    if(!turbo&&ch!='\n'){game.Sound.Sound(2);delay=3;return;}
+                    continue;
+                }
                 if(pos+4>text.Length){Fail("Truncated command");return;}
                 string op=text.Substring(pos+1,3);pos+=4;
                 var args=Regex.Match(text.Substring(pos),@"^\d{4}(?::\d{4})*");
@@ -61,10 +103,10 @@ namespace NewGame.CaveStory
                     case "AMJ":if(game.HasWeapon(A(0)))Start(A(1));break;
                     case "FL+":game.Flags.Add(A(0));break;
                     case "FL-":game.Flags.Remove(A(0));break;
-                    case "IT+":game.Items.Add(A(0));break;
+                    case "IT+":game.Sound.Sound(38);game.Items.Add(A(0));break;
                     case "IT-":game.Items.Remove(A(0));break;
                     case "NUM":if(A(0)<numbers.Length)message+=numbers[A(0)].ToString();else Fail("number register "+A(0));break;
-                    case "AM+":numbers[0]=A(1);if(!game.GiveWeapon(A(0),A(1)))Fail("weapon "+A(0));break;
+                    case "AM+":game.Sound.Sound(38);numbers[0]=A(1);if(!game.GiveWeapon(A(0),A(1)))Fail("weapon "+A(0));break;
                     case "AM-":game.TakeWeapon(A(0));break;
                     case "TRA":
                         if(A(0)>=StageCatalog.Entries.Length){Fail("stage "+A(0));return;}
@@ -75,7 +117,9 @@ namespace NewGame.CaveStory
                     case "FOB":game.FocusBoss(A(0));break;
                     case "UNI":game.MovementMode=A(0);break;
                     case "WAS":if((game.Player.Flags&8)==0){waitGround=true;return;}break;
-                    case "CSS":case "SSS":case "SPS":case "CPS":break;
+                    case "CSS":case "CPS":game.Sound.Noise(0);break;
+                    case "SSS":game.Sound.Noise(1,A(0));break;
+                    case "SPS":game.Sound.Noise(2);break;
                     case "ZAM":game.ResetWeaponLevels();break;
                     case "STC":game.RecordTime();break;
                     case "XX1":game.EndingKind=A(0)==1?2:1;Waiting=true;game.ShowMessage(A(0)==1?"The island stops falling. Ballos's curse has ended.":"The island falls. You must escape with Sue.");break;
@@ -92,7 +136,7 @@ namespace NewGame.CaveStory
                     case "NCJ":if(game.Actors.Exists(a=>a.Alive&&a.Type==A(0)))Start(A(1));break;
                     case "SKJ":if(game.SeenScenes.Contains(A(0)))Start(A(1));break;
                     case "SK+":game.SeenScenes.Add(A(0));break;
-                    case "SAT":break;
+                    case "SAT":case "CAT":autoTurbo=true;break;
                     case "SMP":game.Map.ChangeTile(A(0),A(1),unchecked((byte)(game.Map.Data.Tile(A(0),A(1))-1)));break;
                     case "ANP":game.AnimateActors(A(0),A(1),A(2));break;
                     case "DNA":game.RemoveActorType(A(0));break;
@@ -103,7 +147,13 @@ namespace NewGame.CaveStory
                     case "SLP":Waiting=true;game.ShowTeleportMenu();break;
                     case "EQ+":game.Equipment|=A(0);break;
                     case "EQ-":game.Equipment&=~A(0);break;
-                    case "SVP":OpeningSave.Write(game.SavePath,game.Snapshot());break;
+                    case "SVP":
+                        try{OpeningSave.Write(game.SavePath,game.Snapshot());}
+                        catch(Exception e)
+                        {
+                            Stop();game.ShowMessage("Save failed: "+e.Message);
+                        }
+                        break;
                     case "AE+":game.RefillWeapons();break;
                     case "TAM":if(game.TradeWeapon(A(0),A(1),A(2))){}else Fail("weapon "+A(1));break;
                     case "HMC":game.PlayerHidden=true;break;
@@ -113,16 +163,37 @@ namespace NewGame.CaveStory
                     case "CMP":game.Map.ChangeTile(A(0),A(1),(byte)A(2));break;
                     case "ML+":game.AddMaxHealth(A(0));break;
                     case "LI+":game.Heal(A(0));break;
-                    case "WAI":if(resourceOverride!=null&&A(0)==9999){Waiting=true;game.ShowMessage(message.Trim());}else wait=A(0);break;
+                    case "WAI":
+                        wait=A(0);
+                        if(wait==9999&&resourceOverride!=null)
+                        {
+                            wait=0;Waiting=true;game.ShowMessage(message.Trim());
+                        }
+                        else if(wait==9999&&(game.CreditsActive||(game.Map.MapName=="Oside"&&game.Flags.Contains(960))))
+                        {
+                            // Terminal scripts leave the last page on screen until the player exits.
+                            EndingHold=true;Active=false;
+                        }
+                        break;
                     case "NOD":Waiting=true;game.ShowMessage(message.Trim());break;
-                    case "YNJ":choice=A(0);Waiting=true;game.ShowMessage(message.Trim()+"\nYes: Z / No: Esc");break;
-                    case "CLR":case "CLO":message="";break;
-                    case "MSG":case "MS2":case "MS3":case "TUR":break;
-                    case "KEY":WorldFrozen=false;break;
-                    case "PRI":WorldFrozen=true;break;
-                    case "FRE":WorldFrozen=false;break;
-                    // Presentation commands are retained in the source; cinematic staging/audio are a later milestone.
-                    case "FAI":case "FAO":case "CMU":case "RMU":case "SOU":case "FMU":case "MNA":case "GIT":case "FAC":case "FLA":break;
+                    case "YNJ":ChoiceDelay=16;game.Sound.Sound(5);choice=A(0);SelectNo=false;Waiting=true;game.ShowMessage(message.Trim());break;
+                    case "CLR":message="";break;
+                    case "CLO":Visible=turbo=false;message="";break;
+                    case "FAC":if(Face!=A(0))FaceOffset=48;Face=A(0);break;
+                    case "GIT":GiftOffset=8;Gift=A(0);break;
+                    case "MSG":case "MS2":case "MS3":
+                        Visible=true;Top=op!="MSG";Framed=op!="MS2";
+                        if(!Framed)Face=0;
+                        message="";turbo=autoTurbo;break;
+                    case "TUR":turbo=true;break;
+                    case "KEY":FreeControl=WorldFrozen=false;break;
+                    case "PRI":FreeControl=false;WorldFrozen=true;break;
+                    case "FRE":FreeControl=true;WorldFrozen=false;break;
+                    case "CMU":game.Sound.Music(A(0));break;
+                    case "RMU":game.Sound.Recall();break;
+                    case "SOU":game.Sound.Sound(A(0));break;
+                    case "FMU":game.Sound.Fade();break;
+                    case "FAI":case "FAO":case "MNA":case "FLA":break;
                     default:Fail("<"+op+" in "+game.Map.MapName);break;
                 }
             }

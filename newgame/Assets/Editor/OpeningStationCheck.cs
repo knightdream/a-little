@@ -23,8 +23,13 @@ namespace NewGame.Editor
     Check(game.Stations[1].Type==17&&game.Stations[1].X==14&&game.Stations[1].Y==7,"Refill position");
     var station=game.Stations[0];var initial=station.Renderer.sprite;for(int i=0;i<3;i++)station.Step();Check(station.Renderer.sprite!=initial,"Save animation");
     game.Player.Place(14,7);game.Player.Flags=8;game.Damage(2);Check(game.Health==1,"Damage setup");
-    Check(game.Interact()&&game.Health==3&&game.DialogueOpen,"Refill interaction");game.Answer(true);Check(!game.DialogueOpen,"Dismiss refill");
-    game.Player.Place(15,7);game.Player.Flags=8;Check(game.Interact()&&game.DialogueOpen,"Save question");game.Answer(false);Check(!game.DialogueOpen,"Cancel save");
+    Check(game.Interact()&&game.Health==3&&game.Script.Visible,"Refill interaction");
+    for(int i=0;i<500&&!game.DialogueOpen;i++)game.StepScriptFrame();
+    Check(game.DialogueOpen&&game.Script.Message.Contains("Health refilled"),"refill prompt");
+    game.Answer(true);game.StepScriptFrame();Check(!game.DialogueOpen,"Dismiss refill");
+    game.Player.Place(15,7);game.Player.Flags=8;Check(game.Interact()&&game.Script.Visible,"Save interaction");
+    for(int i=0;i<500&&!game.DialogueOpen;i++)game.StepScriptFrame();
+    Check(game.Script.ChoicePending,"Save question");game.Answer(false);game.StepScriptFrame();Check(!game.DialogueOpen,"Cancel save");
     var snapshot=game.Snapshot();OpeningSave.Write(temp,snapshot);OpeningSave.Write(temp,snapshot); // overwrite path exercised
     game.Enter("Cave",37,11);game.Damage(1);game.Restore(OpeningSave.Read(temp));
     Check(game.Map.MapName=="Start"&&game.Player.X==15*8192&&game.Player.Y==7*8192&&game.Health==3,"Save restore");

@@ -19,9 +19,8 @@ namespace NewGame.CaveStory
         private int Random(int min,int max){random=random*1664525+1013904223;return min+(int)(random%(uint)(max-min+1));}
         private const int NPC_SHOOTABLE=32,NPC_IGNORE_SOLIDITY=8,NPC_INTERACTABLE=8192,NPC_EVENT_WHEN_TOUCHED=256,NPC_KINGS_SWORD=145,NPC_SMOKE=4;
         private const int NPC_REAR_AND_TOP_DONT_HURT=128,NPC_INVULNERABLE=4,NPC_SOLID_SOFT=1,NPC_SOLID_HARD=64,DIR_RIGHT=2,CARET_EXHAUST=0,CARET_SHOOT=0,CARET_ZZZ=0,EQUIP_MIMIGA_MASK=64,WINDOW_WIDTH=320,WINDOW_HEIGHT=240;
-        private const int SOUND_MODE_PLAY=0,CARET_PROJECTILE_DISSIPATION=0,DIR_LEFT=0,FLASH_MODE_FLASH=0;
-        // Audio/particles are not yet ported. Physics, spawning and event effects are real adapters.
-        private void PlaySoundObject(int id,int mode){}
+        private const int SOUND_MODE_PLAY=1,CARET_PROJECTILE_DISSIPATION=0,DIR_LEFT=0,FLASH_MODE_FLASH=0;
+        private void PlaySoundObject(int id,int mode)=>Game.Sound.Sound(id,mode);
         private void SetCaret(int x,int y,int kind,int direction){}
         private void SetQuake(int ticks){Game.ShakeTicks=ticks;}
         private void SetQuake2(int ticks){Game.ShakeTicks=ticks;}
@@ -53,7 +52,7 @@ namespace NewGame.CaveStory
             if(!Alive||(bits&32)==0)return;
             if(IsStageBoss){HitBoss(amount);return;}
             if(life<=0)return;
-            life-=amount;shock=16;
+            life-=amount;if(life<=0||shock==0)Game.Sound.Sound(life<=0?destroy_voice:hit_voice);shock=16;
             if(life>0)return;
             Game.FinishBossBar(this);
             if((bits&512)!=0){bits&=~32;Game.Captured=false;Game.QueueEvent(Event);}

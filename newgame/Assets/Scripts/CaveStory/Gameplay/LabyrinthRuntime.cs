@@ -14,8 +14,8 @@ namespace NewGame.CaveStory
         private void SetBullet(int code,int x,int y,int direction){Game.Combat.SpawnBullet(code,x,y,direction);}
         private void LoseNpChar(StageActor actor,bool sound){actor.Remove();if(actor.FlagId!=0)Game.Flags.Add(actor.FlagId);Game.DropReward(actor);}
         private void SetDestroyNpCharUp(int x,int y,int width,int count){for(int i=0;i<count;i++)SetNpChar(4,x+Random(-width,width),y,Random(-256,256),-512,0,null,0);}
-        private void CutNoise(){} // Audio backend is not ported yet.
-        private void SetNoise(int value,int frequency){}
+        private void CutNoise()=>Game.Sound.Noise(0);
+        private void SetNoise(int value,int frequency)=>Game.Sound.Noise(value,frequency);
     }
     public sealed partial class OpeningGame
     {
@@ -48,6 +48,7 @@ namespace NewGame.CaveStory
         public void TickPlayer(bool left,bool right,bool jump,bool pressed,bool upKey,bool downKey,bool sprintHeld=false)
         {
             bool grounded=(Player.Flags&0x38)!=0;
+            int oldFlags=Player.Flags,oldVY=Player.VY;
             sprintHeld=ExtendedMovement&&sprintHeld;
             bool running=sprintHeld&&left!=right&&grounded&&!pressed&&(Player.Flags&0x100)==0&&MovementMode==0&&Stamina>0;
             if(running)Stamina--;
@@ -55,6 +56,10 @@ namespace NewGame.CaveStory
             if(MovementMode==1)Player.TickStream(Map.Data,left,right,upKey,downKey);
             else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment,running);
             if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
+            if(pressed&&grounded&&Player.VY<0)Sound.Sound(15);
+            if(!grounded&&(Player.Flags&8)!=0&&oldVY>1024)Sound.Sound(23);
+            if((oldFlags&256)==0&&(Player.Flags&256)!=0&&MovementMode==0)Sound.Sound(56);
+            if(oldVY< -512&&(Player.Flags&2)!=0)Sound.Sound(3);
         }
     }
     public sealed partial class CavePlayer

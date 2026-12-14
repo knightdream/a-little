@@ -16,7 +16,7 @@ namespace NewGame.CaveStory
             var p=game.Player;int side=p.Direction==0?-1:1;
             var shot=new Shot{Level=game.WeaponLevel,X=p.X+(direction==1||direction==3?side:direction==0?-6:6)*512,Y=p.Y+(direction==1?-8:direction==3?8:3)*512,DX=direction==0?-4096:direction==2?4096:0,DY=direction==1?-4096:direction==3?4096:0};
             shot.Renderer=new GameObject("Polar Star bullet").AddComponent<SpriteRenderer>();shot.Renderer.transform.SetParent(parent);shot.Renderer.sortingOrder=2;
-            shot.Renderer.sprite=NewGame.CaveArt.Get("Bullet",(shot.Level==2?160:128)+(shot.DY!=0?16:0),shot.Level==3?48:32,16,16);Shots.Add(shot);Draw(shot);return true;
+            shot.Renderer.sprite=NewGame.CaveArt.Get("Bullet",(shot.Level==2?160:128)+(shot.DY!=0?16:0),shot.Level==3?48:32,16,16);Shots.Add(shot);game.Sound.Sound(shot.Level==3?49:32);Draw(shot);return true;
         }
         static void Draw(Shot s){s.Renderer.transform.position=new Vector3(s.X/8192f,-s.Y/8192f,0);}
         public void Tick()

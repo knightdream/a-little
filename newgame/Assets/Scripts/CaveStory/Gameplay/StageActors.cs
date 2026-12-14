@@ -39,6 +39,7 @@ namespace NewGame.CaveStory
         {
             var b=Resources.Load<TextAsset>("CaveStory/NpcTable").bytes;int n=b.Length/24;
             if(Type>=n)throw new ArgumentException("NPC table index");
+            destroy_voice=b[n*5+Type];hit_voice=b[n*6+Type];
             bits|=Word(b,Type*2);life=Word(b,n*2+Type*2);MaxLife=life;size=b[n*7+Type];exp=BitConverter.ToInt32(b,n*8+Type*4);damage=BitConverter.ToInt32(b,n*12+Type*4);
             hit=ReadBounds(b,n*16+Type*4);view=ReadBounds(b,n*20+Type*4);
             sheet=b[n*4+Type]==21?"Npcs/"+stage.npc1:b[n*4+Type]==22?"Npcs/"+stage.npc2:b[n*4+Type]==23?"Npcs/Regu":"Items";

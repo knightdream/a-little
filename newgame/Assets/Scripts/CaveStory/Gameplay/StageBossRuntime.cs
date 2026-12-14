@@ -17,7 +17,9 @@ namespace NewGame.CaveStory
         public void HitBoss(int amount)
         {
             var target=(cond&16)!=0?Game.BossParts[0]:this;if(target.life<=0)return;
-            target.life=System.Math.Max(0,target.life-amount);target.shock=shock=8;
+            target.life=System.Math.Max(0,target.life-amount);
+            if(target.shock==0)Game.Sound.Sound(hit_voice!=0?hit_voice:target.hit_voice);
+            target.shock=shock=8;
             if(target.life==0){Game.FinishBossBar(target);target.bits&=~32;if((target.bits&512)!=0)Game.QueueEvent(target.Event);else target.cond=0;}
 
         }

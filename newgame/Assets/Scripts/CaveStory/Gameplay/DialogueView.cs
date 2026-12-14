@@ -1,0 +1,115 @@
+using UnityEngine;
+
+namespace NewGame.CaveStory
+{
+    public sealed partial class OpeningGame
+    {
+        private bool blockDialogueKeys;
+        private Texture2D textBox, portraits, giftItems, giftWeapons;
+        private GUIStyle dialogueFont;
+
+        private static bool DialogueKeyHeld() =>
+            Input.GetKey(KeyCode.Z)||Input.GetKey(KeyCode.X)||Input.GetKey(KeyCode.Space);
+
+        private void HandleDialogue()
+        {
+            input.Clear();
+            interact=fire=false;
+            downWas=Input.GetKey(KeyCode.DownArrow)||Input.GetKey(KeyCode.S);
+            blockDialogueKeys=Script.Accelerate=DialogueKeyHeld();
+            if(Script.ChoicePending&&Script.ChoiceDelay>0)
+            {
+                clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);
+                return;
+            }
+            if(Script.ChoicePending)
+            {
+                bool oldSelection=Script.SelectNo;
+                if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.A))Script.SelectNo=false;
+                if(Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.D))Script.SelectNo=true;
+                if(oldSelection!=Script.SelectNo)Sound.Sound(1);
+            }
+            if(DialogueOpen)
+            {
+                if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.N)||Input.GetKeyDown(KeyCode.X))Answer(false);
+                else if(Input.GetKeyDown(KeyCode.Y))Answer(true);
+                else if(Input.GetKeyDown(KeyCode.Z)||Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Space))
+                    Answer(!Script.ChoicePending||!Script.SelectNo);
+            }
+            clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);
+            fade=Mathf.Max(0,fade-Time.unscaledDeltaTime);
+        }
+
+        private static void Slice(Texture2D tex,int x,int y,int u,int v,int w,int h)
+        {
+            if(!tex||u+w>tex.width||v+h>tex.height)return;
+            GUI.DrawTextureWithTexCoords(new Rect(x,y,w,h),tex,
+                new Rect((float)u/tex.width,1f-(float)(v+h)/tex.height,(float)w/tex.width,(float)h/tex.height));
+        }
+
+        private void DrawDialogue(Rect viewport)
+        {
+            if(!textBox)
+            {
+                textBox=Resources.Load<Texture2D>("CaveStory/TextBox");
+                portraits=Resources.Load<Texture2D>("CaveStory/Face");
+                giftItems=Resources.Load<Texture2D>("CaveStory/ItemImage");
+                giftWeapons=Resources.Load<Texture2D>("CaveStory/ArmsImage");
+            }
+            if(dialogueFont==null)
+            {
+                dialogueFont=new GUIStyle {fontSize=10,alignment=TextAnchor.MiddleLeft};
+                dialogueFont.normal.textColor=Color.white;
+            }
+            var old=GUI.matrix;
+            GUI.matrix=old*Matrix4x4.TRS(viewport.position,Quaternion.identity,new Vector3(viewport.width/320,viewport.height/240,1));
+            try
+            {
+                int y=Script.Top?32:184;
+                if(Script.Framed)
+                    for(int i=0;i<8;i++)Slice(textBox,38,y-10+i*8,0,i==0?0:i==7?16:8,244,8);
+                int face=Script.Face;
+                if(face!=0)Slice(portraits,52,y,face%6*48+Script.FaceOffset,face/6*48+3,48-Script.FaceOffset,45);
+                int left=face==0?52:108;
+                var lines=Script.Message.Split('\n');
+                int first=Mathf.Max(0,lines.Length-3);
+                GUI.BeginGroup(new Rect(left,y,268-left,48));
+                for(int i=Script.Scroll>0?Mathf.Max(0,first-1):first;i<lines.Length;i++)
+                {
+                    var line=new GUIContent(lines[i]);
+                    dialogueFont.fontSize=10;
+                    while(dialogueFont.fontSize>7&&dialogueFont.CalcSize(line).x>268-left)dialogueFont.fontSize--;
+                    GUI.Label(new Rect(0,Script.Scroll+(i-first)*16,268-left,15),line,dialogueFont);
+                }
+                GUI.EndGroup();
+                int id=Script.Gift;
+                if(id!=0)
+                {
+                    Slice(textBox,120,128,0,0,72,16);
+                    Slice(textBox,120,144,0,8,72,16);
+                    for(int i=0;i<4;i++)Slice(textBox,192,128+i*8,240,i==0?0:i==3?16:8,4,8);
+                    if(id<1000)Slice(giftWeapons,148,136-Script.GiftOffset,id%16*16,id/16*16,16,16);
+                    else Slice(giftItems,140,136-Script.GiftOffset,(id-1000)%8*32,(id-1000)/8*16,32,16);
+                }
+                if(Script.ChoicePending)
+                {
+                    Slice(textBox,216,144+Mathf.Max(0,Script.ChoiceDelay-14)*4,152,48,92,32);
+                    if(Script.ChoiceDelay>0)return;
+                    Slice(textBox,Script.SelectNo?252:211,154,112,88,16,16);
+                    if(GUI.Button(new Rect(216,144,46,32),"",GUIStyle.none))Answer(true);
+                    else if(GUI.Button(new Rect(262,144,46,32),"",GUIStyle.none))Answer(false);
+                }
+                else if(DialogueOpen)
+                {
+                    if((int)(Time.unscaledTime*50)%20>12)
+                    {
+                        float cursor=left+dialogueFont.CalcSize(new GUIContent(lines[lines.Length-1])).x;
+                        GUI.DrawTexture(new Rect(Mathf.Min(cursor,267),y+(lines.Length-first-1)*16+2,5,11),Texture2D.whiteTexture);
+                    }
+                    if(GUI.Button(new Rect(38,y-10,244,64),"",GUIStyle.none))Answer(true);
+                }
+            }
+            finally{GUI.matrix=old;}
+        }
+    }
+}

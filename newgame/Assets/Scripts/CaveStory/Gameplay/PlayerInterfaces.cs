@@ -48,7 +48,7 @@ namespace NewGame.CaveStory
         public bool OpenInventory()
         {
             if(Flow!=GameFlow.Playing||Script.Active||DialogueOpen||AreaMapOpen||TeleportMenu)return false;
-            InventoryOpen=true;InventoryWeapons=false;
+            Sound.Sound(4);InventoryOpen=true;InventoryWeapons=false;
             InventorySelection=Mathf.Max(0,Array.IndexOf(UiItems(),SelectedItemId));
             weaponCursor=Mathf.Max(0,Array.IndexOf(UiWeapons(),SelectedWeapon));ClearMenuInput();return true;
         }
@@ -65,6 +65,7 @@ namespace NewGame.CaveStory
         }
         public void MoveInventory(int dx,int dy)
         {
+            Sound.Sound(1);
             if(!InventoryOpen)return;
             var ids=InventoryWeapons?UiWeapons():UiItems();if(ids.Length==0)return;
             InventorySelection=Mathf.Clamp(InventorySelection+dx+dy*6,0,ids.Length-1);ClampInventory();
@@ -87,6 +88,7 @@ namespace NewGame.CaveStory
         }
         public void MoveTeleport(int delta)
         {
+            Sound.Sound(1);
             var slots=AvailableTeleportSlots();if(!TeleportMenu||slots.Length==0)return;
             TeleportSelection=(TeleportSelection+delta+slots.Length)%slots.Length;
         }
@@ -133,8 +135,7 @@ namespace NewGame.CaveStory
             }
             if(ItemInspection)
             {
-                if(DialogueOpen){if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.X)||Input.GetKeyDown(KeyCode.N))Answer(false);else if(Input.GetKeyDown(KeyCode.Z)||Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Y))Answer(true);}
-                clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);CompleteItemInspection();return true;
+                HandleDialogue();CompleteItemInspection();return true;
             }
             if(InventoryOpen)
             {

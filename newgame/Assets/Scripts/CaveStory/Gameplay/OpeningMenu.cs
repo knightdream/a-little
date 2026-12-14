@@ -63,9 +63,10 @@ namespace NewGame.CaveStory
         }
         public void ShowTitle()
         {
-            ResetPlayerInterfaces();Script.Stop(); dialogue = null; saveQuestion = false;
+            ResetPlayerInterfaces();Script.Stop(); dialogue = null;
             InventoryOpen = TeleportMenu = CreditsActive = false;
             CreditIllustration = 0; MenuExtended = ExtendedMovement;
+            Sound.StopEffects();Sound.Music(TitleMusic(BestTrialTicks));
             SetFlow(GameFlow.Title); RefreshMenuSave(); MenuSelection = MenuSaveAvailable ? 1 : 0;
         }
         public void PauseGame()
@@ -76,9 +77,9 @@ namespace NewGame.CaveStory
         }
         private void ShowDeathMenu()
         {
-            ResetPlayerInterfaces();Script.Stop(); dialogue = null; saveQuestion = false;
+            ResetPlayerInterfaces();Script.Stop(); dialogue = null;
             InventoryOpen = TeleportMenu = false; MenuExtended = ExtendedMovement;
-            SetFlow(GameFlow.Dead); MenuSelection = 0; RefreshMenuSave();
+            Sound.Music(3);SetFlow(GameFlow.Dead); MenuSelection = 0; RefreshMenuSave();
         }
         public void RequestMenuAction(MenuAction action)
         {
@@ -127,11 +128,13 @@ namespace NewGame.CaveStory
         }
         public void MoveMenuSelection(int delta)
         {
+            Sound.Sound(1);
             int count = Flow == GameFlow.Title ? 2 : Flow == GameFlow.Confirm ? 2 : 4;
             MenuSelection = (MenuSelection + delta + count) % count;
         }
         public void ActivateMenuSelection()
         {
+            Sound.Sound(18);
             if (Flow == GameFlow.Confirm) { ConfirmMenuAction(MenuSelection == 0); return; }
             if (Flow == GameFlow.Title) { RequestMenuAction(MenuSelection == 0 ? MenuAction.NewGame : MenuAction.Continue); return; }
             if (Flow == GameFlow.Paused || Flow == GameFlow.Dead)
@@ -173,6 +176,7 @@ namespace NewGame.CaveStory
                 GUI.color = new Color(.125f, .125f, .125f); GUI.DrawTexture(new Rect(0, 0, 320, 240), Texture2D.whiteTexture); GUI.color = Color.white;
                 var small = new GUIStyle(GUI.skin.label) { fontSize = 8, alignment = TextAnchor.MiddleCenter, wordWrap = true };
                 var button = new GUIStyle(GUI.skin.button) { fontSize = 10 };
+                DrawVolume(small);
                 if (Flow == GameFlow.Title)
                 {
                     MenuSprite("Title", new Rect(0, 0, 144, 40), new Rect(88, 40, 144, 40));
@@ -188,7 +192,7 @@ namespace NewGame.CaveStory
                     if (GUI.Button(new Rect(74, 94, 172, 18), MenuExtended ? "< EXTENDED: sprint >" : "< ORIGINAL >", button)) SelectMenuMode(!MenuExtended);
                     MenuSprite("Pixel", new Rect(0, 0, 160, 16), new Rect(80, 192, 160, 16));
                     GUI.Label(new Rect(12, 170, 296, 20), MenuStatus, small);
-                    GUI.Label(new Rect(12, 212, 296, 12), "Unity reconstruction | arrows: select / mode", small);
+                    GUI.Label(new Rect(12, 212, 296, 12), "F6/F7 music    F8/F10 sound    ( - / + )", small);
                     GUI.Label(new Rect(12, 225, 296, 12), "Z / Enter: confirm    Esc: quit", small);
                 }
                 else

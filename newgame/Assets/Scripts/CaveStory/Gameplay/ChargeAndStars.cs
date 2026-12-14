@@ -15,7 +15,7 @@ namespace NewGame.CaveStory
     {
         public bool TriggerHeld {get;private set;}
         public int Aim {get;private set;}
-        int bubbleWait,starPhase;
+        int chargeTicks,bubbleWait,starPhase;
         public void ResetTrigger()
         {
             TriggerHeld=false;
@@ -32,7 +32,12 @@ namespace NewGame.CaveStory
             {
                 int level=game.WeaponLevel;
                 bool full=level==3&&game.WeaponExperience>=200;
-                if(held)game.GainExperience((game.Equipment&8)!=0?3:2);
+                if(held)
+                {
+                    game.GainExperience((game.Equipment&8)!=0?3:2);
+                    if(!full&&game.WeaponLevel==3&&game.WeaponExperience>=200)game.Sound.Sound(65);
+                    else if(!full&&++chargeTicks%4==0)game.Sound.Sound(58+level);
+                }
                 else {game.WeaponLevel=1;game.WeaponExperience=0;}
                 if(pressed||released&&level>1)
                     FireSpur(direction,level==1?6:level==2?37:full?39:38);
@@ -52,7 +57,9 @@ namespace NewGame.CaveStory
             var p=game.Player;
             int dx=direction==0?-6:direction==2?6:p.Direction==0?-1:1;
             int dy=direction==1?-8:direction==3?8:3;
-            return SpawnBullet(code,p.X+dx*512,p.Y+dy*512,direction)!=null;
+            if(SpawnBullet(code,p.X+dx*512,p.Y+dy*512,direction)==null)return false;
+            game.Sound.Sound(code==6?49:code+25);
+            return true;
         }
 
         // Star.cpp uses a chain of three accelerations and one rotating contact slot.

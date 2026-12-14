@@ -23,7 +23,7 @@ namespace NewGame.CaveStory
         public void TakeWeapon(int id){if(id==2)HasPolarStar=false;Weapons.RemoveAll(w=>w.id==id);if(SelectedWeapon==id){SelectedWeapon=0;if(Weapons.Count>0)SelectWeapon(Weapons[0].id);}}
         public bool SelectWeapon(int id)
         {
-            if(!HasWeapon(id))return false;if(id!=SelectedWeapon)Combat?.ResetTrigger();StoreWeaponProgress();SelectedWeapon=id;
+            if(!HasWeapon(id))return false;if(id!=SelectedWeapon){Combat?.ResetTrigger();Sound.Sound(4);}StoreWeaponProgress();SelectedWeapon=id;
             var w=Weapons.Find(a=>a.id==id);WeaponLevel=w==null?1:w.level;WeaponExperience=w==null?0:w.experience;return true;
         }
         public void CycleWeapon(int step)
@@ -34,7 +34,7 @@ namespace NewGame.CaveStory
         public WeaponState[] SaveWeapons(){StoreWeaponProgress();return Weapons.Select(w=>new WeaponState{id=w.id,level=w.level,experience=w.experience,ammo=w.ammo,capacity=w.capacity}).ToArray();}
         private void StoreWeaponProgress(){var w=Weapons.Find(a=>a.id==SelectedWeapon);if(w!=null){w.level=WeaponLevel;w.experience=WeaponExperience;}}
         public void RefillWeapons(){foreach(var w in Weapons)w.ammo=w.capacity;}
-        public bool SpendAmmo(){var w=Weapons.Find(a=>a.id==SelectedWeapon);if(w==null||w.capacity==0)return true;if(w.ammo==0)return false;w.ammo--;return true;}
+        public bool SpendAmmo(){var w=Weapons.Find(a=>a.id==SelectedWeapon);if(w==null||w.capacity==0)return true;if(w.ammo==0){Sound.Sound(37);return false;}w.ammo--;return true;}
         public int ExperienceThreshold(int level)=>SelectedWeapon==7?new[]{10,20,5}[level-1]:SelectedWeapon==13?new[]{40,60,200}[level-1]:SelectedWeapon==12?1:SelectedWeapon==1?new[]{30,40,16}[level-1]:SelectedWeapon==10?new[]{30,60,10}[level-1]:SelectedWeapon==3?new[]{10,20,20}[level-1]:SelectedWeapon==4?new[]{30,40,10}[level-1]:SelectedWeapon==5?new[]{10,20,10}[level-1]:SelectedWeapon==9?new[]{30,60,0}[level-1]:new[]{10,20,10}[level-1];
         private void StepWeaponRecharge(bool held)
         {
@@ -61,10 +61,10 @@ namespace NewGame.CaveStory
             public StageActor.Frame rect;
             public int x{get=>X;set=>X=value;}public int y{get=>Y;set=>Y=value;}public int xm{get=>DX;set=>DX=value;}public int ym{get=>DY;set=>DY=value;}
             private static uint inc,random=47;
-            private const int DIR_LEFT=0,DIR_UP=1,DIR_RIGHT=2,DIR_DOWN=3,SOUND_MODE_PLAY=0,CARET_EXHAUST=0,CARET_SHOOT=0,CARET_PROJECTILE_DISSIPATION=0;
+            private const int DIR_LEFT=0,DIR_UP=1,DIR_RIGHT=2,DIR_DOWN=3,SOUND_MODE_PLAY=1,CARET_EXHAUST=0,CARET_SHOOT=0,CARET_PROJECTILE_DISSIPATION=0;
             private int Random(int lo,int hi){random=random*1664525+1013904223;return lo+(int)(random%(uint)(hi-lo+1));}
             private void SetCaret(int x,int y,int type,int dir){}
-            private void PlaySoundObject(int sound,int mode){}
+            private void PlaySoundObject(int sound,int mode)=>owner.game.Sound.Sound(sound,mode);
             private void SetNpChar(int type,int x,int y,int vx,int vy,int dir,object parent,int index){if(StageActor.HasPort(type))owner.game.SpawnActor(type,x,y,vx,vy,dir);}
             private void SetDestroyNpCharUp(int x,int y,int width,int count){for(int i=0;i<count;i++)owner.game.SpawnActor(4,x,y,0,-512,0);}
             private void SetBullet(int code,int x,int y,int dir){owner.SpawnBullet(code,x,y,dir);}
@@ -91,6 +91,7 @@ namespace NewGame.CaveStory
             int reach=id==7&&level==1?2:id==1?10:8;
             int y=game.Player.Y+(direction==1?-reach:direction==3?reach:missile?(level==3?1:0):id==1?2:3)*512;
             int code=(id-1)*3+level;
+            game.Sound.Sound(id==1?33:id==3||id==9?34:id==4&&level==3?49:id==7?48:id==12?(level==1?117:level==2?49:60):32);
             SpawnBullet(code,x,y,direction);
             if(missile&&level==3){
                 int px=game.Player.X,py=game.Player.Y;
