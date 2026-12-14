@@ -75,20 +75,7 @@ namespace NewGame.CaveStory
         {
             var record=new TitleRecord(BestTrialTicks);
             MenuSprite(record.Sheet,record.Cursor(titleTick),new Rect(116,127+MenuSelection*20,16,16));
-            if(record.Ticks==0)return;
-
-            // PutNumber4 right-aligns the units digit 24 pixels from each field's origin.
-            if(!textBox)textBox=Resources.Load<Texture2D>("CaveStory/TextBox");
-            const int x=16,y=8;
-            void Digit(int offset,int digit)=>Slice(textBox,x+offset,y,digit*8,56,8,8);
-            Slice(textBox,x,y,112,104,8,8);
-            if(record.Minutes>=100)Digit(8,record.Minutes/100);
-            if(record.Minutes>=10)Digit(16,record.Minutes/10%10);
-            Digit(24,record.Minutes%10);
-            Digit(36,record.Seconds/10);
-            Digit(44,record.Seconds%10);
-            Digit(56,record.Tenths);
-            Slice(textBox,x+30,y,128,104,32,8);
+            if(record.Ticks>0)DrawClock(record.Ticks,false);
         }
     }
 }

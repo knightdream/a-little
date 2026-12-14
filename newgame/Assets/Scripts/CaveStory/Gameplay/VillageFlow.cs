@@ -39,6 +39,7 @@ namespace NewGame.CaveStory
             if(CreditsActive)Roll.Step(this);
             if(!Script.Active)return;
             if(!Script.WorldFrozen){StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();}}
+            Hud.StepBoss(Boss);
             Script.Tick();FollowCamera();Draw();
         }
         private void StepActors(bool collisions)
@@ -81,14 +82,6 @@ namespace NewGame.CaveStory
             TeleportMenu=false;dialogue=null;ClearMenuInput();StartEvent(ev);return true;
         }
         public void CancelTeleport(){TeleportMenu=false;dialogue=null;ClearMenuInput();StartEvent(0);}
-        private void DrawVillageUI()
-        {
-            var boss=Boss;
-            if(boss!=null)
-            {
-                GUI.Box(new Rect(Screen.width/2-160,40,320,27),BossName(boss)+"  "+Math.Max(0,boss.life)+" / "+boss.MaxLife);
-                var old=GUI.color;GUI.color=Color.red;GUI.DrawTexture(new Rect(Screen.width/2-158,69,316*Mathf.Clamp01((float)boss.life/boss.MaxLife),5),Texture2D.whiteTexture);GUI.color=old;
-            }
-        }
+
     }
 }

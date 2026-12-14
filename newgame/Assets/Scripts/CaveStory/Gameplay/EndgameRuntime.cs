@@ -21,9 +21,6 @@ namespace NewGame.CaveStory
   public int EndingKind,CreditIllustration,TrialTicks,BestTrialTicks;
   public void ResetWeaponLevels(){foreach(var w in Weapons){w.level=1;w.experience=0;}WeaponLevel=1;WeaponExperience=0;}
   public bool UseItem(int id){if(!Items.Contains(id)||Script.Active)return false;ItemInspection=InventoryOpen;InventoryOpen=false;SelectedItemId=id;ClearMenuInput();Script.StartItem(id);return true;}
-  void DrawTimer()
-  {
-   if((Equipment&256)!=0)GUI.Label(new Rect(Screen.width-180,50,175,24),"TIME "+(TrialTicks/50f).ToString("0.00"));
-  }
+
  }
 }

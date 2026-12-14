@@ -7,7 +7,12 @@ namespace NewGame.Editor
     public static class MacBuild
     {
         [MenuItem("New Game/Build Windowed Mac App")]
-        public static void Build()
+        public static void Build()=>BuildPlayer(BuildOptions.Development);
+
+        [MenuItem("New Game/Build Windowed Mac Release")]
+        public static void BuildRelease()=>BuildPlayer(BuildOptions.None);
+
+        private static void BuildPlayer(BuildOptions options)
         {
             PlayerSettings.productName = "A Little";
             PlayerSettings.companyName = "KnightDream";
@@ -21,7 +26,7 @@ namespace NewGame.Editor
                 scenes = new[] { "Assets/Scenes/CaveStoryOpening.unity" },
                 locationPathName = "Builds/macOS/A Little.app",
                 target = BuildTarget.StandaloneOSX,
-                options = BuildOptions.Development
+                options = options
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new System.Exception("Mac build failed: " + report.summary.result);

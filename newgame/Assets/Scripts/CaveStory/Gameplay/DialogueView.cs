@@ -48,7 +48,7 @@ namespace NewGame.CaveStory
 
         private void DrawDialogue(Rect viewport)
         {
-            if(!textBox)
+            if(!textBox||!portraits||!giftItems||!giftWeapons)
             {
                 textBox=Resources.Load<Texture2D>("CaveStory/TextBox");
                 portraits=Resources.Load<Texture2D>("CaveStory/Face");

@@ -45,7 +45,7 @@ namespace NewGame.CaveStory
             foreach(var p in BossParts){if(p.Alive&&(p.bits&8)==0)p.Collide(Map.Data);p.StepDamage();p.Draw();}
         }
         public void SetBossAction(int state){if(BossParts!=null){BossParts[0].act_no=state;BossParts[0].act_wait=0;}}
-        public void ShowBossBar(int ev){bossBarActive=true;BossEvent=ev;stageBossBar=ev==0;if(stageBossBar&&BossParts!=null)BossParts[0].MaxLife=System.Math.Max(1,BossParts[0].life);}
+        public void ShowBossBar(int ev){bossBarActive=true;BossEvent=ev;stageBossBar=ev==0;if(stageBossBar&&BossParts!=null)BossParts[0].MaxLife=System.Math.Max(1,BossParts[0].life);Hud.BindBoss(Boss);}
         public static string BossName(StageActor a)=>a.IsStageBoss?(new[]{"","OMEGA","BALFROG","MONSTER X","CORE","IRONHEAD","TWIN DRAGONS","UNDEAD CORE","HEAVY PRESS","BALLOS"}[a.Game.Map.Stage.boss]):a.Type==36||a.Type==68||a.Type==169?"BALROG":a.Type==118?"CURLY":a.Type==247?"MISERY":a.Type==263?"DOCTOR":a.Type==267?"MUSCLE DOCTOR":a.Type==276?"RED DEMON":a.Type==313?"MA PIGNON":a.Type==340?"BALLOS":a.Type==160?"PUU BLACK":a.Type==140?"TOROKO":"IGOR";
     }
 }

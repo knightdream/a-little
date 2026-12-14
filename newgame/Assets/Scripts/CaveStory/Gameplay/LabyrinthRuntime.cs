@@ -27,6 +27,7 @@ namespace NewGame.CaveStory
         public void TickAir()
         {
             if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
+            Hud.Oxygen((Equipment&16)!=0,(Player.Flags&0x100)!=0);
             if((Equipment&16)!=0||(Player.Flags&0x100)==0){Air=1000;return;}
             if(--Air>0)return;Air=0;
             if(Flags.Contains(4000)){Air=1000;StartEvent(1100);}

@@ -1,0 +1,5 @@
+PASS Low life, 30 visible ticks, blink, decay, heal, clamped widths.
+PASS Unlimited and depleted ammo, 3 icons, forward/reverse, XP, flash, level up/down and MAX.
+PASS Water, surface recovery, air tank, timer and pause.
+PASS Controlled stage boss 800 -> 400 -> 1200, NPC boss, bar cleanup.
+PASS Controlled HUD fixtures, not a keyboard playthrough.

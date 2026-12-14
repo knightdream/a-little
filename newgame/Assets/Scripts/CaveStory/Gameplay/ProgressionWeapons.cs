@@ -23,13 +23,13 @@ namespace NewGame.CaveStory
         public void TakeWeapon(int id){if(id==2)HasPolarStar=false;Weapons.RemoveAll(w=>w.id==id);if(SelectedWeapon==id){SelectedWeapon=0;if(Weapons.Count>0)SelectWeapon(Weapons[0].id);}}
         public bool SelectWeapon(int id)
         {
-            if(!HasWeapon(id))return false;if(id!=SelectedWeapon){Combat?.ResetTrigger();Sound.Sound(4);}StoreWeaponProgress();SelectedWeapon=id;
+            if(!HasWeapon(id))return false;if(id!=SelectedWeapon){Hud.Rotate(1);Combat?.ResetTrigger();Sound.Sound(4);}StoreWeaponProgress();SelectedWeapon=id;
             var w=Weapons.Find(a=>a.id==id);WeaponLevel=w==null?1:w.level;WeaponExperience=w==null?0:w.experience;return true;
         }
         public void CycleWeapon(int step)
         {
             if(HasPolarStar&&!Weapons.Exists(w=>w.id==2))Weapons.Insert(0,new WeaponState{id=2,level=WeaponLevel,experience=WeaponExperience});
-            if(Weapons.Count==0)return;int i=Weapons.FindIndex(w=>w.id==SelectedWeapon);SelectWeapon(Weapons[(i+step+Weapons.Count)%Weapons.Count].id);
+            if(Weapons.Count==0)return;int i=Weapons.FindIndex(w=>w.id==SelectedWeapon);SelectWeapon(Weapons[(i+step+Weapons.Count)%Weapons.Count].id);Hud.Rotate(step);
         }
         public WeaponState[] SaveWeapons(){StoreWeaponProgress();return Weapons.Select(w=>new WeaponState{id=w.id,level=w.level,experience=w.experience,ammo=w.ammo,capacity=w.capacity}).ToArray();}
         private void StoreWeaponProgress(){var w=Weapons.Find(a=>a.id==SelectedWeapon);if(w!=null){w.level=WeaponLevel;w.experience=WeaponExperience;}}

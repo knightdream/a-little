@@ -145,7 +145,7 @@ namespace NewGame.CaveStory
                 else Roll.Draw();
             }
             finally{GUI.EndGroup();GUI.matrix=matrix;}
-            if(IslandActive)DrawTimer();
+            if(IslandActive)DrawHud(viewport,false);
         }
     }
 

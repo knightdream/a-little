@@ -9,17 +9,18 @@ namespace NewGame.CaveStory
         {
             if(!HasSelectedWeapon)return;
             if(amount>0&&WeaponLevel==3&&WeaponExperience+amount>=ExperienceThreshold(3)&&(Equipment&128)!=0)StarCount=Mathf.Min(3,StarCount+1);
+            if(amount>0)Hud.Experience(SelectedWeapon);
             int before=WeaponLevel;
             WeaponExperience+=amount;
             while(WeaponLevel<3&&WeaponExperience>=ExperienceThreshold(WeaponLevel)){WeaponExperience-=ExperienceThreshold(WeaponLevel);WeaponLevel++;}
-            if(WeaponLevel>before&&SelectedWeapon!=13)Sound.Sound(27);
+            if(WeaponLevel>before&&SelectedWeapon!=13){Sound.Sound(27);Effects.Emit(10,Player.X,Player.Y);}
             if(WeaponLevel==3)WeaponExperience=Mathf.Min(ExperienceThreshold(3),WeaponExperience);
         }
         private void LoseExperience(int amount)
         {
             if((Equipment&128)!=0&&StarCount>0)StarCount--;
             WeaponExperience-=((Equipment&4)!=0?amount:amount*2);
-            while(WeaponExperience<0&&WeaponLevel>1){WeaponLevel--;WeaponExperience+=ExperienceThreshold(WeaponLevel);}
+            while(WeaponExperience<0&&WeaponLevel>1){WeaponLevel--;WeaponExperience+=ExperienceThreshold(WeaponLevel);if(Health>amount&&SelectedWeapon!=13)Effects.Emit(10,Player.X,Player.Y,2);}
             WeaponExperience=Mathf.Max(0,WeaponExperience);
         }
         public void DropReward(StageActor enemy)
