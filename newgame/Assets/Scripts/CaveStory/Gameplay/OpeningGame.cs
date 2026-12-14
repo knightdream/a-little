@@ -56,7 +56,7 @@ namespace NewGame.CaveStory
         public Camera DisplayCamera {get;private set;}
         private SpriteRenderer hero,weapon;private Vector2 dialogueScroll;private GameObject doorRoot;private RenderTexture screen;
         private int frameX,frameY,lookX;private bool downWas,interact,focused=true;
-        private string notice="Original stage events; X to fire after acquiring Polar Star.";
+        private string notice="Original stage events; Fire after acquiring Polar Star.";
         private void Awake()
         {
             BestTrialTicks=Application.isBatchMode?0:new TitleRecord(PlayerPrefs.GetInt(RecordKey,0)).Ticks;
@@ -67,6 +67,7 @@ namespace NewGame.CaveStory
             // so Game View has a screen output; OnGUI presents the pixel buffer on top.
             DisplayCamera=new GameObject("Display Camera").AddComponent<Camera>();
             InitSound();
+            LoadSettings();
             DisplayCamera.clearFlags=CameraClearFlags.SolidColor;
             DisplayCamera.backgroundColor=Color.black;
             DisplayCamera.cullingMask=0;
@@ -108,12 +109,15 @@ namespace NewGame.CaveStory
         private void Update()
         {
             if(!focused)return;
+            controls.Sample(Input.GetAxisRaw("PadX"), Input.GetAxisRaw("PadY"), ReadKey);
+            if (resetFocus) { controls.SuppressHeld(); resetFocus=false; return; }
+            if (settingsOpen) { SettingsInput(); return; }
             if(Flow==GameFlow.Title)
                 titleClock.Advance(Time.unscaledDeltaTime,()=>titleTick=(titleTick+1)%40);
             if(HandleVolume())return;
             if(IntroActive)
             {
-                if(Input.GetKey(KeyCode.Z)||Input.GetKey(KeyCode.Return)||Input.GetKey(KeyCode.Space))SkipIntro();
+                if(controls.Held(Command.Jump)||Input.GetKey(KeyCode.Return))SkipIntro();
                 clock.Advance(Time.unscaledDeltaTime,StepIntro);
                 return;
             }
@@ -121,7 +125,7 @@ namespace NewGame.CaveStory
             if(Script.EndingHold)
             {
                 if(CreditsActive&&!Roll.Stopped)clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);
-                if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Return))
+                if(controls.Pressed(Command.Pause)||controls.Pressed(Command.Jump)||Input.GetKeyDown(KeyCode.Return))
                 {
                     Script.Stop();CreditsActive=false;CreditIllustration=0;ShowTitle();
                 }
@@ -134,22 +138,22 @@ namespace NewGame.CaveStory
                 return;
             }
             if(blockDialogueKeys)blockDialogueKeys=DialogueKeyHeld();
-            if(Input.GetKeyDown(KeyCode.Escape)&&dialogue==null){if(InventoryOpen){InventoryOpen=false;ClearMenuInput();}else PauseGame();return;}
+            if(controls.Pressed(Command.Pause)&&dialogue==null){if(InventoryOpen){InventoryOpen=false;ClearMenuInput();}else PauseGame();return;}
             if(Input.GetKeyDown(KeyCode.R)){MenuExtended=ExtendedMovement;RequestMenuAction(MenuAction.NewGame);return;}
             if(Input.GetKeyDown(KeyCode.F9)){MenuExtended=ExtendedMovement;RequestMenuAction(MenuAction.Continue);return;}
             if(Health==0)return;
 
             if(Input.GetKeyDown(KeyCode.B)){InspectOwnedItem(Items.Contains(23)?23:18);return;}
             if(Input.GetKeyDown(KeyCode.P)){InspectOwnedItem(15);return;}
-            if(Input.GetKeyDown(KeyCode.Q))CycleWeapon(-1);if(Input.GetKeyDown(KeyCode.E))CycleWeapon(1);
+            if(controls.Pressed(Command.Previous))CycleWeapon(-1);if(controls.Pressed(Command.Next))CycleWeapon(1);
             Buttons held=Buttons.None;
-            if(Input.GetKey(KeyCode.LeftArrow)||Input.GetKey(KeyCode.A))held|=Buttons.Left;
-            if(Input.GetKey(KeyCode.RightArrow)||Input.GetKey(KeyCode.D))held|=Buttons.Right;
-            if(!blockDialogueKeys&&(Input.GetKey(KeyCode.Z)||Input.GetKey(KeyCode.Space)))held|=Buttons.Jump;
-            bool sprint=Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift);
-            bool down=Input.GetKey(KeyCode.DownArrow)||Input.GetKey(KeyCode.S);if(down&&!downWas)interact=true;downWas=down;
-            if(!blockDialogueKeys&&Input.GetKeyDown(KeyCode.X))fire=true;
-            up=Input.GetKey(KeyCode.UpArrow)||Input.GetKey(KeyCode.W);lookDown=down;aimDown=down&&(Player.Flags&8)==0;
+            if(controls.Held(Command.Left))held|=Buttons.Left;
+            if(controls.Held(Command.Right))held|=Buttons.Right;
+            if(!blockDialogueKeys&&controls.Held(Command.Jump))held|=Buttons.Jump;
+            bool sprint=controls.Held(Command.Sprint);
+            bool down=controls.Held(Command.Down);if(down&&!downWas)interact=true;downWas=down;
+            if(!blockDialogueKeys&&controls.Pressed(Command.Fire))fire=true;
+            up=controls.Held(Command.Up);lookDown=down;aimDown=down&&(Player.Flags&8)==0;
             input.Sample(held);
             clock.Advance(Time.unscaledDeltaTime,()=>{
                 if(Script.Active&&!Script.FreeControl){StepScriptFrame();interact=fire=false;input.Clear();return;}
@@ -160,7 +164,7 @@ namespace NewGame.CaveStory
                 if(!Captured)TickPlayer((command.Held&Buttons.Left)!=0,(command.Held&Buttons.Right)!=0,(command.Held&Buttons.Jump)!=0,(command.Pressed&Buttons.Jump)!=0,up,down,sprint);
                 TickAir();if(Flow!=GameFlow.Playing)return;
                 ResolveActorSolids();
-                if(!Captured)StepTrigger(!blockDialogueKeys&&Input.GetKey(KeyCode.X),fire,up?1:aimDown?3:Player.Direction);
+                if(!Captured)StepTrigger(!blockDialogueKeys&&controls.Held(Command.Fire),fire,up?1:aimDown?3:Player.Direction);
                 fire=false;
                 Combat.StepStars();
                 Combat.Tick();if(Flow!=GameFlow.Playing)return;
@@ -206,7 +210,7 @@ namespace NewGame.CaveStory
             Map.View.GetComponent<StageBackground>().WaterY=WaterY==int.MaxValue?3840:WaterY/512;
             Map.View.transform.position=new Vector3((frameX/512+160+(ShakeTicks>0?(clock.Steps%2==0?1:-1):0))/16f,-(frameY/512+120)/16f,-10);
         }
-        private void OnApplicationFocus(bool value){focused=value;input.Clear();clock.DiscardPending();interact=downWas=fire=false;}
+        private void OnApplicationFocus(bool value){focused=value;resetFocus=true;ClearMenuInput();}
         public bool LowHealth => Health>0 && Health<=Mathf.Max(1,MaxHealth/4);
         public string WeaponStatus()
         {
@@ -271,7 +275,7 @@ namespace NewGame.CaveStory
                     dialogueScroll=GUILayout.BeginScrollView(dialogueScroll,GUILayout.Height(59));
                     GUILayout.Label(dialogue,new GUIStyle(GUI.skin.label){wordWrap=true});GUILayout.EndScrollView();
                     GUILayout.BeginHorizontal();GUILayout.FlexibleSpace();
-                    if(GUILayout.Button("Continue (Z / Enter)"))Answer(true);
+                    if(GUILayout.Button("Continue (Jump / Enter)"))Answer(true);
                     GUILayout.EndHorizontal();GUILayout.EndArea();
                 }
                 finally{GUI.matrix=originalMatrix;}

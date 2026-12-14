@@ -49,6 +49,11 @@ namespace NewGame.CaveStory
             int music=(Input.GetKeyDown(KeyCode.F7)?1:0)-(Input.GetKeyDown(KeyCode.F6)?1:0);
             int effect=(Input.GetKeyDown(KeyCode.F10)?1:0)-(Input.GetKeyDown(KeyCode.F8)?1:0);
             if(music==0&&effect==0)return false;
+            AdjustVolume(music,effect);
+            return true;
+        }
+        void AdjustVolume(int music,int effect)
+        {
             Sound.MusicVolume=Mathf.Clamp01(Mathf.Round(Sound.MusicVolume*10+music)/10);
             Sound.EffectVolume=Mathf.Clamp01(Mathf.Round(Sound.EffectVolume*10+effect)/10);
             PlayerPrefs.SetFloat("MusicVolume",Sound.MusicVolume);
@@ -56,7 +61,6 @@ namespace NewGame.CaveStory
             PlayerPrefs.Save();
             if(effect!=0)Sound.Sound(1);
             volumeUntil=Time.unscaledTime+2;
-            return true;
         }
         void DrawVolume(GUIStyle style)
         {

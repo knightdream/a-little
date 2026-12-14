@@ -1,0 +1,4 @@
+SYS18 devices
+SYS18 restart 960x720 False K 6 music=0.6 effects=0.8
+SYS18 fullscreen True
+SYS18 window 960x720 False

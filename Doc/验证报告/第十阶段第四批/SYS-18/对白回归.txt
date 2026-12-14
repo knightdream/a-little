@@ -1,0 +1,1 @@
+PASS Mimi 104 portrait and 4-tick letters, acceleration and retained lines, 500 instant sign, 200 PRI and item, Pole 200 weapon and 160 ticks, station save, Head 16 cancel and 16 tick choice guard, MS2/MS3, 4 tick scroll, 4 textures loaded. Event fixtures, no physical input.

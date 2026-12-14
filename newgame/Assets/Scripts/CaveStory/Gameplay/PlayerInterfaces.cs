@@ -124,14 +124,14 @@ namespace NewGame.CaveStory
         {
             if(AreaMapOpen)
             {
-                if(Input.GetKeyDown(KeyCode.M)||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.X)||Input.GetKeyDown(KeyCode.Z)||Input.GetKeyDown(KeyCode.Return))CloseAreaMap();return true;
+                if(controls.Pressed(Command.Map)||controls.Pressed(Command.Pause)||controls.Pressed(Command.Fire)||controls.Pressed(Command.Jump)||Input.GetKeyDown(KeyCode.Return))CloseAreaMap();return true;
             }
             if(TeleportMenu)
             {
-                if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.UpArrow)||Input.GetKeyDown(KeyCode.A)||Input.GetKeyDown(KeyCode.W))MoveTeleport(-1);
-                if(Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.DownArrow)||Input.GetKeyDown(KeyCode.D)||Input.GetKeyDown(KeyCode.S))MoveTeleport(1);
-                if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.X))CancelTeleport();
-                else if(Input.GetKeyDown(KeyCode.Z)||Input.GetKeyDown(KeyCode.Return))ConfirmTeleportSelection();return true;
+                if(controls.Pressed(Command.Left)||controls.Pressed(Command.Up))MoveTeleport(-1);
+                if(controls.Pressed(Command.Right)||controls.Pressed(Command.Down))MoveTeleport(1);
+                if(controls.Pressed(Command.Pause)||controls.Pressed(Command.Fire))CancelTeleport();
+                else if(controls.Pressed(Command.Jump)||Input.GetKeyDown(KeyCode.Return))ConfirmTeleportSelection();return true;
             }
             if(ItemInspection)
             {
@@ -139,16 +139,16 @@ namespace NewGame.CaveStory
             }
             if(InventoryOpen)
             {
-                if(Input.GetKeyDown(KeyCode.I)||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.X)){CloseInventory();return true;}
-                if(Input.GetKeyDown(KeyCode.Tab)||Input.GetKeyDown(KeyCode.Q)||Input.GetKeyDown(KeyCode.E))SwitchInventorySection();
-                if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.A))MoveInventory(-1,0);
-                if(Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.D))MoveInventory(1,0);
-                if(Input.GetKeyDown(KeyCode.UpArrow)||Input.GetKeyDown(KeyCode.W))MoveInventory(0,-1);
-                if(Input.GetKeyDown(KeyCode.DownArrow)||Input.GetKeyDown(KeyCode.S))MoveInventory(0,1);
-                if(Input.GetKeyDown(KeyCode.Z)||Input.GetKeyDown(KeyCode.Return))ActivateInventory();return true;
+                if(controls.Pressed(Command.Inventory)||controls.Pressed(Command.Pause)||controls.Pressed(Command.Fire)){CloseInventory();return true;}
+                if(Input.GetKeyDown(KeyCode.Tab)||controls.Pressed(Command.Previous)||controls.Pressed(Command.Next))SwitchInventorySection();
+                if(controls.Pressed(Command.Left))MoveInventory(-1,0);
+                if(controls.Pressed(Command.Right))MoveInventory(1,0);
+                if(controls.Pressed(Command.Up))MoveInventory(0,-1);
+                if(controls.Pressed(Command.Down))MoveInventory(0,1);
+                if(controls.Pressed(Command.Jump)||Input.GetKeyDown(KeyCode.Return))ActivateInventory();return true;
             }
-            if(Input.GetKeyDown(KeyCode.I)){OpenInventory();return true;}
-            if(Input.GetKeyDown(KeyCode.M)){OpenAreaMap();return true;}
+            if(controls.Pressed(Command.Inventory)){OpenInventory();return true;}
+            if(controls.Pressed(Command.Map)){OpenAreaMap();return true;}
             return false;
         }
         private static void UiHighlight(Rect r)
@@ -171,7 +171,7 @@ namespace NewGame.CaveStory
                     var r=new Rect(160-Map.Data.Width*scale/2,116-Map.Data.Height*scale/2,Map.Data.Width*scale,Map.Data.Height*scale);
                     GUI.DrawTexture(r,areaMapTexture,ScaleMode.StretchToFill);
                     if((int)(Time.unscaledTime*6)%2==0){var cell=AreaMapPlayerCell;GUI.DrawTexture(new Rect(r.x+cell.x*scale,r.y+cell.y*scale,Mathf.Max(1,scale),Mathf.Max(1,scale)),Texture2D.whiteTexture);}
-                    if(GUI.Button(new Rect(90,207,140,18),"Close: M / Z / X / Esc",button))CloseAreaMap();return;
+                    if(GUI.Button(new Rect(90,207,140,18),"Close: Esc",button))CloseAreaMap();return;
                 }
                 if(TeleportMenu)
                 {
@@ -185,13 +185,13 @@ namespace NewGame.CaveStory
                         if(GUI.Button(r,GUIContent.none,GUIStyle.none)){TeleportSelection=i;ConfirmTeleportSelection();}
                     }
                     GUI.Label(new Rect(20,155,280,30),slots.Length==0?"No permission to teleport.":PlayerUiText.Destination(slots[TeleportSelection]),label);
-                    GUI.Label(new Rect(20,186,280,18),"Arrows: select   Z / Enter: teleport",label);
-                    if(GUI.Button(new Rect(90,207,140,18),"Cancel: X / Esc",button))CancelTeleport();return;
+                    GUI.Label(new Rect(20,186,280,18),"Arrows: select   Jump / Enter: teleport",label);
+                    if(GUI.Button(new Rect(90,207,140,18),"Cancel: Esc",button))CancelTeleport();return;
                 }
                 ClampInventory();
                 if(GUI.Button(new Rect(18,15,136,20),(InventoryWeapons?"> ":"")+"Weapons (Tab)",button)&&!InventoryWeapons)SwitchInventorySection();
                 if(GUI.Button(new Rect(166,15,136,20),(!InventoryWeapons?"> ":"")+"Items (Tab)",button)&&InventoryWeapons)SwitchInventorySection();
-                GUI.Label(new Rect(18,36,284,12),"Arrows / W A S D: move    Tab / Q / E: switch",new GUIStyle(label){fontSize=7,padding=new RectOffset(0,0,0,0)});
+                GUI.Label(new Rect(18,36,284,12),"Arrows: move    Tab: switch",new GUIStyle(label){fontSize=7,padding=new RectOffset(0,0,0,0)});
                 var ids=InventoryWeapons?UiWeapons():UiItems();int firstRow=Mathf.Max(0,InventorySelection/6-3);
                 for(int i=firstRow*6;i<Mathf.Min(ids.Length,(firstRow+4)*6);i++)
                 {
@@ -203,8 +203,8 @@ namespace NewGame.CaveStory
                 string description=ids.Length==0?"":InventoryWeapons?PlayerUiText.Text("ArmsItem",1000+ids[InventorySelection]):PlayerUiText.ItemDescription(ids[InventorySelection]);
                 if(InventoryWeapons&&ids.Length>0){var w=Weapons.Find(entry=>entry.id==ids[InventorySelection]);if(w!=null)name+="  Lv "+(w.id==SelectedWeapon?WeaponLevel:w.level)+"  "+(w.capacity==0?"Unlimited":w.ammo+"/"+w.capacity);}
                 GUI.Label(new Rect(18,139,284,16),name,label);GUI.Label(new Rect(18,157,284,47),description,label);
-                if(GUI.Button(new Rect(18,208,136,18),"Z / Enter: select/use",button))ActivateInventory();
-                if(GUI.Button(new Rect(166,208,136,18),"Close: I / X / Esc",button))CloseInventory();
+                if(GUI.Button(new Rect(18,208,136,18),"Jump / Enter: select/use",button))ActivateInventory();
+                if(GUI.Button(new Rect(166,208,136,18),"Close: Esc",button))CloseInventory();
             }
             finally{GUI.matrix=matrix;}
         }

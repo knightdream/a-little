@@ -17,7 +17,7 @@ namespace NewGame.CaveStory
         private GameFlow confirmReturn;
         private MenuAction pendingMenuAction;
         private int returnSelection;
-        private bool releaseMenuKeys;
+
 #if UNITY_EDITOR
         // Acceptance tests use a unique directory, never the player's actual save files.
         public string TestSaveDirectory { get; set; }
@@ -34,11 +34,11 @@ namespace NewGame.CaveStory
         {
             input.Clear(); clock.DiscardPending();
             interact = fire = downWas = up = aimDown = ShotPressed = false;
-            releaseMenuKeys = true;
+            controls.SuppressHeld();
         }
         private void SetFlow(GameFlow flow)
         {
-            Flow = flow; ClearMenuInput();
+            settingsOpen = false; Flow = flow; ClearMenuInput();
             if (Map != null && Map.View != null) Map.View.enabled = flow != GameFlow.Title;
         }
         public void RefreshMenuSave()
@@ -130,12 +130,17 @@ namespace NewGame.CaveStory
         public void MoveMenuSelection(int delta)
         {
             Sound.Sound(1);
-            int count = Flow == GameFlow.Title ? 2 : Flow == GameFlow.Confirm ? 2 : 4;
+            int count = Flow == GameFlow.Title ? 3 : Flow == GameFlow.Confirm ? 2 : Flow == GameFlow.Paused ? 5 : 4;
             MenuSelection = (MenuSelection + delta + count) % count;
         }
         public void ActivateMenuSelection()
         {
             Sound.Sound(18);
+            if ((Flow == GameFlow.Title && MenuSelection == 2) || (Flow == GameFlow.Paused && MenuSelection == 4))
+            {
+                settingsOpen = true; settingsRow = settingsPage = 0;
+                capturing = false; ClearMenuInput(); return;
+            }
             if (Flow == GameFlow.Confirm) { ConfirmMenuAction(MenuSelection == 0); return; }
             if (Flow == GameFlow.Title) { RequestMenuAction(MenuSelection == 0 ? MenuAction.NewGame : MenuAction.Continue); return; }
             if (Flow == GameFlow.Paused || Flow == GameFlow.Dead)
@@ -143,22 +148,17 @@ namespace NewGame.CaveStory
         }
         private bool HandleMenuInput()
         {
-            if (releaseMenuKeys)
-            {
-                if (Input.anyKey) return true;
-                releaseMenuKeys = false; return true;
-            }
             if (Flow == GameFlow.Playing) return false;
-            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MoveMenuSelection(-1);
-            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MoveMenuSelection(1);
-            if (Flow == GameFlow.Title && (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.RightArrow))) SelectMenuMode(!MenuExtended);
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.X))
+            if (controls.Pressed(Command.Up)) MoveMenuSelection(-1);
+            if (controls.Pressed(Command.Down)) MoveMenuSelection(1);
+            if (Flow == GameFlow.Title && (controls.Pressed(Command.Left) || controls.Pressed(Command.Right))) SelectMenuMode(!MenuExtended);
+            if (controls.Pressed(Command.Pause) || controls.Pressed(Command.Fire))
             {
                 if (Flow == GameFlow.Confirm) ConfirmMenuAction(false);
                 else if (Flow == GameFlow.Paused) RequestMenuAction(MenuAction.Resume);
                 else RequestMenuAction(Flow == GameFlow.Title ? MenuAction.Quit : MenuAction.Title);
             }
-            else if (Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.Return)) ActivateMenuSelection();
+            else if (controls.Pressed(Command.Jump) || Input.GetKeyDown(KeyCode.Return)) ActivateMenuSelection();
             return true;
         }
         private static void MenuSprite(string name, Rect source, Rect target)
@@ -177,6 +177,7 @@ namespace NewGame.CaveStory
                 GUI.color = new Color(.125f, .125f, .125f); GUI.DrawTexture(new Rect(0, 0, 320, 240), Texture2D.whiteTexture); GUI.color = Color.white;
                 var small = new GUIStyle(GUI.skin.label) { fontSize = 8, alignment = TextAnchor.MiddleCenter, wordWrap = true };
                 var button = new GUIStyle(GUI.skin.button) { fontSize = 10 };
+                if (settingsOpen) { DrawSettings(small, button); return; }
                 DrawVolume(small);
                 if (Flow == GameFlow.Title)
                 {
@@ -188,12 +189,13 @@ namespace NewGame.CaveStory
                         MenuSprite("Title", new Rect(144, i * 16, 48, 16), r); GUI.color = Color.white;
                         if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { MenuSelection = i; ActivateMenuSelection(); }
                     }
+                    if (GUI.Button(new Rect(132, 167, 56, 16), "Settings", button)) { MenuSelection = 2; ActivateMenuSelection(); }
                     DrawTitleRecord();
                     if (GUI.Button(new Rect(74, 94, 172, 18), MenuExtended ? "< EXTENDED: sprint >" : "< ORIGINAL >", button)) SelectMenuMode(!MenuExtended);
-                    MenuSprite("Pixel", new Rect(0, 0, 160, 16), new Rect(80, 192, 160, 16));
-                    GUI.Label(new Rect(12, 170, 296, 20), MenuStatus, small);
-                    GUI.Label(new Rect(12, 212, 296, 12), "F6/F7 music    F8/F10 sound    ( - / + )", small);
-                    GUI.Label(new Rect(12, 225, 296, 12), "Z / Enter: confirm    Esc: quit", small);
+                    MenuSprite("Pixel", new Rect(0, 0, 160, 16), new Rect(80, 198, 160, 16));
+                    GUI.Label(new Rect(12, 183, 296, 15), MenuStatus, small);
+                    GUI.Label(new Rect(12, 214, 296, 12), "F6/F7 music    F8/F10 sound    ( - / + )", small);
+                    GUI.Label(new Rect(12, 225, 296, 12), "Jump / Enter: confirm    Esc: quit", small);
                 }
                 else
                 {
@@ -207,11 +209,11 @@ namespace NewGame.CaveStory
                     }
                     else
                     {
-                        string[] labels = { Flow == GameFlow.Dead ? "Continue from save" : "Resume", "New game", "Return to title", "Quit" };
-                        for (int i = 0; i < 4; i++) if (GUI.Button(new Rect(72, 65 + i * 28, 176, 23), (MenuSelection == i ? "> " : "") + labels[i], button)) { MenuSelection = i; ActivateMenuSelection(); }
+                        string[] labels = { Flow == GameFlow.Dead ? "Continue from save" : "Resume", "New game", "Return to title", "Quit", "Settings" };
+                        for (int i = 0; i < (Flow == GameFlow.Paused ? 5 : 4); i++) if (GUI.Button(new Rect(72, 60 + i * 24, 176, 23), (MenuSelection == i ? "> " : "") + labels[i], button)) { MenuSelection = i; ActivateMenuSelection(); }
                         GUI.Label(new Rect(20, 181, 280, 33), MenuStatus, small);
                     }
-                    GUI.Label(new Rect(20, 220, 280, 15), "Arrows / W S: select   Z / Enter: confirm   Esc: back", small);
+                    GUI.Label(new Rect(20, 220, 280, 15), "Arrows: select   Jump / Enter: confirm   Esc: back", small);
                 }
             }
             finally { GUI.matrix = matrix; GUI.color = color; }

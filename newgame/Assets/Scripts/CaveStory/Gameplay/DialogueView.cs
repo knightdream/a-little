@@ -8,14 +8,14 @@ namespace NewGame.CaveStory
         private Texture2D textBox, portraits, giftItems, giftWeapons;
         private GUIStyle dialogueFont;
 
-        private static bool DialogueKeyHeld() =>
-            Input.GetKey(KeyCode.Z)||Input.GetKey(KeyCode.X)||Input.GetKey(KeyCode.Space);
+        private bool DialogueKeyHeld() =>
+            controls.Held(Command.Jump)||controls.Held(Command.Fire);
 
         private void HandleDialogue()
         {
             input.Clear();
             interact=fire=false;
-            downWas=Input.GetKey(KeyCode.DownArrow)||Input.GetKey(KeyCode.S);
+            downWas=controls.Held(Command.Down);
             blockDialogueKeys=Script.Accelerate=DialogueKeyHeld();
             if(Script.ChoicePending&&Script.ChoiceDelay>0)
             {
@@ -25,15 +25,15 @@ namespace NewGame.CaveStory
             if(Script.ChoicePending)
             {
                 bool oldSelection=Script.SelectNo;
-                if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.A))Script.SelectNo=false;
-                if(Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.D))Script.SelectNo=true;
+                if(controls.Pressed(Command.Left))Script.SelectNo=false;
+                if(controls.Pressed(Command.Right))Script.SelectNo=true;
                 if(oldSelection!=Script.SelectNo)Sound.Sound(1);
             }
             if(DialogueOpen)
             {
-                if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.N)||Input.GetKeyDown(KeyCode.X))Answer(false);
+                if(controls.Pressed(Command.Pause)||Input.GetKeyDown(KeyCode.N)||controls.Pressed(Command.Fire))Answer(false);
                 else if(Input.GetKeyDown(KeyCode.Y))Answer(true);
-                else if(Input.GetKeyDown(KeyCode.Z)||Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Space))
+                else if(controls.Pressed(Command.Jump)||Input.GetKeyDown(KeyCode.Return))
                     Answer(!Script.ChoicePending||!Script.SelectNo);
             }
             clock.Advance(Time.unscaledDeltaTime,StepScriptFrame);
