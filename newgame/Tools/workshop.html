@@ -1,0 +1,226 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>地形工坊 · A Little</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1119;color:#dfe8f3;font:14px system-ui;min-width:960px;display:grid;height:100vh;grid-template-rows:66px 1fr 34px;--line:#2a3342;--accent:#80e1be}
+header,footer,nav,.row{display:flex;align-items:center;gap:8px}header,footer,aside,nav{background:#171d28;padding:0 18px}header,nav{border-bottom:1px solid var(--line)}
+strong{font-size:18px;letter-spacing:1px;margin-right:20px}b{color:var(--accent)}
+button,select{font:inherit;cursor:pointer;color:inherit;background:#232c3a;border:1px solid #344051;border-radius:6px;padding:7px 11px}
+button:hover,select:hover{border-color:var(--accent)}button:disabled{opacity:.4;cursor:default}
+.active,button:active{background:#22463f;color:#94f5cc;border-color:#529f87}#save{background:var(--accent);color:#0b3027;font-weight:650}select{width:270px}
+main{display:grid;grid-template-columns:1fr 302px;min-height:0}section{display:grid;grid-template-rows:56px 1fr;min-width:0;min-height:0}
+aside{border-left:1px solid var(--line);overflow:auto;padding:0 21px}h3{font-size:15px;margin:20px 0 12px}p,small,footer{font-size:13px;line-height:1.8;color:#a8b6c8}footer{border-top:1px solid var(--line)}.end{margin-left:auto}
+canvas{image-rendering:pixelated;cursor:crosshair;display:block;touch-action:none}
+#view{position:relative;overflow:hidden;background:radial-gradient(#273242 1px,transparent 1px) 0 0/18px 18px}
+#map{position:absolute;inset:0}#palette,#sample{background:#090e15;outline:1px solid #3b4656}
+#selection{display:flex;align-items:center;gap:15px;margin-top:15px;background:#111722;padding:12px;border-radius:8px}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+#status{color:#edc78b}#scale{text-align:center;min-width:44px}#legend{font-size:12px;line-height:2}
+[hidden]{display:none!important}#objects select,#objects input[type=number]{width:100%;min-width:0;background:#222c3a;border:1px solid #354458;border-radius:5px;color:#efefff;padding:6px;font:13px system-ui}
+#objects .row{margin:9px 0}#stats{white-space:pre-line;font-size:13px;overflow-wrap:anywhere}#face{background:#0e1420;flex:none}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;color:#bccadc;margin:9px 0}#objects h3{margin:14px 0 8px}#objects button{white-space:nowrap}nav{gap:5px;padding:0 8px}nav button{padding:7px 8px}
+@media(max-width:1130px){nav{flex-wrap:wrap}section{grid-template-rows:88px 1fr}}
+</style>
+<header><strong><b>▦</b> 地形工坊</strong><select id="stage"></select><small id="dims"></small><span class="end" id="status"></span><button id="load">打开副本</button><input hidden id="file" type="file" accept=".bytes,.pxm,.pxe"><button id="save">导出地形</button></header>
+<main><section><nav><button id="ground" class="active">地形</button><button id="entity">实体</button><button data-tool="B">画笔 B</button><button data-tool="E">擦除 E</button><button data-tool="I">取样 I</button><button data-tool="H">移动 H</button><button id="undo">撤销</button><button id="redo">重做</button><button class="end" id="grid">网格 G</button><button id="hit">碰撞 T</button><button id="fit">全图 F</button></nav>
+<div id="view"><canvas id="map"></canvas></div></section>
+<aside><div id="objects" hidden>
+<h3>实体库</h3><div class="row"><select id="kind"></select><button id="add">放置</button></div>
+<div class="row"><canvas id="face" width="60" height="60"></canvas><span id="stats"></span></div>
+<div class="row"><label><input id="animate" type="checkbox">素材帧预览</label><label><input type="checkbox" id="zeros">显示空实体</label></div>
+<h3>地图记录</h3><select id="records"></select>
+<div id="props">
+<div class="pairs"><label>X 格<input id="px" type="number" min="0" required></label><label>Y 格<input id="py" type="number" min="0" required></label>
+<label>剧情标志 ID<input id="pflag" type="number" min="0" max="65535" required></label>
+<label>事件 ID<input id="pevent" type="number" min="0" max="65535" required></label></div>
+<small>修改所选类型</small><select id="ptype"></select>
+<small>实例标记（十进制）</small><input type="number" id="pbits" min="0" max="65535" required>
+<small id="merged"></small><div class="pairs" id="flags"></div>
+<div class="row"><button id="copy">复制到旁边</button><button id="remove">删除</button></div></div>
+<small>点击选择，拖动移动，重叠时重复点击切换。红框表示有基础伤害。素材帧仅供参考，跨区域类型可能缺图或错图。</small></div>
+<div id="terrain"><h3 class="row">瓦片图集 <small id="tileset" class="end"></small></h3>
+<canvas id="palette"></canvas><div id="selection"><canvas width="48" height="48" id="sample"></canvas><div id="info"></div></div>
+<p id="legend"><b>■ 实心　◢ 坡面</b>　<span style="color:#fb8484">▲ 伤害</span>　<span style="color:#66baff">■ 水域</span></p></div>
+<hr><div class="row"><button id="minus">−</button><span id="scale"></span><button id="plus">＋</button><button class="end" id="focus">砂区斜坡</button></div>
+<h3>画布操作</h3><p>地形模式下左键绘制，右键取样。<br>空格拖动画布，滚轮缩放。<br>⌘ / Ctrl + Z 撤销，加 Shift 重做。</p>
+<hr><small>地形、实体分别导出。通过 Unity 的 New Game → 地图编辑器 → 应用对应副本导入。保留文件名开头的地图代号。</small></aside></main>
+<footer><b id="mode"></b><span id="cursor">移动鼠标查看格子属性</span><span class="end">16 × 16 px　·　布局预览</span></footer>
+<script>
+const [maps,images,types]=/*PROJECT_DATA*/;
+const $=id=>document.getElementById(id), c=$('map'),ctx=c.getContext('2d'),pal=$('palette'),sel=$('stage')
+const decode=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0))
+let stage,data,original,attr,w,h,tex,brush,tool='B',past=[],future=[],drag=null,space=false,grid=false,hit=false,z=1,ox=0,oy=0,hover=null
+const hex=a=>'0x'+a.toString(16).toUpperCase().padStart(2,'0')
+/*ENTITIES*/
+function category(a){
+ if(a>=112&&a<=119)return '水下'+category(a-32)
+ if(a>=80&&a<=87)return ['顶坡 A','顶坡 B','顶坡 C','顶坡 D','右下坡 E','右下坡 F','右上坡 G','右上坡 H'][a-80]
+ if([5,65,70,97].includes(a))return a===97?'水下实心':'实心'
+ if([66,98].includes(a))return '伤害'
+ return ({0:'空 / 背景',64:'前景',67:'可破坏',96:'水域'})[a]||'其他'
+}
+function validate(d){
+ if(d.length<8||d[0]!=80||d[1]!=88||d[2]!=77||d[3]!=16)throw Error('无法识别 PXM 文件')
+ let x=d[4]+256*d[5],y=d[6]+256*d[7]
+ if(!x||!y||x*y+8!==d.length)throw Error('地图数据长度错误')
+ return [x,y]
+}
+function changed(){return data&&(data.some((v,i)=>v!==original[i])||JSON.stringify(actors)!==baseline)}
+function refresh(){
+ $('undo').disabled=!(entityMode?undoActors:past).length;$('redo').disabled=!(entityMode?redoActors:future).length
+ $('status').textContent=[data.some((v,i)=>v!==original[i])?'地形':'',JSON.stringify(actors)!==baseline?'实体':''].filter(Boolean).join(' + ') + (changed()?' 有修改':'')
+ $('scale').textContent=Math.round(z*100)+'%'
+ $('grid').classList.toggle('active',grid);$('hit').classList.toggle('active',hit)
+}
+function openStage(s,d=decode(s.raw),list=parsePXE(decode(s.pxe),s)){
+ let [x,y]=validate(d),[a,b]=validate(decode(s.raw))
+ if(x!==a||y!==b)throw Error('副本与地图尺寸不匹配')
+ if(changed()&&!confirm('当前地图有修改，请确认副本已保存。确定丢弃当前修改并切换？'))return false
+ stage=s;sel.value=s.id;data=d;original=d.slice();attr=decode(s.attr);w=x;h=y;tex=images['t'+s.tileset]
+ resetActors(list);past=[];future=[];hover=drag=null;$('cursor').textContent='移动鼠标查看格子属性'
+ $('dims').textContent=w+' × '+h+' 格';$('tileset').textContent=s.tileset
+ pal.width=tex.width;pal.height=Math.floor(tex.height/16)*16
+ choose(Math.max(0,attr.findIndex((a,i)=>a===65&&i%16*16<pal.width&&(i>>4)*16<pal.height)));switchMode(entityMode);fit();return true
+}
+function mode(t){
+ tool=t;document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===t);if(b.dataset.tool===t)$('mode').textContent=b.textContent})
+ c.style.cursor=t==='H'?'grab':'crosshair'
+}
+function choose(i){
+ brush=i;mode('B')
+ let p=pal.getContext('2d'),x=i%16*16,y=(i>>4)*16
+ p.clearRect(0,0,pal.width,pal.height);p.drawImage(tex,0,0);p.strokeStyle='#ffdf78';p.lineWidth=2;p.strokeRect(x+1,y+1,14,14)
+ let q=$('sample').getContext('2d');q.imageSmoothingEnabled=false;q.clearRect(0,0,48,48);q.drawImage(tex,x,y,16,16,0,0,48,48)
+ $('info').innerHTML='瓦片 '+i+'<br><b>'+hex(attr[i])+'　'+category(attr[i])+'</b>'
+}
+function collision(a,x,y){
+ let f=a>=112&&a<=119?a-32:a
+ if([96,97,98].includes(a)||a>=112&&a<=119||a>=160&&a<=163){ctx.fillStyle='#3b99ff70';ctx.fillRect(x,y,16,16)}
+ ctx.fillStyle='#39efae88'
+ if([5,65,67,70,97].includes(f))ctx.fillRect(x,y,16,16)
+ if(f===66||f===98){ctx.fillStyle='#ff345799';ctx.fillRect(x,y,16,16)}
+ if(f>=80&&f<=87){
+  const [l,r]=[[16,8],[8,0],[0,8],[8,16],[0,8],[8,16],[16,8],[8,0]][f-80],base=f<84?0:16
+  ctx.beginPath();ctx.moveTo(x,y+l);ctx.lineTo(x+16,y+r);ctx.lineTo(x+16,y+base);ctx.lineTo(x,y+base);ctx.fill()
+  ctx.strokeStyle='#aaffd4';ctx.lineWidth=1.6/z;ctx.beginPath();ctx.moveTo(x,y+l);ctx.lineTo(x+16,y+r);ctx.stroke()
+ }
+}
+function draw(){
+ if(!data)return
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false
+ ctx.save();ctx.translate(ox,oy);ctx.scale(z,z)
+ ctx.fillStyle=stage.backgroundType==='BLACK'?'black':ctx.createPattern(images['b'+stage.background],'repeat');ctx.fillRect(0,0,w*16,h*16)
+ for(let j=Math.max(0,Math.floor(-oy/z/16));j<Math.min(h,(c.height-oy)/z/16);j++){
+ for(let i=Math.max(0,Math.floor(-ox/z/16));i<Math.min(w,(c.width-ox)/z/16);i++){
+ let t=data[8+j*w+i],a=attr[t],x=i*16,y=j*16
+ if(a<32||a>=64&&a<128)ctx.drawImage(tex,t%16*16,(t>>4)*16,16,16,x,y,16,16)
+ if(a===67)ctx.drawImage(images.items,256,48,16,16,x,y,16,16)
+ if(hit)collision(a,x,y)
+ if(grid&&z>=.5){ctx.lineWidth=1/z;ctx.strokeStyle='#c5e4ff40';ctx.strokeRect(x,y,16,16)}
+ }}
+ if(entityMode)overlay()
+ if(hover){ctx.lineWidth=2/z;ctx.strokeStyle='#ffe08a';ctx.strokeRect(hover.x*16,hover.y*16,16,16)}
+ ctx.restore()
+}
+function center(x,y,k){z=k;ox=Math.round(c.width/2-x*16*z);oy=Math.round(c.height/2-y*16*z);refresh();draw()}
+function fit(){center(w/2,h/2,Math.min(4,(c.width-36)/(w*16),(c.height-36)/(h*16)))}
+function zoom(k,x=c.width/2,y=c.height/2){
+ let n=Math.min(10,Math.max(.08,z*k));ox=x-(x-ox)*n/z;oy=y-(y-oy)*n/z;z=n;refresh();draw()
+}
+function paint(x,y){
+ const i=8+y*w+x
+ if(tool==='E')data[i]=0
+ else data[i]=brush
+}
+function pointer(e){
+ const x=Math.floor((e.offsetX-ox)/z/16),y=Math.floor((e.offsetY-oy)/z/16)
+ hover=x>=0&&x<w&&y>=0&&y<h?{x,y}:null
+ if(drag?.pan){ox+=e.movementX;oy+=e.movementY;hover=null;draw();return}
+ if(!hover){if(drag)drag.last=null;$('cursor').textContent='画布外';draw();return}
+ if(entityDrag){actors[picked].x=x;actors[picked].y=y}
+ if(drag){
+   let a=drag.last||hover,dx=x-a.x,dy=y-a.y,n=Math.max(1,Math.abs(dx),Math.abs(dy))
+   for(let i=0;i<=n;i++)paint(Math.round(a.x+dx*i/n),Math.round(a.y+dy*i/n))
+   drag.last=hover
+ }
+ let t=data[8+y*w+x]
+ $('cursor').textContent='X '+x+'　Y '+y+'　瓦片 '+t+'　'+hex(attr[t])+' '+category(attr[t]);draw()
+}
+function finish(){
+ if(entityDrag){let old=entityDrag;entityDrag=null;remember(old);return}
+ if(drag?.before&&drag.before.some((v,i)=>data[i]!==v)){
+   past.push(drag.before);if(past.length>100)past.shift();future=[]
+ }
+ drag=null;refresh()
+}
+function historyStep(from,to){if(!from.length)return;to.push(data);data=from.pop();refresh();draw()}
+function wire(){
+ bindEntities()
+ pal.onpointerdown=e=>choose(Math.floor(e.offsetX/16)+16*Math.floor(e.offsetY/16))
+ c.oncontextmenu=e=>e.preventDefault()
+ c.onpointerdown=e=>{
+  if(drag||entityDrag)return
+  pointer(e)
+  if(space||(!entityMode&&tool==='H')||e.button===1)drag={pan:true}
+  else if(entityMode){entityDown(e);return}
+  else if(!hover)return
+  else if(e.button===2||tool==='I'){choose(data[8+hover.y*w+hover.x]);return}
+  else drag={before:data.slice()}
+  c.setPointerCapture(e.pointerId);if(!drag.pan)pointer(e)
+ }
+ c.onpointermove=pointer;c.onlostpointercapture=finish
+ c.onpointerleave=()=>{hover=null;draw()}
+ c.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,e.offsetX,e.offsetY)}
+ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>mode(b.dataset.tool))
+ $('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);$('fit').onclick=fit
+ $('grid').onclick=()=>{grid=!grid;refresh();draw()};$('hit').onclick=()=>{hit=!hit;refresh();draw()}
+ $('undo').onclick=()=>entityMode?backEntity(undoActors,redoActors):historyStep(past,future);$('redo').onclick=()=>entityMode?backEntity(redoActors,undoActors):historyStep(future,past)
+ $('focus').onclick=()=>{if(stage.id!==10&&!openStage(maps[10]))return;hit=grid=true;center(208,40,3)}
+ sel.onchange=()=>{if(!openStage(maps[+sel.value]))sel.value=stage.id;sel.blur()}
+ $('save').onclick=()=>{
+  const link=document.createElement('a');link.download=stage.map+(entityMode?'.pxe.edit.bytes':'.edit.bytes')
+  link.href=URL.createObjectURL(new Blob([entityMode?encodePXE():data],{type:'application/octet-stream'}));link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  refresh();$('status').textContent='已请求下载，请检查下载目录'
+ }
+ $('load').onclick=()=>$('file').click()
+ $('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return
+  try{
+   const s=maps.find(s=>s.map===f.name.split('.')[0].replace(/_pxe$/,''))
+   if(!s)throw Error('文件名需要以地图代号开头，例如 Mimi.edit.bytes')
+   const bytes=new Uint8Array(await f.arrayBuffer()),isPXE=bytes[2]===69
+   if(s===stage){
+    if(isPXE){
+      const list=parsePXE(bytes,s)
+      if(JSON.stringify(actors)!==baseline&&!confirm('覆盖当前实体修改？'))return
+      resetActors(list)
+    }else{
+      validate(bytes)
+      if(!bytes.slice(0,8).every((v,i)=>v===data[i]))throw Error('尺寸不匹配')
+      if(data.some((v,i)=>v!==original[i])&&!confirm('覆盖当前地形修改？'))return
+      data=bytes;original=bytes.slice();past=[];future=[]
+    }
+   }else if(!openStage(s,isPXE?undefined:bytes,isPXE?parsePXE(bytes,s):undefined))return
+   switchMode(isPXE)
+  }catch(err){alert(err.message)}
+ }
+ window.onbeforeunload=e=>{if(changed()){e.preventDefault();e.returnValue=''}}
+ window.onkeydown=e=>{
+   if(['INPUT','SELECT'].includes(e.target.tagName)||drag||entityDrag)return
+   let k=e.key.toUpperCase()
+   if(e.ctrlKey||e.metaKey){
+    if(k==='Z'||k==='S'){e.preventDefault();$(k==='S'?'save':e.shiftKey?'redo':'undo').click()}
+    return
+   }
+   if(k===' '){e.preventDefault();space=true}
+   if(!entityMode&&['B','E','I','H'].includes(k))mode(k)
+   if(['F','G','T'].includes(k))$({F:'fit',G:'grid',T:'hit'}[k]).click()
+ }
+ window.onkeyup=e=>{if(e.key===' ')space=false};window.onblur=()=>space=false
+ new ResizeObserver(()=>{ox+=($('view').clientWidth-c.width)/2;oy+=($('view').clientHeight-c.height)/2;resize();draw()}).observe($('view'))
+}
+function resize(){c.width=$('view').clientWidth;c.height=$('view').clientHeight}
+Promise.all(Object.keys(images).map(k=>{let a=new Image;a.src='data:image/png;base64,'+images[k];images[k]=a;return a.decode()})).then(()=>{
+ maps.forEach(s=>sel.add(new Option(String(s.id).padStart(2,'0')+'　'+(s.label||'演出')+' · '+s.map,s.id)))
+ resize();wire();openStage(maps[11])
+}).catch(e=>$('status').textContent=e.message)
+</script></html>
