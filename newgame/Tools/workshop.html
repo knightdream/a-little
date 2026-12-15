@@ -18,16 +18,18 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 #objects .row{margin:9px 0}#stats{white-space:pre-line;font-size:13px;overflow-wrap:anywhere}#face{background:#0e1420;flex:none}
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;color:#bccadc;margin:9px 0}#objects h3{margin:14px 0 8px}#objects button{white-space:nowrap}nav{gap:5px;padding:0 8px}nav button{padding:7px 8px}
 @media(max-width:1130px){nav{flex-wrap:wrap}section{grid-template-rows:88px 1fr}}
+dialog{background:#171d28;color:#eef5ff;max-height:90vh;width:560px;border:1px solid #475369;border-radius:12px;padding:22px}dialog::backdrop{background:#050a15bb}
+dialog input,dialog select,dialog textarea,#filter{width:100%;min-width:0;padding:8px;border:1px solid #415369;border-radius:6px;color:#edfbff;background:#0c1522;font:14px system-ui}dialog textarea{height:76px}dialog label{display:block;margin:7px 0;color:#b5c9de}dialog .pairs{gap:14px}#targetMap{width:100%;height:184px;object-fit:contain;background:#080d14}#warn{color:#ffbd84}#configure{width:100%;margin-top:10px}#objects .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}.quick button{padding:6px 2px;font-size:13px}
 </style>
-<header><strong><b>▦</b> 地形工坊</strong><select id="stage"></select><small id="dims"></small><span class="end" id="status"></span><button id="load">打开副本</button><input hidden id="file" type="file" accept=".bytes,.pxm,.pxe"><button id="save">导出地形</button></header>
+<header><strong><b>▦</b> 地形工坊</strong><select id="stage"></select><small id="dims"></small><span class="end" id="status"></span><button id="load">打开副本</button><input hidden id="file" type="file" accept=".bytes,.pxm,.pxe,.json"><button id="bundle" hidden>导出实体包</button><button id="save">导出地形</button></header>
 <main><section><nav><button id="ground" class="active">地形</button><button id="entity">实体</button><button data-tool="B">画笔 B</button><button data-tool="E">擦除 E</button><button data-tool="I">取样 I</button><button data-tool="H">移动 H</button><button id="undo">撤销</button><button id="redo">重做</button><button class="end" id="grid">网格 G</button><button id="hit">碰撞 T</button><button id="fit">全图 F</button></nav>
 <div id="view"><canvas id="map"></canvas></div></section>
 <aside><div id="objects" hidden>
-<h3>实体库</h3><div class="row"><select id="kind"></select><button id="add">放置</button></div>
+<h3>快捷放置</h3><div class="quick" id="quick"></div><input id="filter" placeholder="按编号或名称筛选实体库"><div class="row"><select id="kind"></select><button id="add">放置</button></div>
 <div class="row"><canvas id="face" width="60" height="60"></canvas><span id="stats"></span></div>
 <div class="row"><label><input id="animate" type="checkbox">素材帧预览</label><label><input type="checkbox" id="zeros">显示空实体</label></div>
 <h3>地图记录</h3><select id="records"></select>
-<div id="props">
+<div id="props"><button class="active" id="configure">专用设置</button><small id="detail"></small>
 <div class="pairs"><label>X 格<input id="px" type="number" min="0" required></label><label>Y 格<input id="py" type="number" min="0" required></label>
 <label>剧情标志 ID<input id="pflag" type="number" min="0" max="65535" required></label>
 <label>事件 ID<input id="pevent" type="number" min="0" max="65535" required></label></div>
@@ -43,8 +45,13 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 <h3>画布操作</h3><p>地形模式下左键绘制，右键取样。<br>空格拖动画布，滚轮缩放。<br>⌘ / Ctrl + Z 撤销，加 Shift 重做。</p>
 <hr><small>地形、实体分别导出。通过 Unity 的 New Game → 地图编辑器 → 应用对应副本导入。保留文件名开头的地图代号。</small></aside></main>
 <footer><b id="mode"></b><span id="cursor">移动鼠标查看格子属性</span><span class="end">16 × 16 px　·　布局预览</span></footer>
+<dialog id="editor"><form id="form">
+<div class="row"><strong id="caption"></strong><button type="button" id="cancel" class="end">关闭</button></div>
+<p id="hint"></p><div id="controls"></div>
+<p id="warn"></p><div class="row"><small>修改只作用于所选实例</small><button class="active end">应用设置</button></div>
+</form></dialog>
 <script>
-const [maps,images,types]=/*PROJECT_DATA*/;
+const [maps,images,types,headScript]=/*PROJECT_DATA*/;
 const $=id=>document.getElementById(id), c=$('map'),ctx=c.getContext('2d'),pal=$('palette'),sel=$('stage')
 const decode=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0))
 let stage,data,original,attr,w,h,tex,brush,tool='B',past=[],future=[],drag=null,space=false,grid=false,hit=false,z=1,ox=0,oy=0,hover=null
@@ -70,7 +77,7 @@ function refresh(){
  $('scale').textContent=Math.round(z*100)+'%'
  $('grid').classList.toggle('active',grid);$('hit').classList.toggle('active',hit)
 }
-function openStage(s,d=decode(s.raw),list=parsePXE(decode(s.pxe),s)){
+function openStage(s,d=decode(s.raw),list=initialList(s)){
  let [x,y]=validate(d),[a,b]=validate(decode(s.raw))
  if(x!==a||y!==b)throw Error('副本与地图尺寸不匹配')
  if(changed()&&!confirm('当前地图有修改，请确认副本已保存。确定丢弃当前修改并切换？'))return false
@@ -176,6 +183,7 @@ function wire(){
  $('focus').onclick=()=>{if(stage.id!==10&&!openStage(maps[10]))return;hit=grid=true;center(208,40,3)}
  sel.onchange=()=>{if(!openStage(maps[+sel.value]))sel.value=stage.id;sel.blur()}
  $('save').onclick=()=>{
+  if(entityMode&&actors.some(a=>a.extra)){alert('含专用配置，请改用「导出实体包」');return}
   const link=document.createElement('a');link.download=stage.map+(entityMode?'.pxe.edit.bytes':'.edit.bytes')
   link.href=URL.createObjectURL(new Blob([entityMode?encodePXE():data],{type:'application/octet-stream'}));link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
@@ -185,6 +193,16 @@ function wire(){
  $('file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return
   try{
+   if(f.name.endsWith('.json')){
+    const pack=JSON.parse(await f.text()),room=maps.find(m=>m.map===pack.map)
+    if(!room)throw Error('地图不存在')
+    const list=unpack(room,pack)
+    if(stage===room){
+     if(JSON.stringify(actors)!==baseline&&!confirm('替换本图实体？'))return
+     resetActors(list)
+    }else if(!openStage(room,undefined,list))return
+    switchMode(true);return
+   }
    const s=maps.find(s=>s.map===f.name.split('.')[0].replace(/_pxe$/,''))
    if(!s)throw Error('文件名需要以地图代号开头，例如 Mimi.edit.bytes')
    const bytes=new Uint8Array(await f.arrayBuffer()),isPXE=bytes[2]===69
@@ -205,7 +223,7 @@ function wire(){
  }
  window.onbeforeunload=e=>{if(changed()){e.preventDefault();e.returnValue=''}}
  window.onkeydown=e=>{
-   if(['INPUT','SELECT'].includes(e.target.tagName)||drag||entityDrag)return
+   if($('editor').open||['INPUT','SELECT'].includes(e.target.tagName)||drag||entityDrag)return
    let k=e.key.toUpperCase()
    if(e.ctrlKey||e.metaKey){
     if(k==='Z'||k==='S'){e.preventDefault();$(k==='S'?'save':e.shiftKey?'redo':'undo').click()}

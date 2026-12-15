@@ -16,12 +16,20 @@ namespace NewGame.CaveStory
         public static List<StageActor> Load(StageEntry stage,HashSet<int> flags,Transform parent,OpeningGame game=null)
         {
             var bytes=Resources.Load<TextAsset>("CaveStory/Maps/"+stage.map+"_pxe").bytes;
+            var overrides=new Dictionary<int,RoomEdits.Edit>();
+            var room=RoomEdits.Load(stage.map,bytes);
+            if(room!=null)foreach(var edit in room.edits)overrides[edit.index]=edit;
             var list=new List<StageActor>();
             if(bytes.Length<8||bytes[0]!='P'||bytes[1]!='X'||bytes[2]!='E'||bytes.Length!=8L+BitConverter.ToInt32(bytes,4)*12)throw new ArgumentException("Invalid PXE");
             for(int o=8;o<bytes.Length;o+=12)
             {
                 var a=new StageActor{Game=game,x=Word(bytes,o)*8192,y=Word(bytes,o+2)*8192,FlagId=Word(bytes,o+4),Event=Word(bytes,o+6),Type=Word(bytes,o+8),bits=Word(bytes,o+10)};
                 a.direct=(a.bits&4096)!=0?2:0;a.Configure(stage);
+                if(overrides.TryGetValue((o-8)/12,out var custom))
+                {
+                    if(custom.hp>=0)a.life=a.MaxLife=custom.hp;
+                    if(custom.damage>=0)a.damage=custom.damage;
+                }
                 if((a.bits&2048)!=0?!flags.Contains(a.FlagId):(a.bits&16384)!=0&&flags.Contains(a.FlagId))continue;
                 // Save/refill stations have their own animation component.
                 if(a.Type==16||a.Type==17)continue;

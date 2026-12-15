@@ -20,7 +20,7 @@ function encodePXE(){
 }
 function resetActors(list){
  actors=list;baseline=JSON.stringify(list);picked=-1;undoActors=[];redoActors=[];adding=false
- $('kind').value=list.find(a=>types[a.type].damage>0)?.type??15
+ filterKinds('');$('kind').value=list.find(a=>types[a.type].damage>0)?.type??15
 }
 function entitySnapshot(){return {list:JSON.stringify(actors),picked}}
 function remember(old){
@@ -39,7 +39,7 @@ function switchMode(on){
  $('terrain').hidden=on;$('objects').hidden=!on
  for(const b of document.querySelectorAll('[data-tool]'))b.hidden=on
  $('entity').classList.toggle('active',on);$('ground').classList.toggle('active',!on)
- $('save').textContent=on?'导出实体':'导出地形'
+ $('bundle').hidden=!on; $('save').textContent=on?'仅 PXE':'导出地形'
  if(!on)mode('B')
  inspect()
 }
@@ -77,6 +77,7 @@ function inspect(){
  $('mode').textContent=adding?'点击地图放置':'实体 · 拖动移动'
  c.style.cursor=adding?'crosshair':'default'
  if(a){
+  describe(a)
   for(const k of keys)$('p'+k).value=a[k]
   $('px').max=w-1;$('py').max=h-1
   for(const box of $('flags').querySelectorAll('input'))box.checked=!!(a.bits&+box.value)
@@ -100,7 +101,7 @@ function entityDown(e){
  if(e.button===2){adding=false;inspect();return}
  if(adding){
   const old=entitySnapshot()
-  actors.push({x,y,flag:0,event:0,type:+$('kind').value,bits:0})
+  actors.push(makeActor(+$("kind").value,x,y))
   picked=actors.length-1;adding=false;remember(old);return
  }
  const matches=actors.map((r,i)=>r.x===x&&r.y===y&&(r.type||$('zeros').checked||i===picked)?i:-1).filter(i=>i>=0)
@@ -109,6 +110,7 @@ function entityDown(e){
  inspect()
 }
 function bindEntities(){
+ bindSpecial()
  for(const id of ['kind','ptype'])types.forEach((t,i)=>$(id).add(new Option(title(i),i)))
  $('entity').onclick=()=>switchMode(true);$('ground').onclick=()=>switchMode(false)
  $('records').onchange=e=>{
@@ -120,14 +122,22 @@ function bindEntities(){
  $('zeros').onchange=draw
  $('copy').onclick=()=>{
   const old=entitySnapshot(),a=actors[picked]
-  actors.push({...a,x:(a.x+1<w?a.x+1:Math.max(0,a.x-1))})
+  const clone=JSON.parse(JSON.stringify(a))
+  clone.x=a.x+1<w?a.x+1:Math.max(0,a.x-1)
+  if(clone.extra?.action){clone.event=freeId();if(clone.extra.once){clone.extra.once=0;clone.bits&=~16384;clone.flag=0;alert('副本未沿用一次性标志，请为其配置独立标志。')}}
+  actors.push(clone)
   picked=actors.length-1;remember(old)
  }
  $('remove').onclick=()=>{const old=entitySnapshot();actors.splice(picked,1);picked=-1;remember(old)}
  for(const k of keys)$('p'+k).onchange=e=>{
   const el=e.target
   if(!el.value||!el.checkValidity()){inspect();return}
-  const old=entitySnapshot();actors[picked][k]=+el.value;remember(old)
+  const old=entitySnapshot();const a=actors[picked]
+  if(k==='type'&&a.type!==+el.value){
+   if(!confirm('替换类型会重置此实体的事件、标记和专用设置，继续？')){inspect();return}
+   actors[picked]=makeActor(+el.value,a.x,a.y)
+  }else a[k]=+el.value
+  remember(old)
  }
  for(const [bit,name] of Object.entries({2:'无敌',5:'可被击中',8:'接触事件',9:'死亡事件',11:'标志开时出现',12:'反向出生',13:'可互动',14:'标志开时隐藏'})){
   const box=document.createElement('input'),label=document.createElement('label')

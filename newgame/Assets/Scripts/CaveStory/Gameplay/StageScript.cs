@@ -49,7 +49,7 @@ namespace NewGame.CaveStory
             resourceOverride=null;Active=Waiting=false;wait=0;message="";choice=-1;waitGround=false;}
         public void Start(int ev)
         {
-            string source=Chinese.Script(resourceOverride??("Maps/"+game.Map.MapName+"_tsc"));
+            string source=resourceOverride==null ? game.RoomScript : Chinese.Script(resourceOverride);
             var m=Regex.Match(source,@"(?m)^#"+ev.ToString("D4")+@"\s*");
             if(!m.Success){source=Chinese.Script("Head");m=Regex.Match(source,@"(?m)^#"+ev.ToString("D4")+@"\s*");}
             if(!m.Success){Fail("Missing event #"+ev);return;}

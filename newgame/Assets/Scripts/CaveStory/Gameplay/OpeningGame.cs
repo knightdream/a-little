@@ -14,6 +14,7 @@ namespace NewGame.CaveStory
         private int invincible;private bool fire,up,aimDown;
         public CavePlayer Player {get;private set;}=new CavePlayer();
         public MapPreview Map {get;private set;}
+        public string RoomScript {get;private set;}
         public List<StageDoor> Doors {get;private set;}
         public List<OpeningStation> Stations {get;private set;}
         public int Health {get;private set;}=3;
@@ -97,7 +98,12 @@ namespace NewGame.CaveStory
             SetFlow(GameFlow.Playing);ResetPlayerInterfaces();ResetLabyrinthState();Captured=TeleportMenu=false;PlayerHidden=transfer&&PlayerHidden;BossEvent=ShakeTicks=0;pendingEvent=-1;FocusPlayer();
             Hud.Reset(Health);Effects.Reset(transfer);Sound.StopEffects();Map.Load(name);Map.View.orthographicSize=7.5f;
             Script.Stop();dialogue=null;Player.Place(x,y);lookDown=false;lookY=lookX=0;invincible=0;interact=fire=false;input.Clear();
-            Doors=StageDoors.Read(Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_pxe").bytes,Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_tsc").bytes);
+            var roomBytes=Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_pxe").bytes;
+            var edits=RoomEdits.Load(name,roomBytes);
+            RoomScript=Chinese.Script("Maps/"+name+"_tsc");
+            if(edits!=null)RoomScript=edits.Extend(RoomScript);
+            Doors=edits!=null ? StageDoors.ReadText(roomBytes,RoomScript)
+                : StageDoors.Read(roomBytes,Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_tsc").bytes);
             if(doorRoot!=null){doorRoot.SetActive(false);Destroy(doorRoot);}doorRoot=new GameObject("Interactive doors");
             Actors=StageActor.Load(Map.Stage,Flags,doorRoot.transform,this);
             Combat=new OpeningCombat(this,doorRoot.transform);LoadStageBoss();

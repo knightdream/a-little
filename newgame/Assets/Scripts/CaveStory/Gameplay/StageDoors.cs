@@ -17,7 +17,13 @@ namespace NewGame.CaveStory
             int count=BitConverter.ToInt32(pxe,4);if(count<0||pxe.Length!=8L+count*12)throw new ArgumentException("PXE size");
             var script=(byte[])encoded.Clone();int mid=script.Length/2,key=script[mid]==0?7:script[mid];
             for(int i=0;i<script.Length;i++)if(i!=mid)script[i]=unchecked((byte)(script[i]-key));
-            string text=Encoding.ASCII.GetString(script);var result=new List<StageDoor>();
+            return ReadText(pxe,Encoding.ASCII.GetString(script));
+        }
+        public static List<StageDoor> ReadText(byte[] pxe,string text)
+        {
+            int count=BitConverter.ToInt32(pxe,4);
+            if(count<0||pxe.Length!=8L+count*12)throw new ArgumentException("PXE size");
+            var result=new List<StageDoor>();
             for(int i=0;i<count;i++)
             {
                 int o=8+i*12;if(Word(pxe,o+8)!=18||(Word(pxe,o+10)&8192)==0)continue;
