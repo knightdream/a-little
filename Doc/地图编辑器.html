@@ -102,7 +102,7 @@ function switchMode(on){
  inspect()
 }
 function sprite(a,frame=0){
- let t=types[a.type],sheet=images[({16:'player',21:'npc'+stage.npc1,22:'npc'+stage.npc2,23:'npcRegu'})[t.sheet]||'items']
+ let t=types[a.type],sheet=a.type===56?images.npcSand:images[({16:'player',21:'npc'+stage.npc1,22:'npc'+stage.npc2,23:'npcRegu'})[t.sheet]||'items']
  const frames=(a.bits&4096?t.frames.R:null)||t.frames.L||t.frames.R
  if(!sheet||!frames)return
  const [x,y,r,b]=frames[frame%frames.length]
