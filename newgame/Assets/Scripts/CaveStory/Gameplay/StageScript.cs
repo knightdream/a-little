@@ -98,7 +98,7 @@ namespace NewGame.CaveStory
                 int A(int i)=>i<parts.Length?int.Parse(parts[i]):0;
                 switch(op)
                 {
-                    case "END":Stop();break;
+                    case "END":game.SetBackPose(false);Stop();break;
                     case "EVE":Start(A(0));break;
                     case "FLJ":if(game.Flags.Contains(A(0)))Start(A(1));break;
                     case "ITJ":if(game.Items.Contains(A(0)))Start(A(1));break;
@@ -114,7 +114,7 @@ namespace NewGame.CaveStory
                         if(A(0)>=StageCatalog.Entries.Length){Fail("stage "+A(0));return;}
                         game.Enter(StageCatalog.Entries[A(0)].map,A(2),A(3),true);Start(A(1));break;
                     case "MYD":game.FaceEvent(A(0));break;
-                    case "MOV":game.Player.Place(A(0),A(1));break;
+                    case "MOV":game.SetBackPose(false);game.Player.Place(A(0),A(1));break;
                     case "MYB":game.Player.VY=-512;if(A(0)==0||A(0)==2){game.Player.Direction=A(0);game.Player.VX=A(0)==0?512:-512;}break;
                     case "FOB":game.FocusBoss(A(0));break;
                     case "UNI":game.MovementMode=A(0);break;

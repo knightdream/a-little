@@ -44,9 +44,9 @@ function switchMode(on){
  inspect()
 }
 function sprite(a,frame=0){
- let t=types[a.type],sheet=a.type===56?images.npcSand:images[({16:'player',21:'npc'+stage.npc1,22:'npc'+stage.npc2,23:'npcRegu'})[t.sheet]||'items']
+ const t=types[a.type],sheet=images[(a.bits&4096)&&t.altArt||t.art]
  const frames=(a.bits&4096?t.frames.R:null)||t.frames.L||t.frames.R
- if(!sheet||!frames)return
+ if(!sheet||!frames?.length)return
  const [x,y,r,b]=frames[frame%frames.length]
  if(r>sheet.width||b>sheet.height||r<=x||b<=y)return
  return [sheet,x,y,r-x,b-y]
@@ -93,7 +93,7 @@ function preview(frame=0){
    let ratio=Math.min(60/sp[3],60/sp[4])
    q.drawImage(...sp,(60-sp[3]*ratio)/2,(60-sp[4]*ratio)/2,sp[3]*ratio,sp[4]*ratio)
  }else{q.fillStyle='#91d5d5';q.font='18px monospace';q.fillText('#'+a.type,3,36)}
- $('stats').textContent=title(a.type)+'\n生命 '+t.hp+' · 伤害 '+t.damage+'\n基础标记 '+hex(t.bits)
+ $('stats').textContent=title(a.type)+'\n生命 '+t.hp+' · 伤害 '+t.damage+'\n基础标记 '+hex(t.bits)+(t.linked?'\n依赖主体，单放为静态帧':!sp?'\n无独立预览帧':'')
 }
 function entityDown(e){
  if(!hover)return

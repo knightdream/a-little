@@ -11,7 +11,7 @@ namespace NewGame.CaveStory
         public void CopyBoss(StageActor a){cond=a.cond;view=a.view;hit=a.hit;bits=a.bits;x=a.x;y=a.y;direct=a.direct;hit_voice=a.hit_voice;size=a.size;life=a.life;damage=a.damage;exp=a.exp;xm=a.xm;ym=a.ym;xm2=a.xm2;ym2=a.ym2;act_no=a.act_no;act_wait=a.act_wait;ani_no=a.ani_no;ani_wait=a.ani_wait;count1=a.count1;count2=a.count2;tgt_x=a.tgt_x;tgt_y=a.tgt_y;Event=a.Event;rect=a.rect;pNpc=a.pNpc;shock=a.shock;flag=a.flag;}
         public static StageActor CreateBossPart(OpeningGame game,Transform parent,int index)
         {
-            var a=new StageActor{Game=game,Type=-1,IsStageBoss=true,Alive=index==0,bossCond=index==0?128:0,sheet="Npcs/"+game.Map.Stage.npc2};
+            var a=new StageActor{Game=game,Type=-1,IsStageBoss=true,Alive=index==0,bossCond=index==0?128:0,sheet="Npcs/"+Art.bosses[game.Map.Stage.boss]};
             a.Renderer=new GameObject("Boss part "+index).AddComponent<SpriteRenderer>();a.Renderer.transform.SetParent(parent);a.Renderer.sortingOrder=-1;return a;
         }
         public void HitBoss(int amount)

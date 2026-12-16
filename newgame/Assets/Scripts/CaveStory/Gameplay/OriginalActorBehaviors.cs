@@ -26496,7 +26496,7 @@ private void Act352()
 				case 9:
 				case 12:
 				case 13:
-					sheet="Npcs/"+Game.Map.Stage.npc1;
+					sheet=Art.alternate[1];
 					break;
 			}
 

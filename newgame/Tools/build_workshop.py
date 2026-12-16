@@ -43,6 +43,10 @@ def value(col,i,fmt='H'):
     return struct.unpack_from('<'+fmt,table,col*n+struct.calcsize(fmt)*i)[0]
 actors=[dict(name=labels.get(i,'NPC'),bits=value(0,i),hp=value(2,i),damage=value(12,i,'i'),
              sheet=value(4,i,'B'),frames=frames.get(i,{})) for i in range(n)]
+import sys
+sys.dont_write_bytecode=True
+from actor_frames import bind_art
+bind_art(root, source, actors, images, encode)
 template=Path(__file__).with_name('workshop.html').read_text()
 script=Path(__file__).with_name('entities.js').read_text()+'\n'+Path(__file__).with_name('special.js').read_text()
 (repo/'Doc/地图编辑器.html').write_text(template.replace('/*ENTITIES*/',script).replace('/*PROJECT_DATA*/',json.dumps([maps,images,actors,scripts['Head']]).replace('</','<\\/')))

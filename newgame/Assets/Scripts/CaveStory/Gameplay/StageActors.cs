@@ -50,21 +50,58 @@ namespace NewGame.CaveStory
             destroy_voice=b[n*5+Type];hit_voice=b[n*6+Type];
             bits|=Word(b,Type*2);life=Word(b,n*2+Type*2);MaxLife=life;size=b[n*7+Type];exp=BitConverter.ToInt32(b,n*8+Type*4);damage=BitConverter.ToInt32(b,n*12+Type*4);
             hit=ReadBounds(b,n*16+Type*4);view=ReadBounds(b,n*20+Type*4);
-            // The workshop can place sand beetles outside the Sand stage.
-            sheet=Type==56?"Npcs/Sand":b[n*4+Type]==16?"Player":b[n*4+Type]==21?"Npcs/"+stage.npc1:b[n*4+Type]==22?"Npcs/"+stage.npc2:b[n*4+Type]==23?"Npcs/Regu":"Items";
+            sheet=Art.sheets[Type];
+        }
+
+        [Serializable]
+        private sealed class ActorArt
+        {
+            public string[] sheets=null, bosses=null, alternate=null;
+            public PreviewFrame[] standalone=null;
+        }
+        [Serializable]
+        private sealed class PreviewFrame
+        {
+            public int type=0;
+            public int[] left=null, right=null;
+        }
+        private static ActorArt art;
+        private static ActorArt Art => art ?? (art=JsonUtility.FromJson<ActorArt>(
+            Resources.Load<TextAsset>("CaveStory/ActorSheets").text));
+
+        // The two cage orientations use different tilesets.
+        private string DisplaySheet()
+        {
+            if (Type==239 && direct==2) return Art.alternate[0];
+            return sheet;
         }
         static Bounds ReadBounds(byte[] b,int i)=>new Bounds{back=b[i]*512,top=b[i+1]*512,front=b[i+2]*512,bottom=b[i+3]*512};
+        // Linked parts placed directly via PXE have no controller to animate them.
+        private bool ShowStandalone()
+        {
+            if (IsStageBoss || pNpc!=null) return false;
+            if ((Type==283 || Type==284) && Game?.Map?.Stage?.boss==7 && Game.BossParts!=null) return false;
+            foreach (var entry in Art.standalone)
+            {
+                if (entry.type!=Type) continue;
+                var r=direct==2?entry.right:entry.left;
+                rect=new Frame(r[0],r[1],r[2],r[3]);
+                return true;
+            }
+            return false;
+        }
         public void Change(int type,int direction,StageEntry stage)
         {
             pendingDamage=0;Type=type;bits&=~0x80ff;act_no=act_wait=ani_no=ani_wait=count1=count2=xm=ym=shock=0;rect=new Frame();Configure(stage);
             if(direction==4)direct=x<Game.Player.X?2:0;else if(direction!=5)direct=direction;
-            if(HasPort(Type))RunPort();Draw();
+            if(HasPort(Type)&&!ShowStandalone())RunPort();Draw();
         }
         public void Remove(){Alive=false;Renderer.enabled=false;}
         public void Step(CavePlayer player,MapData map)
         {
             if(!Alive||IsStageBoss)return;
             if(pNpc!=null&&!pNpc.Alive){Remove();return;}
+            if(HasPort(Type)&&ShowStandalone()){StepDamage();Draw();return;}
             if(HasPort(Type)){RunPort();if(Alive&&(bits&8)==0)Collide(map);}
             else if(Type==64)
             {
@@ -114,16 +151,16 @@ namespace NewGame.CaveStory
                 case 15:sx=240;break;
                 case 21:sx=224;sy=40;h=8;break;
                 case 30:sx=direct==0?48:0;sy=direct==0?0:32;break;
-                case 62:sheet="Npcs/Regu";sx=272;sy=192;h=24;break;
+                case 62:sx=272;sy=192;h=24;break;
                 case 32:sx=32+ani_no*16;sy=96;break;
                 case 37:sx=192;sy=16;break;
                 case 39:sx=192;sy=0;break;
                 case 119:sx=248;sy=184;w=24;break;
-                case 60:sheet="Npcs/Regu";sx=0;sy=direct==0?64:80;break;
-                case 61:sheet="Npcs/Regu";sx=224;sy=direct==0?32:48;break;
+                case 60:sx=0;sy=direct==0?64:80;break;
+                case 61:sx=224;sy=direct==0?32:48;break;
                 default:Renderer.enabled=false;return;
             }
-            Renderer.sprite=NewGame.CaveArt.Get(sheet,sx,sy,w,h);
+            Renderer.sprite=NewGame.CaveArt.Get(DisplaySheet(),sx,sy,w,h);
             Renderer.transform.position=new Vector3((x/512-(direct==0?view.front:view.back)/512+w*.5f)/16f,-(y/512-view.top/512+h*.5f)/16f,0);
             Renderer.color=shock>0?new Color(1,.65f,.65f):Color.white;
         }

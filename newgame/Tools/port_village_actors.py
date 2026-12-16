@@ -56,8 +56,8 @@ for n in ids:
  s=s.replace('this.pNpc->','this.pNpc.').replace('gMC.flag','Game.Player.Flags').replace('gMC.equip','Game.Equipment')
  s=s.replace('this.surf = SURFACE_ID_MY_CHAR;', 'sheet="Player";')
  s=s.replace('this.surf = SURFACE_ID_NPC_REGU;', 'sheet="Npcs/Regu";')
- s=s.replace('this.surf = SURFACE_ID_NPC1;', 'sheet="Npcs/"+Game.Map.Stage.npc1;')
- s=s.replace('this.surf = SURFACE_ID_NPC2;', 'sheet="Npcs/"+Game.Map.Stage.npc2;')
+ s=s.replace('this.surf = SURFACE_ID_NPC1;', 'sheet=Art.alternate[1];')
+ s=s.replace('this.surf = SURFACE_ID_NPC2;', 'sheet=Art.sheets[Type];')
  s=s.replace('BOOL ', 'bool ').replace('if (CountArmsBullet(6))','if (CountArmsBullet(6)>0)').replace('&& CountArmsBullet(6))','&& CountArmsBullet(6)>0)').replace('CountArmsBullet(6) ||','CountArmsBullet(6)>0 ||')
  s=s.replace('gMC.cond |= 0x20;', 'Game.WindPush=true;').replace('!(gMC.cond & 2)','!Game.Captured').replace('gMC.ani_no','Game.PlayerAnimation').replace('gKeyTrg & gKeyDown','Game.InteractPressed')
  s=s.replace('this.shock ||','this.shock != 0 ||').replace('if (Random(0, 1))','if (Random(0, 1)!=0)').replace('if (Game.Equipment & EQUIP_MIMIGA_MASK)','if ((Game.Equipment & EQUIP_MIMIGA_MASK)!=0)').replace('if (0)','if (false)').replace('if (this.act_wait)','if (this.act_wait!=0)')
@@ -85,7 +85,7 @@ for n in ids:
  s=s.replace(', 0, 0x100);', ', null, 0x100);')
  s=s.replace('int x, y, direct;', 'int x=0,y=0,direct=0;').replace('int x, y, dir, pri;', 'int x=0,y=0,dir=0,pri=0;')
  s=s.replace('int xm, ym, x, y, direct;', 'int xm=0,ym=0,x=0,y=0,direct=0;').replace('int pri, dir;', 'int pri=0,dir=0;').replace('int dir, pri;', 'int dir=0,pri=0;')
- s=s.replace('this.surf = SURFACE_ID_LEVEL_SPRITESET_1;', 'sheet="Npcs/"+Game.Map.Stage.npc1;')
+ s=s.replace('this.surf = SURFACE_ID_LEVEL_SPRITESET_1;', 'sheet=Art.alternate[1];')
  if n in [250,282]:
   # These original terminal switch cases omit a redundant C++ break.
   a=s.index('switch (this.act_no)');depth=0;end=None

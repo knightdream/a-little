@@ -35,7 +35,7 @@ namespace NewGame.CaveStory
         public void Damage(int amount)
         {
             if(amount<=0||Health==0||invincible>0)return;
-            Effects.AddValue(Player,-amount);Sound.Sound(16);LoseExperience(amount);Health=Mathf.Max(0,Health-amount);invincible=128;if(MovementMode!=1)Player.VY=-1024;
+            SetBackPose(false);Effects.AddValue(Player,-amount);Sound.Sound(16);LoseExperience(amount);Health=Mathf.Max(0,Health-amount);invincible=128;if(MovementMode!=1)Player.VY=-1024;
             if(Health==0){Sound.Sound(17);ShowDeathMenu();}
         }
         public void AddMaxHealth(int n){MaxHealth+=n;Health=MaxHealth;Hud.Heal(Health);}
@@ -97,7 +97,7 @@ namespace NewGame.CaveStory
             if(!transfer)ResetCinema();
             SetFlow(GameFlow.Playing);ResetPlayerInterfaces();ResetLabyrinthState();Captured=TeleportMenu=false;PlayerHidden=transfer&&PlayerHidden;BossEvent=ShakeTicks=0;pendingEvent=-1;FocusPlayer();
             Hud.Reset(Health);Effects.Reset(transfer);Sound.StopEffects();Map.Load(name);Map.View.orthographicSize=7.5f;
-            Script.Stop();dialogue=null;Player.Place(x,y);lookDown=false;lookY=lookX=0;invincible=0;interact=fire=false;input.Clear();
+            Script.Stop();dialogue=null;Player.Place(x,y);ResetPose();lookDown=false;lookY=lookX=0;invincible=0;interact=fire=false;input.Clear();
             var roomBytes=Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_pxe").bytes;
             var edits=RoomEdits.Load(name,roomBytes);
             RoomScript=Chinese.Script("Maps/"+name+"_tsc");
@@ -112,9 +112,11 @@ namespace NewGame.CaveStory
             Stations=OpeningStation.Load(name,doorRoot.transform,Flags);
             frameX=Player.X-160*512;frameY=Player.Y-120*512;ClampFrame();Draw();
         }
-        public bool Interact()
+        public bool Interact() => TryInteract(true);
+        private bool TryInteract(bool turnBack)
         {
             if((Player.Flags&8)==0)return false;
+            if(turnBack)SetBackPose(true);
             foreach(var station in Stations)if(System.Math.Abs(Player.X-station.X*8192)<8*512&&System.Math.Abs(Player.Y-station.Y*8192)<12*512)
             {
                 Player.VX=0;
@@ -184,7 +186,7 @@ namespace NewGame.CaveStory
             bool sprint=controls.Held(Command.Sprint);
             bool down=controls.Held(Command.Down);if(down&&!downWas)interact=true;downWas=down;
             if(controls.Pressed(Command.Fire))fire=true;
-            up=controls.Held(Command.Up);lookDown=down;aimDown=down&&(Player.Flags&8)==0;
+            bool heldUp=controls.Held(Command.Up);lookDown=down;
             input.Sample(held);
             clock.Advance(Time.unscaledDeltaTime,()=>{
                 if(Script.Active&&!Script.FreeControl){StepScriptFrame();interact=fire=false;input.Clear();return;}
@@ -192,15 +194,19 @@ namespace NewGame.CaveStory
                 ShotPressed=fire;
                 StepWorld();if(Flow!=GameFlow.Playing)return;
                 var command=input.Consume();bool press=interact;interact=false;
+                up=heldUp;aimDown=!up&&down&&(Player.Flags&8)==0;
                 if(!Captured)TickPlayer((command.Held&Buttons.Left)!=0,(command.Held&Buttons.Right)!=0,(command.Held&Buttons.Jump)!=0,(command.Pressed&Buttons.Jump)!=0,up,down,sprint);
                 TickAir();if(Flow!=GameFlow.Playing)return;
                 ResolveActorSolids();
+                bool moving=(command.Held&(Buttons.Left|Buttons.Right))!=0;
+                bool cancelPose=moving||up||((command.Held|command.Pressed)&Buttons.Jump)!=0||fire||controls.Held(Command.Fire);
+                StepPose(moving,cancelPose);
                 if(!Captured)StepTrigger(controls.Held(Command.Fire),fire,up?1:aimDown?3:Player.Direction);
                 fire=false;
                 Combat.StepStars();
                 Combat.Tick();if(Flow!=GameFlow.Playing)return;
                 if(Script.FreeControl)Script.Tick();
-                else if(press&&!Captured&&!Script.Active)Interact();
+                else if(press&&!Captured&&!Script.Active)TryInteract(!cancelPose);
                 ResolvePendingEvent();
                 FollowCamera();
             });
@@ -232,12 +238,7 @@ namespace NewGame.CaveStory
         private void ClampFrame(){frameX=Mathf.Clamp(frameX,0,Mathf.Max(0,((Map.Data.Width-1)*16-320)*512));frameY=Mathf.Clamp(frameY,0,Mathf.Max(0,((Map.Data.Height-1)*16-240)*512));}
         private void Draw()
         {
-            int n=(Player.Flags&8)==0?(Player.VY<0?1:2):Mathf.Abs(Player.VX)>51?new[]{0,1,0,2}[(int)(clock.Steps/5)%4]:0;
-            hero.enabled=!IntroActive&&!CreditsActive&&Health>0&&!Captured&&!PlayerHidden&&(invincible==0||(invincible/2)%2==0);
-            hero.sprite=NewGame.CaveArt.Get("Player",n*16,(Player.Direction==2?16:0)+((Equipment&64)!=0?32:0),16,16);
-            hero.transform.position=new Vector3(Player.X/512/16f,-Player.Y/512/16f,0);
-            weapon.enabled=HasSelectedWeapon&&hero.enabled;
-            if(HasSelectedWeapon){weapon.sprite=NewGame.CaveArt.Get("Arms",SelectedWeapon%13*24,SelectedWeapon/13*96+(Player.Direction==2?16:0)+(up?32:aimDown?64:0),24,16);weapon.transform.localPosition=new Vector3(Player.Direction==0?-.25f:.25f,up?.25f:aimDown?-.25f:0,0);}
+            DrawPlayer();
             Map.View.GetComponent<StageBackground>().WaterY=WaterY==int.MaxValue?3840:WaterY/512;
             Map.View.transform.position=new Vector3((frameX/512+160+(ShakeTicks>0?(clock.Steps%2==0?1:-1):0))/16f,-(frameY/512+120)/16f,-10);
         }

@@ -8,10 +8,9 @@ namespace NewGame.CaveStory
     public sealed partial class OpeningGame
     {
         public readonly HashSet<int> SeenScenes=new HashSet<int>();
-        public void FaceEvent(int target){if(target==0||target==2)Player.Direction=target;else{var a=Actors.Find(n=>n.Alive&&n.Event==target);if(a!=null)Player.Direction=Player.X<a.x?2:0;}}
+        public void FaceEvent(int target){SetBackPose(target==3);if(target==3)return;if(target==0||target==2)Player.Direction=target;else{var a=Actors.Find(n=>n.Alive&&n.Event==target);if(a!=null)Player.Direction=Player.X<a.x?2:0;}}
         public bool Captured,PlayerHidden,WindPush;
         public bool InteractPressed=>interact;
-        public int PlayerAnimation=>(int)(clock.Steps/5)%4;
         public void SpawnExperience(int x,int y,int value){while(value>0){int v=value>=20?20:value>=5?5:1;var a=SpawnActor(1,x,y,0,0,0);if(a==null)break;a.exp=v;value-=v;}}
         public int ShakeTicks,BossEvent,Equipment;
         private StageActor cameraTarget;
@@ -38,7 +37,7 @@ namespace NewGame.CaveStory
             if(IslandActive){StepIsland();return;}
             if(CreditsActive)Roll.Step(this);
             if(!Script.Active)return;
-            if(!Script.WorldFrozen){StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();}}
+            if(!Script.WorldFrozen){StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();up=aimDown=false;StepPose(false,false);}}
             Hud.StepBoss(Boss);
             Script.Tick();FollowCamera();Draw();
         }
