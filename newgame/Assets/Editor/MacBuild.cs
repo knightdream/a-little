@@ -7,12 +7,15 @@ namespace NewGame.Editor
     public static class MacBuild
     {
         [MenuItem("New Game/Build Windowed Mac App")]
-        public static void Build()=>BuildPlayer(BuildOptions.Development);
+        public static void Build()=>BuildPlayer(BuildOptions.Development, BuildTarget.StandaloneOSX);
 
         [MenuItem("New Game/Build Windowed Mac Release")]
-        public static void BuildRelease()=>BuildPlayer(BuildOptions.None);
+        public static void BuildRelease()=>BuildPlayer(BuildOptions.None, BuildTarget.StandaloneOSX);
 
-        private static void BuildPlayer(BuildOptions options)
+        [MenuItem("New Game/Build Windowed Windows Release")]
+        public static void BuildWindowsRelease()=>BuildPlayer(BuildOptions.None, BuildTarget.StandaloneWindows64);
+
+        private static void BuildPlayer(BuildOptions options, BuildTarget target)
         {
             PlayerSettings.productName = "A Little";
             PlayerSettings.companyName = "KnightDream";
@@ -24,13 +27,13 @@ namespace NewGame.Editor
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { "Assets/Scenes/CaveStoryOpening.unity" },
-                locationPathName = "Builds/macOS/A Little.app",
-                target = BuildTarget.StandaloneOSX,
+                locationPathName = target == BuildTarget.StandaloneWindows64 ? "Builds/Windows/A Little.exe" : "Builds/macOS/A Little.app",
+                target = target,
                 options = options
             });
             if (report.summary.result != BuildResult.Succeeded)
-                throw new System.Exception("Mac build failed: " + report.summary.result);
-            Debug.Log("NEWGAME_MAC_BUILD_OK");
+                throw new System.Exception(target + " build failed: " + report.summary.result);
+            Debug.Log(target == BuildTarget.StandaloneWindows64 ? "NEWGAME_WINDOWS_BUILD_OK" : "NEWGAME_MAC_BUILD_OK");
         }
     }
 }

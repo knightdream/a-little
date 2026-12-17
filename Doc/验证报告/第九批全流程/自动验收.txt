@@ -1,0 +1,48 @@
+推进器2未救援
+PASS Title New, Start / Shelt transmission, flag 430, skip flag 5, Start return.
+PASS 01-opening Mimi flags=9 items=
+PASS 02-village EggX flags=26 items=1,4,7
+PASS 03-sand MazeI flags=77 items=1,4,7,9,10,15
+PASS Kazuma escape: original choice/outer-wall interaction/escape script, hidden player, end page, track 26 and no credit roll.
+PASS 04-outer-wall Oside flags=118 items=1,4,7,9,10,15,17,21,23
+PASS CONTINUOUS_CAMPAIGN_OK: one quest-state lineage from new game through the selected ending route; scripted triggers, controlled positions, HP/experience fixtures and AI damage helpers. NOT physical keyboard traversal or movement parity.
+救援路线
+PASS Title New, Start / Shelt transmission, flag 430, skip flag 5, Start return.
+PASS 01-opening Mimi flags=9 items=
+PASS 02-village EggX flags=26 items=1,4,7
+PASS 03-sand MazeI flags=77 items=1,4,7,9,10,15
+PASS Kazuma escape: original choice/outer-wall interaction/escape script, hidden player, end page, track 26 and no credit roll.
+PASS 04-outer-wall Oside flags=124 items=1,4,7,9,10,15,17,21,23,30
+PASS CONTINUOUS_CAMPAIGN_OK: one quest-state lineage from new game through the selected ending route; scripted triggers, controlled positions, HP/experience fixtures and AI damage helpers. NOT physical keyboard traversal or movement parity.
+普通路线
+PASS Title New, Start / Shelt transmission, flag 430, skip flag 5, Start return.
+PASS 01-opening Mimi flags=9 items=
+PASS 02-village EggX flags=26 items=1,4,7
+PASS 03-sand MazeI flags=77 items=1,4,7,9,10,15
+PASS Kazuma escape: original choice/outer-wall interaction/escape script, hidden player, end page, track 26 and no credit roll.
+PASS 04-outer-wall Oside flags=115 items=1,4,7,9,10,15,17,18,21
+PASS CONTINUOUS_CAMPAIGN_OK: one quest-state lineage from new game through the selected ending route; scripted triggers, controlled positions, HP/experience fixtures and AI damage helpers. NOT physical keyboard traversal or movement parity.
+RESTORE_OK 普通路线 01-opening Mimi
+RESTORE_OK 普通路线 02-village EggX
+RESTORE_OK 普通路线 03-sand MazeI
+RESTORE_OK 普通路线 04-outer-wall Oside
+RESTORE_OK 推进器2未救援 01-opening Mimi
+RESTORE_OK 推进器2未救援 02-village EggX
+RESTORE_OK 推进器2未救援 03-sand MazeI
+RESTORE_OK 推进器2未救援 04-outer-wall Oside
+RESTORE_OK 救援路线 01-opening Mimi
+RESTORE_OK 救援路线 02-village EggX
+RESTORE_OK 救援路线 03-sand MazeI
+RESTORE_OK 救援路线 04-outer-wall Oside
+PASS Boot intro skip; title; navigation; original/extended new games; no-save/valid/corrupt/legacy continue; independent saved files; restart/title/quit cancellation; death continue/restart/no-save; real Update pause/resume/title timer freeze; title assets. Programmatic menu actions, not physical keyboard or standalone quit verification.
+PASS Inventory empty/owned items and weapons; original Mimi map chest and MLP; map palette/marker; Sue letter yes/no, badge, booster equip/unequip; selected/permitted/empty/cancel teleport; v3 deep-copy save, separate weapon XP/ammo, equipment, quest flags, permissions, movement mode, timer and best-time preservation; v1/v2 compatibility; invalid saves leave state intact; real Update freezes inventory/map/teleport. Later-game item fixtures are not a legal full playthrough.
+PASS Kings 500 + 25 ticks, title, Start 200, Shelt 500, Start 91, flag 430, session SKJ 5.
+PASS normal: 900 island frames, 13 illustrations, 7 maps, 219 lines, 223 CSE2 events, stop tick 11668, seven characters + end card.
+PASS true: 751 island frames, 14 illustrations, 8 maps, 232 lines, 236 CSE2 events, stop tick 12417, seven characters + end card.
+PASS Controlled event fixtures. Not a keyboard playthrough.
+PASS stick threshold, diagonal, hold, focus suppression, release and fresh action.
+PASS touch masks, simultaneous move and jump, independent release, focus and keyboard.
+PASS invalid bindings, conflict swap, isolated PlayerPrefs roundtrip, reset.
+PASS keyboard and simulated controller through title, pause, settings, resume, inventory, section switch and remapped dialogue confirm.
+PASS Simulated inputs. Physical devices require manual verification.
+PASS Unity filter peak 0.178841 at 48000 Hz. Title, Start, River 90, Mimi 90, MazeW 302, Sand 210, restore, shot, hurt, pickup, menu. Controlled events.
