@@ -42,8 +42,10 @@ namespace NewGame.CaveStory
             if(!IntroActive)return;
             if(IntroFrame<500)
             {
+                AdvanceMapName();
                 StepActors(false);
                 Effects.Step(frameX,frameY);
+                FollowCamera();
                 Script.Tick();
                 Draw();
             }

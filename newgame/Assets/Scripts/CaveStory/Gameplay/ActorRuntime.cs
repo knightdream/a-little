@@ -23,7 +23,7 @@ namespace NewGame.CaveStory
         private void PlaySoundObject(int id,int mode)=>Game.Sound.Sound(id,mode);
         private void SetCaret(int x,int y,int kind,int direction)=>Game.Effects.Emit(kind,x,y,direction);
         private void SetQuake(int ticks){Game.ShakeTicks=ticks;}
-        private void SetQuake2(int ticks){Game.ShakeTicks=ticks;}
+        private void SetQuake2(int ticks){Game.StrongShakeTicks=ticks;}
         private void SetFlash(int x,int y,int mode)=>Game.Effects.Flash(x,y,mode);
         private void SetDestroyNpChar(int x,int y,int width,int count)=>Game.Burst(x,y,width,count);
         private void SetNpChar(int type,int x,int y,int vx,int vy,int direction,StageActor parent,int index)

@@ -1,0 +1,54 @@
+#include <iostream>
+#include <cstring>
+#include "MyChar.h"
+#include "Bullet.h"
+#include "NpChar.h"
+#include "MycParam.h"
+#include "ArmsItem.h"
+MYCHAR gMC;
+ARMS gArmsData[ARMS_MAX];
+NPCHAR gNPC[NPC_MAX];
+int gSelectedArms,gKey,gKeyTrg,g_GameFlags=2;
+enum {gKeyShot=32,SOUND_MODE_PLAY,CARET_EMPTY,CARET_EXHAUST,CARET_HURT_PARTICLES,CARET_LEVEL_UP,CARET_PROJECTILE_DISSIPATION,CARET_PROJECTILE_DISSIPATION_TINY,CARET_SHOOT};
+unsigned seed=47;
+int Random(int a,int b){seed=seed*1664525u+1013904223u;return a+seed%(b-a+1);}
+void PlaySoundObject(int,int){}
+void SetCaret(int,int,int,int){}
+void SetValueView(int*,int*,int){}
+void SetDestroyNpChar(int,int,int,int){}
+void SetDestroyNpCharUp(int,int,int,int){}
+void SetNpChar(int,int,int,int,int,int,NPCHAR*,int){}
+void ChangeToFirstArms(){}
+void StartTextScript(int){}
+void LoseNpChar(NPCHAR*,BOOL){}
+int wall;
+int GetAttribute(int x,int y){return x==28?wall:0;}
+void ShiftMapParts(int,int){--wall;}
+// FUNCTIONS
+int main(int argc,char** argv){
+ int id=atoi(argv[1]),level=atoi(argv[2]);
+ auto &p=gMC; auto &w=gArmsData[0];auto &a=gNPC[0];
+ p.cond=128;p.life=500;p.x=24*8192;p.y=14*8192;p.direct=2;
+ w={id,level,0,60,40};p.equip=level==2?8:0;
+ a.hit={4096,4096,4096,4096};a.life=5000;a.x=p.x+36*512;a.y=p.y;
+ for(int t=0;t<220;t++){
+  int dir=t<160?2:t<176?1:t<192?3:0;
+  bool held=(t>=1&&t<154)||t==156||t==158||t==160||t==176||t==192;
+  p.up=dir==1;p.down=dir==3;p.direct=dir==0?0:2;
+  gKeyTrg=held&&!gKey?32:0;gKey=held?32:0;
+  a.cond=t>=6&&t<150?128:0;a.bits=t>=55&&t<78?4:32;
+  wall=t>=90&&t<145?65:0;
+  HitBulletMap();HitNpCharBullet();ShootBullet();ActBullet();
+  unsigned digest=0;int n=0,code=0,x=0,y=0;
+  for(auto &b:gBul)if(b.cond&128){
+   if(!n){code=b.code_bullet;x=b.x-p.x;y=b.y-p.y;}
+   ++n;
+   for(int v:{b.code_bullet,b.x,b.y,b.xm,b.ym,b.life,b.damage,b.count1})digest=digest*31u+v;
+  }
+  std::cout<<id<<','<<level<<','<<t<<','<<dir<<','<<held<<','<<(gKeyTrg!=0)<<','<<w.num<<','<<w.level<<','<<w.exp<<','<<p.ym<<','<<a.life<<','<<n<<','<<code<<','<<x<<','<<y<<','<<(int)digest<<'\n';
+ }
+ for(int barrier:{0,4})for(int d:{1,6,25,90}){
+  p.equip=barrier;p.shock=0;w.level=level;w.exp=0;DamageMyChar(d);
+  std::cout<<id<<','<<level<<",-1,"<<barrier<<','<<d<<','<<w.level<<','<<w.exp<<'\n';
+ }
+}

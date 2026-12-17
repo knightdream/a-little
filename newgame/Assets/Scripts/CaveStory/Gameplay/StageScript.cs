@@ -114,9 +114,9 @@ namespace NewGame.CaveStory
                         if(A(0)>=StageCatalog.Entries.Length){Fail("stage "+A(0));return;}
                         game.Enter(StageCatalog.Entries[A(0)].map,A(2),A(3),true);Start(A(1));break;
                     case "MYD":game.FaceEvent(A(0));break;
-                    case "MOV":game.SetBackPose(false);game.Player.Place(A(0),A(1));break;
+                    case "MOV":game.SetBackPose(false);game.Player.Place(A(0),A(1));game.ResetCameraTarget();break;
                     case "MYB":game.Player.VY=-512;if(A(0)==0||A(0)==2){game.Player.Direction=A(0);game.Player.VX=A(0)==0?512:-512;}break;
-                    case "FOB":game.FocusBoss(A(0));break;
+                    case "FOB":game.FocusBoss(A(0),A(1));break;
                     case "UNI":game.MovementMode=A(0);break;
                     case "WAS":if((game.Player.Flags&8)==0){waitGround=true;return;}break;
                     case "CSS":case "CPS":game.Sound.Noise(0);break;
@@ -137,6 +137,25 @@ namespace NewGame.CaveStory
                     case "QUA":game.ShakeTicks=A(0);break;
                     case "BOA":game.SetBossAction(A(0));break;
                     case "MNP":foreach(var a in game.Actors)if(a.Alive&&a.Event==A(0)){a.x=A(1)*8192;a.y=A(2)*8192;a.Animate(a.act_no,A(3));break;}break;
+                    case "ECJ":
+                        if(game.Actors.Exists(a=>a.Alive&&!a.IsStageBoss&&a.Event==A(0)) ||
+                           game.Stations.Exists(s=>s.Event==A(0)))Start(A(1));
+                        break;
+                    case "UNJ":if(game.MovementMode==A(0))Start(A(1));break;
+                    case "MP+":
+                        if(A(0)<128)game.MappedStages.Add(A(0));else Fail("mapping "+A(0));
+                        break;
+                    case "MPJ":if(game.MappedStages.Contains(game.Map.Stage.id))Start(A(0));break;
+                    case "SK-":
+                        game.SeenScenes.Remove(A(0));
+                        if(A(0)==5)game.transmissionSeen=false;
+                        break;
+                    case "INP":case "SNP":
+                        int type=A(op=="INP"?1:0);
+                        if(type>=StageActor.TypeCount){Fail("NPC "+type);return;}
+                        if(op=="INP")game.RestoreCheckable(A(0),type,A(2));
+                        else game.SpawnActor(type,A(1)*8192,A(2)*8192,0,0,A(3));
+                        break;
                     case "NCJ":if(game.Actors.Exists(a=>a.Alive&&a.Type==A(0)))Start(A(1));break;
                     case "SKJ":if(game.SeenScenes.Contains(A(0)))Start(A(1));break;
                     case "SK+":game.SeenScenes.Add(A(0));if(A(0)==5)game.transmissionSeen=true;break;
@@ -191,8 +210,8 @@ namespace NewGame.CaveStory
                         if(!Framed)Face=0;
                         message="";turbo=autoTurbo;break;
                     case "TUR":turbo=true;break;
-                    case "KEY":FreeControl=WorldFrozen=false;break;
-                    case "PRI":FreeControl=false;WorldFrozen=true;break;
+                    case "KEY":game.LockScriptInput(false);FreeControl=WorldFrozen=false;break;
+                    case "PRI":game.LockScriptInput(true);FreeControl=false;WorldFrozen=true;break;
                     case "FRE":FreeControl=true;WorldFrozen=false;break;
                     case "CMU":game.Sound.Music(A(0));break;
                     case "RMU":game.Sound.Recall();break;
@@ -200,7 +219,7 @@ namespace NewGame.CaveStory
                     case "FMU":game.Sound.Fade();break;
                     case "FAI":case "FAO":game.Effects.Fade(op=="FAI",A(0));return;
                     case "FLA":game.Effects.Flash(0,0,2);break;
-                    case "MNA":break;
+                    case "MNA":game.StartMapName();break;
                     default:Fail("<"+op+" in "+game.Map.MapName);break;
                 }
             }

@@ -7,6 +7,26 @@ namespace NewGame.CaveStory
     [Serializable] public sealed class TeleportPermission {public int slot,ev;}
     public sealed partial class OpeningGame
     {
+        public readonly HashSet<int> MappedStages=new HashSet<int>();
+        // INP addresses inactive NPCs by event, even after the actor cleanup pass.
+        readonly List<StageActor> inactiveEvents=new List<StageActor>();
+        internal void RestoreCheckable(int ev,int type,int direction)
+        {
+            for(int i=inactiveEvents.Count-1;i>=0;i--)
+            {
+                var actor=inactiveEvents[i];
+                if(actor.Event!=ev)continue;
+                Actors.Add(actor);
+                inactiveEvents.RemoveAt(i);
+            }
+            foreach(var actor in Actors.ToArray())
+            {
+                if(actor.Alive||actor.IsStageBoss||actor.Event!=ev)continue;
+                actor.Alive=true;
+                actor.bits|=8192;
+                actor.Change(type,direction,Map.Stage);
+            }
+        }
         public readonly HashSet<int> SeenScenes=new HashSet<int>();
         public void FaceEvent(int target){SetBackPose(target==3);if(target==3)return;if(target==0||target==2)Player.Direction=target;else{var a=Actors.Find(n=>n.Alive&&n.Event==target);if(a!=null)Player.Direction=Player.X<a.x?2:0;}}
         public bool Captured,PlayerHidden,WindPush;
@@ -14,9 +34,15 @@ namespace NewGame.CaveStory
         public void SpawnExperience(int x,int y,int value){while(value>0){int v=value>=20?20:value>=5?5:1;var a=SpawnActor(1,x,y,0,0,0);if(a==null)break;a.exp=v;value-=v;}}
         public int ShakeTicks,BossEvent,Equipment;
         private StageActor cameraTarget;
-        private int focusSpeed=8;
-        public void FocusActor(int ev,int speed=8){focusSpeed=Math.Max(1,speed);cameraTarget=Actors.Find(a=>a.Alive&&a.Event==ev);}
-        public void FocusPlayer(int speed=8){focusSpeed=Math.Max(1,speed);cameraTarget=null;}
+        private int focusSpeed=16;
+        public void FocusActor(int ev,int speed=8)
+        {
+            var actor=Actors.Find(a=>!a.IsStageBoss&&a.Event==ev);
+            if(actor==null)return;
+            focusSpeed=Math.Max(1,speed);
+            cameraTarget=actor;
+        }
+        public void FocusPlayer(int speed=16){focusSpeed=Math.Max(1,speed);cameraTarget=null;}
         public readonly Dictionary<int,int> Teleports=new Dictionary<int,int>();
         private int pendingEvent=-1;
         public bool TeleportMenu {get;private set;}
@@ -35,15 +61,15 @@ namespace NewGame.CaveStory
             if(Flow!=GameFlow.Playing||InventoryOpen||AreaMapOpen||TeleportMenu)return;
             if(ItemInspection){Script.Tick();CompleteItemInspection();return;}
             if(IslandActive){StepIsland();return;}
+            AdvanceMapName();
             if(CreditsActive)Roll.Step(this);
             if(!Script.Active)return;
-            if(!Script.WorldFrozen){if(Health>0)StepPlayerTimers();StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(Health>0&&!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();up=aimDown=false;StepPose(false,false);}}
+            if(!Script.WorldFrozen){if(Health>0)StepPlayerTimers();StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(Health>0&&!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false,control:false);ResolveActorSolids();up=aimDown=false;StepPose(false,false);}FollowCamera();}
             Hud.StepBoss(Boss);
-            Script.Tick();FollowCamera();Draw();
+            Script.Tick();Draw();
         }
         private void StepActors(bool collisions)
         {
-            if(ShakeTicks>0)ShakeTicks--;
             StepStageBoss();
             int count=Actors.Count;
             for(int i=0;i<count;i++)
@@ -56,7 +82,12 @@ namespace NewGame.CaveStory
                 if(a.Enemy&&(a.bits&128)==0&&(a.bits&8192)==0&&!Captured&&a.Touches(Player.X,Player.Y,4*512,7*512)){Damage(a.damage);}
                 if((a.bits&256)!=0&&a.Touches(Player.X,Player.Y,4*512,7*512))QueueEvent(a.Event);
             }
-            for(int i=Actors.Count-1;i>=0;i--)if(!Actors[i].Alive&&!Actors[i].IsStageBoss){Destroy(Actors[i].Renderer.gameObject);Actors.RemoveAt(i);}
+            for(int i=Actors.Count-1;i>=0;i--)if(!Actors[i].Alive&&!Actors[i].IsStageBoss){
+                var actor=Actors[i];
+                if(actor.Event!=0)inactiveEvents.Add(actor);
+                else Destroy(actor.Renderer.gameObject);
+                Actors.RemoveAt(i);
+            }
         }
         private StageActor solidInteraction;
         public void ResolveActorSolids()
@@ -71,8 +102,12 @@ namespace NewGame.CaveStory
                 else continue;
                 if(hit!=0&&(a.bits&8192)!=0)solidInteraction=a;
                 Player.Flags|=hit;
-                if((a.bits&128)!=0&&(a.bits&8192)==0&&!Captured&&a.damage>0&&
-                   (((hit&4)!=0&&a.xm<0)||((hit&1)!=0&&a.xm>0)||((hit&8)!=0&&a.ym<0)||((hit&2)!=0&&a.ym>0)))Damage(a.damage);
+                if((a.bits&128)==0||a.damage<=0||Captured)continue;
+                if(!a.IsStageBoss&&((a.bits&8192)!=0||Script.Active&&!Script.FreeControl))continue;
+                bool side=(hit&4)!=0&&a.xm<0||(hit&1)!=0&&a.xm>0;
+                bool vertical=(hit&8)!=0&&a.ym<0||(hit&2)!=0&&a.ym>0;
+                // HitMyCharBoss only tests horizontal motion for directional damage.
+                if(side||(!a.IsStageBoss&&vertical))Damage(a.damage);
             }
         }
         public void ShowTeleportMenu()

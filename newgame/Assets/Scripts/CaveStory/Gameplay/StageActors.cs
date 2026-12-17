@@ -43,6 +43,7 @@ namespace NewGame.CaveStory
             return list;
         }
         static int Word(byte[] b,int o)=>b[o]|b[o+1]<<8;
+        internal static int TypeCount => Resources.Load<TextAsset>("CaveStory/NpcTable").bytes.Length/24;
         private void Configure(StageEntry stage)
         {
             var b=Resources.Load<TextAsset>("CaveStory/NpcTable").bytes;int n=b.Length/24;

@@ -22,7 +22,12 @@ namespace NewGame.CaveStory
         public int CurlyTargetWait,CurlyTargetX,CurlyTargetY,SuperX,SuperY;
         public int WaterY=int.MaxValue,Air=1000,MovementMode;
         public bool PlayerInvincible=>invincible>0;
-        public void FocusBoss(int index){cameraTarget=BossParts!=null&&index<BossParts.Length?BossParts[index]:null;}
+        public void FocusBoss(int index,int speed=16)
+        {
+            if(BossParts==null||index<0||index>=BossParts.Length)return;
+            cameraTarget=BossParts[index];
+            focusSpeed=Math.Max(1,speed);
+        }
         public void ResetLabyrinthState(){InventoryOpen=false;WaterY=int.MaxValue;Air=1000;MovementMode=0;CurlyTargetWait=SuperX=SuperY=0;Player.BoostFuel=50;Player.BoostDirection=-1;}
         public void TickAir()
         {
@@ -48,7 +53,7 @@ namespace NewGame.CaveStory
         public void StartNewGame(bool extended){ExtendedMovement=extended;Restart();}
         public const int MaxStamina=150;
         public int Stamina { get; private set; }=MaxStamina;
-        public void TickPlayer(bool left,bool right,bool jump,bool pressed,bool upKey,bool downKey,bool sprintHeld=false)
+        public void TickPlayer(bool left,bool right,bool jump,bool pressed,bool upKey,bool downKey,bool sprintHeld=false,bool control=true)
         {
             bool grounded=(Player.Flags&0x38)!=0;
             int oldFlags=Player.Flags,oldX=Player.X,oldY=Player.Y,oldVY=Player.VY;
@@ -59,13 +64,14 @@ namespace NewGame.CaveStory
             if(MovementMode==1)
             {
                 up=aimDown=false;
-                Player.TickStream(Map.Data,left,right,upKey,downKey);
+                Player.TickStream(Map.Data,left,right,upKey,downKey,control);
             }
             else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment,running,WindPush);
             WindPush=false;
             if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
             if(MovementMode==0)
             {
+                TrackPlayer(oldX,oldY,upKey,downKey);
                 if(pressed&&grounded&&Player.VY<0)Sound.Sound(15);
                 BoostFeedback(oldX,oldY,oldVY,oldFlags,pressed);
             }
@@ -77,11 +83,12 @@ namespace NewGame.CaveStory
     public sealed partial class CavePlayer
     {
         public int BoostFuel=50,BoostDirection=-1;
-        public void TickStream(MapData map,bool left,bool right,bool up,bool down)
+        public void TickStream(MapData map,bool left,bool right,bool up,bool down,bool control=true)
         {
             Left=left;Right=right;
-            VX=left||right?VX+(left?-256:0)+(right?256:0):Math.Abs(VX)<128?0:VX-Math.Sign(VX)*128;
-            VY=up||down?VY+(up?-256:0)+(down?256:0):Math.Abs(VY)<128?0:VY-Math.Sign(VY)*128;
+            int Drift(int speed)=>speed<128&&speed>(control?-128:-64)?0:speed-Math.Sign(speed)*128;
+            VX=control&&(left||right)?VX+(left?-256:0)+(right?256:0):Drift(VX);
+            VY=control&&(up||down)?VY+(up?-256:0)+(down?256:0):Drift(VY);
             VX=Math.Max(-1024,Math.Min(1024,VX));VY=Math.Max(-1024,Math.Min(1024,VY));
             if(up||down){if(left)VX=Math.Max(-780,VX);if(right)VX=Math.Min(780,VX);}
             if(left||right){if(up)VY=Math.Max(-780,VY);if(down)VY=Math.Min(780,VY);}

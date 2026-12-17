@@ -52,7 +52,7 @@ namespace NewGame.CaveStory
                 }
                 if((a==0x42||a==0x62)&&Math.Abs(X-x*8192)<8*512&&Math.Abs(Y-y*8192)<7*512)Flags|=a==0x62?0xD00:0x400;
                 if((a>=0x80&&a<=0x83||a>=0xa0&&a<=0xa3)&&Math.Abs(X-x*8192)<11*512&&Math.Abs(Y-y*8192)<14*512)Flags|=0x1000<<(a&3);
-                if((a>=0xa0&&a<=0xa3)||a==0x60||a==0x61||(a>=0x70&&a<=0x77))Flags|=JudgeHitMyCharWater(x,y);
+                if((a>=0xa0&&a<=0xa3)||a==0x02||a==0x60||a==0x61||(a>=0x70&&a<=0x77))Flags|=JudgeHitMyCharWater(x,y);
             }
         }
     }

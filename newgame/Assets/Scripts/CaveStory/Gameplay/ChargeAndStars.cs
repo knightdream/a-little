@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Linq;
 namespace NewGame.CaveStory
 {
     public sealed partial class OpeningGame
@@ -6,7 +7,8 @@ namespace NewGame.CaveStory
         public int StarCount {get;private set;}
         public void StepTrigger(bool held,bool pressed,int direction)
         {
-            StepWeaponRecharge(held);
+            if(!Combat.AcceptTrigger(held,pressed,direction)||PlayerHidden)return;
+            StepWeaponRecharge(held,pressed);
             Combat.UpdateTrigger(held,pressed,direction);
         }
     }
@@ -15,19 +17,33 @@ namespace NewGame.CaveStory
     {
         public bool TriggerHeld {get;private set;}
         public int Aim {get;private set;}
-        int chargeTicks,bubbleWait,starPhase;
+        int chargeTicks,bubbleWait,starPhase,triggerCooldown;
+        internal bool AcceptTrigger(bool held,bool pressed,int direction)
+        {
+            // Existing bubbles read live aim and release even at the shot limit.
+            TriggerHeld=held;
+            Aim=direction;
+            if(triggerCooldown>0)triggerCooldown--;
+            if(pressed&&triggerCooldown!=0)return false;
+            if(pressed)triggerCooldown=4;
+            int id=game.SelectedWeapon;
+            if(id==4||id==7)
+            {
+                int limit=id==4?5:game.WeaponLevel==1?4:16;
+                if(Shots.Count(s=>s.Weapon==id)>=limit)return false;
+            }
+            return true;
+        }
         public void ResetTrigger()
         {
             TriggerHeld=false;
-            bubbleWait=0;automaticWait=6;
+            chargeTicks=bubbleWait=0;automaticWait=6;
             if(game.SelectedWeapon==13){game.WeaponLevel=1;game.WeaponExperience=0;}
         }
 
         public void UpdateTrigger(bool held,bool pressed,int direction)
         {
-            bool released=TriggerHeld&&!held;
-            TriggerHeld=held;
-            Aim=direction;
+            bool released=chargeTicks>0&&!held;
             if(game.SelectedWeapon==13)
             {
                 int level=game.WeaponLevel;
@@ -35,10 +51,11 @@ namespace NewGame.CaveStory
                 if(held)
                 {
                     game.GainExperience((game.Equipment&8)!=0?3:2);
+                    chargeTicks++;
                     if(!full&&game.WeaponLevel==3&&game.WeaponExperience>=200)game.Sound.Sound(65);
-                    else if(!full&&++chargeTicks%4==0)game.Sound.Sound(58+level);
+                    else if(!full&&chargeTicks/2%2==1)game.Sound.Sound(58+level);
                 }
-                else {game.WeaponLevel=1;game.WeaponExperience=0;}
+                else {chargeTicks=0;game.WeaponLevel=1;game.WeaponExperience=0;}
                 if(pressed||released&&level>1)
                     FireSpur(direction,level==1?6:level==2?37:full?39:38);
             }
@@ -57,7 +74,11 @@ namespace NewGame.CaveStory
             var p=game.Player;
             int dx=direction==0?-6:direction==2?6:p.Direction==0?-1:1;
             int dy=direction==1?-8:direction==3?8:3;
-            if(SpawnBullet(code,p.X+dx*512,p.Y+dy*512,direction)==null)return false;
+            if(!game.SpendAmmo())return false;
+            bool previous=firing;firing=true;
+            var beam=SpawnBullet(code,p.X+dx*512,p.Y+dy*512,direction);
+            firing=previous;
+            if(beam==null)return false;
             Muzzle(direction);
             game.Sound.Sound(code==6?49:code+25);
             return true;
