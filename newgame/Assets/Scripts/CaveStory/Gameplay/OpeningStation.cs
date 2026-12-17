@@ -32,7 +32,7 @@ namespace NewGame.CaveStory
                 if(!((type==16&&ev==16)||(type==17&&ev==17)))continue;
                 var station=new OpeningStation{X=bytes[i]|bytes[i+1]<<8,Y=bytes[i+2]|bytes[i+3]<<8,Type=type,Event=ev};
                 station.Renderer=new GameObject(type==16?"Save point":"Health refill").AddComponent<SpriteRenderer>();
-                station.Renderer.transform.SetParent(parent,false);station.Renderer.transform.localPosition=new Vector3(station.X,-station.Y,0);station.Renderer.sortingOrder=1;
+                station.Renderer.transform.SetParent(parent,false);station.Renderer.transform.localPosition=new Vector3(station.X,-station.Y,0);station.Renderer.sortingOrder=170+(i-8)/12-512;
                 station.Step();list.Add(station);
             }
             return list;

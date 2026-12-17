@@ -27,7 +27,7 @@ namespace NewGame.CaveStory
         private void SetFlash(int x,int y,int mode)=>Game.Effects.Flash(x,y,mode);
         private void SetDestroyNpChar(int x,int y,int width,int count)=>Game.Burst(x,y,width,count);
         private void SetNpChar(int type,int x,int y,int vx,int vy,int direction,StageActor parent,int index)
-        {if(HasPort(type)){var a=Game.SpawnActor(type,x,y,vx,vy,direction);if(a!=null)a.pNpc=parent;}}
+        {if(HasPort(type)){var a=Game.SpawnActor(type,x,y,vx,vy,direction,index);if(a!=null)a.pNpc=parent;}}
         private int CountArmsBullet(int weapon)=>Game.Combat==null?0:Game.Combat.Shots.FindAll(s=>s.Weapon==weapon).Count;
         private void VanishNpChar(StageActor a){a.Remove();}
         private void SetExpObjects(int x,int y,int value){Game.SpawnExperience(x,y,value);}
@@ -36,7 +36,29 @@ namespace NewGame.CaveStory
         private void DamageMyChar(int amount){Game.Damage(amount);}
         private int GetSin(int deg)=>(int)(Math.Sin((deg&255)*6.2831998/256.0)*512.0);
         private int GetCos(int deg)=>GetSin(deg+64);
-        private int GetArktan(int x,int y)=>(int)(Math.Atan2(-y,-x)*256/(Math.PI*2))&255;
+        // Triangle.cpp rounds toward the next entry in the first octant.
+        static readonly int[] tangent=BuildTangent();
+        static int[] BuildTangent()
+        {
+            var table=new int[33];
+            for(int i=0;i<table.Length;i++)
+            {
+                float a=i*6.2831855f/256f;
+                table[i]=(int)((float)Math.Sin(a)/(float)Math.Cos(a)*8192f);
+            }
+            return table;
+        }
+        private int GetArktan(int x,int y)
+        {
+            int ax=Math.Abs(x),ay=Math.Abs(y);
+            if((ax|ay)==0)return 0;
+            int ratio=(int)((long)Math.Min(ax,ay)*8192/Math.Max(ax,ay));
+            int a=0;
+            while(a<32&&tangent[a]<ratio)a++;
+            if(ay>=ax)a=64-a;
+            if(x>=0)a=128-a;
+            return (y<0?a:-a)&255;
+        }
         public void Animate(int state,int direction)
         {
             act_no=state; // ANP preserves timers until the new action resets them.
@@ -45,7 +67,7 @@ namespace NewGame.CaveStory
         public static StageActor Spawn(OpeningGame game,int type,int x,int y,int vx,int vy,int direction,Transform parent)
         {
             var a=new StageActor{Game=game,Type=type,x=x,y=y,xm=vx,ym=vy,direct=direction};a.Configure(game.Map.Stage);
-            a.Renderer=new GameObject("Spawned NPC "+type).AddComponent<SpriteRenderer>();a.Renderer.sortingOrder=1;a.Renderer.transform.SetParent(parent);return a;
+            a.Renderer=new GameObject("Spawned NPC "+type).AddComponent<SpriteRenderer>();a.Renderer.transform.SetParent(parent);return a;
         }
         public void Hit(int amount)
         {
@@ -53,7 +75,7 @@ namespace NewGame.CaveStory
             if(IsStageBoss){HitBoss(amount);return;}
             if(life<=0)return;
             AccumulateDamage(amount);
-            life-=amount;if(life<=0||shock==0)Game.Sound.Sound(life<=0?destroy_voice:hit_voice);shock=16;
+            life-=amount;if(life<=0||shock==0)Game.Sound.Sound(life<=0?destroy_voice:hit_voice);shock=16;Draw();
             if(life>0)return;
             Game.FinishBossBar(this);
             if((bits&512)!=0){bits&=~32;Game.Captured=false;Game.QueueEvent(Event);}

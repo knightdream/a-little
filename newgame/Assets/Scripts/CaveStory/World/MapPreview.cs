@@ -70,28 +70,46 @@ namespace NewGame.CaveStory
         }
         public void ChangeTile(int x,int y,byte value)
         {
+            if(Data.Tile(x,y)==value)return;
+            for(int i=winds.Count-1;i>=0;i--)
+            {
+                var wind=winds[i].Item1;
+                if(wind.transform.localPosition!=new Vector3(x,-y,0))continue;
+                winds.RemoveAt(i);
+                Retire(wind.transform);
+            }
             var old=root.transform.Find("Tile "+x+","+y);
-            if(old!=null){old.gameObject.SetActive(false);if(Application.isPlaying)Destroy(old.gameObject);else DestroyImmediate(old.gameObject);TileCount--;}
+            if(old!=null){Retire(old);TileCount--;}
             var overlay=root.transform.Find("Breakable overlay "+x+","+y);
-            if(overlay!=null){overlay.gameObject.SetActive(false);if(Application.isPlaying)Destroy(overlay.gameObject);else DestroyImmediate(overlay.gameObject);OverlayCount--;}
+            if(overlay!=null){Retire(overlay);OverlayCount--;}
             Data.SetTile(x,y,value);int layer=MapData.Layer(Data.Attribute(x,y));
+            byte a=Data.Attribute(x,y);
+            if((a&0xdc)==0x80)winds.Add(System.Tuple.Create(AddTile("Wind",x,y,NewGame.CaveArt.Get("Caret",224,48,16,16),4),a));
             if(layer>=0){AddTile("Tile "+x+","+y,x,y,NewGame.CaveArt.Get("Tilesets/"+Stage.tileset,value%16*16,value/16*16,16,16),layer);TileCount++;}
             if(Data.Attribute(x,y)==0x43){AddTile("Breakable overlay "+x+","+y,x,y,NewGame.CaveArt.Get("Items",256,48,16,16),3);OverlayCount++;}
+        }
+        private void Retire(Transform tile)
+        {
+            tile.name="Retired";
+            tile.gameObject.SetActive(false);
+            if(Application.isPlaying)Destroy(tile.gameObject);else DestroyImmediate(tile.gameObject);
         }
         private SpriteRenderer AddTile(string name,int x,int y,Sprite sprite,int layer)
         {
             var tile=new GameObject(name);tile.transform.SetParent(root.transform,false);tile.transform.localPosition=new Vector3(x,-y,0);
             var renderer=tile.AddComponent<SpriteRenderer>();renderer.sprite=sprite;// Game.cpp draws wind after stars, then solid foreground and its overlay.
-            renderer.sortingOrder=layer==0?-2:layer==4?6:layer==2?7:8;return renderer;
+            renderer.sortingOrder=layer==0?-540:layer==4?6:layer==2?7:8;return renderer;
         }
         public void Fit()
         {
             View.transform.position=new Vector3((Data.Width-1)*.5f,-(Data.Height-1)*.5f,-10);
             View.orthographicSize=Mathf.Max(Data.Height*.5f,Data.Width/(2*View.aspect))+.75f;
         }
-        private void LateUpdate()
+        private void LateUpdate()=>AdvanceScene();
+        public void AdvanceScene()
         {
-            int frame=((int)(Time.time*50)*2)%16;
+            background.Advance();
+            int frame=(background.SceneTick*2)%16;
             foreach(var wind in winds)
             {
                 int d=wind.Item2&3;

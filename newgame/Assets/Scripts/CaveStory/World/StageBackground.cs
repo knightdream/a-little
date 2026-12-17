@@ -11,19 +11,21 @@ namespace NewGame.CaveStory
         private readonly List<SpriteRenderer> pool=new List<SpriteRenderer>();
         private int used;
         public int WaterY=3840;
+        public int SceneTick {get;private set;}
+        public void Advance()=>SceneTick++;
         public void SetStage(StageEntry value)
         {
-            stage=value;view=GetComponent<Camera>();WaterY=3840;
+            SceneTick=0;stage=value;view=GetComponent<Camera>();WaterY=3840;
             Camera.onPreCull-=Draw;Camera.onPreCull+=Draw;
             texture=Resources.Load<Texture2D>("CaveStory/Backgrounds/"+stage.background);
             foreach(var item in pool)item.enabled=false;
         }
-        private void Put(float x,float y,int sx,int sy,int w,int h,float left,float top,int order=-100)
+        private void Put(float x,float y,int sx,int sy,int w,int h,float left,float top,int order=-600)
         {
             if(used==pool.Count)
             {
                 var go=new GameObject("Background tile");go.transform.SetParent(transform);
-                var sr=go.AddComponent<SpriteRenderer>();sr.sortingOrder=-100;pool.Add(sr);
+                var sr=go.AddComponent<SpriteRenderer>();sr.sortingOrder=-600;pool.Add(sr);
             }
             var item=pool[used++];item.enabled=true;item.sortingOrder=order;
             item.sprite=NewGame.CaveArt.Get("Backgrounds/"+stage.background,sx,sy,w,h);
@@ -37,8 +39,8 @@ namespace NewGame.CaveStory
             float left=view.transform.position.x-view.orthographicSize*view.aspect;
             float top=view.transform.position.y+view.orthographicSize;
             int width=Mathf.CeilToInt(view.orthographicSize*2*view.aspect*16),height=Mathf.CeilToInt(view.orthographicSize*2*16);
-            float cameraX=left*16+8,cameraY=-top*16+8;
-            int tick=(int)(Time.time*50);
+            float cameraX=left*16,cameraY=-top*16;
+            int tick=SceneTick;
             string mode=stage.backgroundType;
             if(mode=="CLOUDS"||mode=="CLOUDS_WINDY")
             {

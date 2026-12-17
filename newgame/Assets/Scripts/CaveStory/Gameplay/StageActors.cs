@@ -11,7 +11,13 @@ namespace NewGame.CaveStory
         public Bounds hit,view;
         public SpriteRenderer Renderer;
         public bool Enemy=>damage>0||Type==59||Type==64||Type==65||Type==68||Type==88;
-        public bool Supported=>IsStageBoss||HasPort(Type)||Type==59||Type==64||Type==65||Type==0||Type==15||Type==18||Type==21||Type==30||Type==32||Type==37||Type==39||Type==119||Type==60||Type==61||Type==62;
+        public bool Supported=>IsStageBoss||HasPort(Type);
+        public int Slot {get;private set;}
+        internal void AssignSlot(int slot)
+        {
+            Slot=slot;
+            if(Renderer!=null)Renderer.sortingOrder=slot-512;
+        }
         private string sheet;
         public static List<StageActor> Load(StageEntry stage,HashSet<int> flags,Transform parent,OpeningGame game=null)
         {
@@ -32,12 +38,9 @@ namespace NewGame.CaveStory
                 }
                 if((a.bits&2048)!=0?!flags.Contains(a.FlagId):(a.bits&16384)!=0&&flags.Contains(a.FlagId))continue;
                 // Save/refill stations have their own animation component.
-                if(a.Type==16||a.Type==17)continue;
-                a.Renderer=new GameObject("NPC "+a.Type+" event "+a.Event).AddComponent<SpriteRenderer>();a.Renderer.transform.SetParent(parent);a.Renderer.sortingOrder=1;
-                if(a.Type==64){a.y+=3*512;a.act_no=1;}
-                if(a.Type==65){a.tgt_x=a.x;a.tgt_y=a.y;a.act_no=1;a.act_wait=(o/12*17)%51;}
-                if(a.Type==30&&a.direct==2)a.y+=8192; // Ported type 21 applies its own one-time offset.
-                if(a.Type==62){a.x-=4*512;a.y+=8192;}
+                if(a.Type==16&&a.Event==16||a.Type==17&&a.Event==17)continue;
+                a.Renderer=new GameObject("NPC "+a.Type+" event "+a.Event).AddComponent<SpriteRenderer>();a.Renderer.transform.SetParent(parent);a.AssignSlot(170+(o-8)/12);
+                a.random+=(uint)a.Slot;
                 a.Draw();list.Add(a);
             }
             return list;
@@ -104,66 +107,21 @@ namespace NewGame.CaveStory
             if(pNpc!=null&&!pNpc.Alive){Remove();return;}
             if(HasPort(Type)&&ShowStandalone()){StepDamage();Draw();return;}
             if(HasPort(Type)){RunPort();if(Alive&&(bits&8)==0)Collide(map);}
-            else if(Type==64)
-            {
-                if(act_no==1)
-                {
-                    direct=x>player.X?0:2;if(tgt_x<100)tgt_x++;
-                    if(act_wait>=8&&Near(player,112,80,80))ani_no=1;else{if(act_wait<8)act_wait++;ani_no=0;}
-                    if(shock>0||(act_wait>=8&&tgt_x>=100&&Near(player,64,80,48))){act_no=2;ani_no=0;act_wait=0;}
-                }
-                else if(act_no==2){if(++act_wait>8){act_no=3;ani_no=2;ym=-1535;xm=direct==0?-256:256;}}
-                else if(act_no==3&&(flag&8)!=0){xm=0;act_wait=0;ani_no=0;act_no=1;}
-                ym=Math.Min(1535,ym+64);x+=xm;y+=ym;Collide(map);
-            }
-            else if(Type==65)
-            {
-                if(act_no==1){if(++act_wait>=50){act_wait=0;act_no=2;ym=768;}}
-                else{direct=player.X<x?0:2;if(tgt_y<y)ym-=16;if(tgt_y>y)ym+=16;ym=Math.Max(-768,Math.Min(768,ym));}
-                x+=xm;y+=ym;Collide(map);if(++ani_wait>1){ani_wait=0;ani_no=(ani_no+1)%3;}
-            }
-            else if(Type==59)
-            {
-                bool near=Near(player,64,64,64);
-                if(act_no==0)act_no=1;
-                if(act_no==1&&near){act_no=2;ani_wait=0;}
-                else if(act_no==2&&++ani_wait>2){ani_wait=0;if(++ani_no==2)act_no=3;}
-                else if(act_no==3&&!near){act_no=4;ani_wait=0;}
-                else if(act_no==4&&++ani_wait>2){ani_wait=0;if(--ani_no==0)act_no=1;}
-            }
-            else if(Type==32){if(++ani_wait>2){ani_wait=0;ani_no=(ani_no+1)%2;}}
             StepDamage();Draw();
         }
-        bool Near(CavePlayer p,int dx,int up,int down)=>x-dx*512<p.X&&x+dx*512>p.X&&y-up*512<p.Y&&y+down*512>p.Y;
         public void Draw()
         {
             if(Renderer==null)return;Renderer.enabled=Alive;if(!Alive)return;
             // Dormant boss parts sit above the map in ending scenes whose atlas has no boss frames.
             // The original blitter clips these off-screen parts before sampling their source rectangle.
             if(IsStageBoss&&y+view.bottom<0){Renderer.enabled=false;return;}
-            int sx=0,sy=0,w=16,h=16;
-            if(IsStageBoss||HasPort(Type)){sx=rect.left;sy=rect.top;w=rect.right-rect.left;h=rect.bottom-rect.top;if(w<=0||h<=0){Renderer.enabled=false;return;}}
-            else switch(Type)
-            {
-                case 64:sx=ani_no*16;sy=direct==0?0:16;break;
-                case 65:sx=32+ani_no*16;sy=direct==0?32:48;break;
-                case 59:int frame=shock>0?3:ani_no;sx=frame==0?224:192+frame*16;sy=frame==0?16:80;h=24;break;
-                case 18:sx=direct==0?224:192;sy=direct==0?16:112;h=24;break;
-                case 15:sx=240;break;
-                case 21:sx=224;sy=40;h=8;break;
-                case 30:sx=direct==0?48:0;sy=direct==0?0:32;break;
-                case 62:sx=272;sy=192;h=24;break;
-                case 32:sx=32+ani_no*16;sy=96;break;
-                case 37:sx=192;sy=16;break;
-                case 39:sx=192;sy=0;break;
-                case 119:sx=248;sy=184;w=24;break;
-                case 60:sx=0;sy=direct==0?64:80;break;
-                case 61:sx=224;sy=direct==0?32:48;break;
-                default:Renderer.enabled=false;return;
-            }
+            int sx=rect.left,sy=rect.top,w=rect.right-sx,h=rect.bottom-sy;
+            if(w<=0||h<=0){Renderer.enabled=false;return;}
+            int jitter=shock==0?0:2*((shock/2)%2)-1;
+            int left=(x-(direct==0?view.front:view.back))/512+jitter;
+            int top=(y-view.top)/512;
             Renderer.sprite=NewGame.CaveArt.Get(DisplaySheet(),sx,sy,w,h);
-            Renderer.transform.position=new Vector3((x/512-(direct==0?view.front:view.back)/512+w*.5f)/16f,-(y/512-view.top/512+h*.5f)/16f,0);
-            Renderer.color=shock>0?new Color(1,.65f,.65f):Color.white;
+            Renderer.transform.position=new Vector3((left+w*.5f)/16f,-(top+h*.5f)/16f,0);
         }
         public bool Touches(int px,int py,int hx,int hy)=>Alive&&px+hx>x-(direct==0?hit.front:hit.back)&&px-hx<x+(direct==0?hit.back:hit.front)&&py+hy>y-hit.top&&py-hy<y+hit.bottom;
     }

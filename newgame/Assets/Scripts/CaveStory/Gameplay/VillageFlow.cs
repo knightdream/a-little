@@ -22,6 +22,14 @@ namespace NewGame.CaveStory
             foreach(var actor in Actors.ToArray())
             {
                 if(actor.Alive||actor.IsStageBoss||actor.Event!=ev)continue;
+                if(npcSlots[actor.Slot]?.Alive==true)
+                {
+                    int slot=Array.FindIndex(npcSlots,a=>a==null||!a.Alive);
+                    while(slot>=0&&stationSlots[slot])slot=Array.FindIndex(npcSlots,slot+1,a=>a==null||!a.Alive);
+                    if(slot<0)continue;
+                    actor.AssignSlot(slot);
+                }
+                npcSlots[actor.Slot]=actor;
                 actor.Alive=true;
                 actor.bits|=8192;
                 actor.Change(type,direction,Map.Stage);
@@ -49,10 +57,25 @@ namespace NewGame.CaveStory
         public StageActor Boss=>!bossBarActive?null:stageBossBar&&BossParts!=null&&BossParts[0].Alive&&BossParts[0].life>0?BossParts[0]:Actors.Find(a=>a.Alive&&a.life>0&&a.Event==BossEvent&&(a.bits&512)!=0);
         public void QueueEvent(int ev){if(pendingEvent<0)pendingEvent=ev;}
         public void ResolvePendingEvent(){if(pendingEvent>=0&&!Script.Active){int ev=pendingEvent;pendingEvent=-1;StartEvent(ev);}}
-        public StageActor SpawnActor(int type,int x,int y,int vx,int vy,int direction)
+        readonly StageActor[] npcSlots=new StageActor[512];
+        readonly bool[] stationSlots=new bool[512];
+        void IndexActors()
         {
-            if(Actors.FindAll(a=>a.Alive&&!a.IsStageBoss).Count>=512)return null;
-            var actor=StageActor.Spawn(this,type,x,y,vx,vy,direction,doorRoot.transform);Actors.Add(actor);return actor;
+            Array.Clear(npcSlots,0,npcSlots.Length);
+            Array.Clear(stationSlots,0,stationSlots.Length);
+            foreach(var a in Actors)if(a.Alive&&!a.IsStageBoss)npcSlots[a.Slot]=a;
+            foreach(var station in Stations)stationSlots[station.Renderer.sortingOrder+512]=true;
+        }
+        public StageActor SpawnActor(int type,int x,int y,int vx,int vy,int direction,int start=0)
+        {
+            int slot=start;
+            while(slot<512&&(stationSlots[slot]||npcSlots[slot]?.Alive==true))slot++;
+            if(slot>=512)return null;
+            var actor=StageActor.Spawn(this,type,x,y,vx,vy,direction,doorRoot.transform);
+            actor.AssignSlot(slot);
+            npcSlots[slot]=actor;
+            Actors.Add(actor);
+            return actor;
         }
         public void RemoveActorType(int type){foreach(var a in Actors)if(a.Type==type)a.Remove();}
         public void AnimateActors(int ev,int state,int direction){Actors.Find(a=>a.Alive&&a.Event==ev)?.Animate(state,direction);}
@@ -70,11 +93,15 @@ namespace NewGame.CaveStory
         }
         private void StepActors(bool collisions)
         {
+            IndexActors();
+            // Newly spawned actors only run this tick if their slot is still ahead.
+            for(int i=0;i<npcSlots.Length;i++)npcSlots[i]?.Step(Player,Map.Data);
             StepStageBoss();
+            Map.AdvanceScene();
             int count=Actors.Count;
             for(int i=0;i<count;i++)
             {
-                var a=Actors[i];a.Step(Player,Map.Data);
+                var a=Actors[i];
                 if(collisions&&Health==0)break;
                 if(!collisions||!a.Alive)continue;
                 if((a.Type==1||a.Type==87||a.Type==86&&(HasWeapon(5)||HasWeapon(10)))&&a.Touches(Player.X,Player.Y,4*512,7*512))

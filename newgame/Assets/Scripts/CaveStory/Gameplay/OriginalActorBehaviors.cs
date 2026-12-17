@@ -18,6 +18,8 @@ private static readonly Frame[] Frames8_rcLeft={new Frame(80, 80,  96, 96),new F
 private static readonly Frame[] Frames8_rcRight={new Frame(80, 96,  96, 112),new Frame(96, 96, 112, 112)};
 private static readonly Frame[] Frames9_rect_left={new Frame(0, 0, 40, 24),new Frame(80, 0, 120, 24),new Frame(120, 0, 160, 24)};
 private static readonly Frame[] Frames9_rect_right={new Frame(0, 24, 40, 48),new Frame(80, 24, 120, 48),new Frame(120, 24, 160, 48)};
+private static readonly Frame[] Frames10_rect_left={new Frame(0, 0, 40, 24),new Frame(40, 0, 80, 24),new Frame(80, 0, 120, 24),new Frame(120, 0, 160, 24)};
+private static readonly Frame[] Frames10_rect_right={new Frame(0, 24, 40, 48),new Frame(40, 24, 80, 48),new Frame(80, 24, 120, 48),new Frame(120, 24, 160, 48)};
 private static readonly Frame[] Frames11_rect_left={new Frame(208, 104, 224, 120),new Frame(224, 104, 240, 120),new Frame(240, 104, 256, 120)};
 private static readonly Frame[] Frames12_rect_left={new Frame(0, 0, 40, 24),new Frame(160, 0, 200, 24),new Frame(80, 0, 120, 24),new Frame(120, 0, 160, 24),new Frame(240, 0, 280, 24),new Frame(200, 0, 240, 24),new Frame(280, 0, 320, 24),new Frame(0, 0, 0, 0),new Frame(80, 48, 120, 72),new Frame(0, 48, 40, 72),new Frame(0, 0, 40, 24),new Frame(40, 48, 80, 72),new Frame(0, 0, 40, 24),new Frame(280, 0, 320, 24)};
 private static readonly Frame[] Frames12_rect_right={new Frame(0, 24, 40, 48),new Frame(160, 24, 200, 48),new Frame(80, 24, 120, 48),new Frame(120, 24, 160, 48),new Frame(240, 24, 280, 48),new Frame(200, 24, 240, 48),new Frame(280, 24, 320, 48),new Frame(0, 0, 0, 0),new Frame(80, 72, 120, 96),new Frame(0, 72, 40, 96),new Frame(0, 24, 40, 48),new Frame(40, 72, 80, 96),new Frame(0, 24, 40, 48),new Frame(280, 24, 320, 48)};
@@ -27,6 +29,8 @@ private static readonly Frame[] Frames15_rcLeft={new Frame(240, 0, 256, 16),new 
 private static readonly Frame[] Frames16_rect={new Frame(96, 16, 112, 32),new Frame(112, 16, 128, 32),new Frame(128, 16, 144, 32),new Frame(144, 16, 160, 32),new Frame(160, 16, 176, 32),new Frame(176, 16, 192, 32),new Frame(192, 16, 208, 32),new Frame(208, 16, 224, 32)};
 private static readonly Frame[] Frames17_rect={new Frame(288, 0, 304, 16),new Frame(304, 0, 320, 16)};
 private static readonly Frame[] Frames18_rect={new Frame(224, 16, 240, 40),new Frame(192, 112, 208, 136)};
+private static readonly Frame[] Frames19_rect_left={new Frame(0, 0, 40, 24),new Frame(160, 0, 200, 24),new Frame(80, 0, 120, 24),new Frame(120, 0, 160, 24)};
+private static readonly Frame[] Frames19_rect_right={new Frame(0, 24, 40, 48),new Frame(160, 24, 200, 48),new Frame(80, 24, 120, 48),new Frame(120, 24, 160, 48)};
 private static readonly Frame[] Frames20_rcRight={new Frame(288, 40, 320, 64),new Frame(288, 40, 320, 64),new Frame(288, 64, 320, 88)};
 private static readonly Frame[] Frames22_rect={new Frame(240, 16, 264, 48),new Frame(248, 152, 272, 184)};
 private static readonly Frame[] Frames23_rect={new Frame(264, 16, 288, 20),new Frame(264, 20, 288, 24),new Frame(264, 24, 288, 28),new Frame(264, 28, 288, 32),new Frame(264, 32, 288, 36),new Frame(264, 36, 288, 40),new Frame(264, 40, 288, 44),new Frame(264, 44, 288, 48)};
@@ -40,6 +44,7 @@ private static readonly Frame[] Frames28_rcLeft={new Frame(0, 48, 16, 64),new Fr
 private static readonly Frame[] Frames28_rcRight={new Frame(0, 64, 16, 80),new Frame(16, 64, 32, 80),new Frame(32, 64, 48, 80),new Frame(48, 64, 64, 80),new Frame(64, 64, 80, 80),new Frame(80, 64, 96, 80)};
 private static readonly Frame[] Frames29_rcLeft={new Frame(0, 192, 16, 216),new Frame(16, 192, 32, 216)};
 private static readonly Frame[] Frames29_rcRight={new Frame(0, 216, 16, 240),new Frame(16, 216, 32, 240)};
+private static readonly Frame[] Frames30_rc={new Frame(48, 0, 64, 16),new Frame(48, 16, 64, 32),new Frame(0, 32, 16, 48)};
 private static readonly Frame[] Frames31_rcLeft={new Frame(0, 80, 16, 96),new Frame(16, 80, 32, 96),new Frame(32, 80, 48, 96),new Frame(48, 80, 64, 96),new Frame(64, 80, 80, 96)};
 private static readonly Frame[] Frames31_rcRight={new Frame(0, 96, 16, 112),new Frame(16, 96, 32, 112),new Frame(32, 96, 48, 112),new Frame(48, 96, 64, 112),new Frame(64, 96, 80, 112)};
 private static readonly Frame[] Frames32_rect={new Frame(32, 96, 48, 112),new Frame(48, 96, 64, 112)};
@@ -48,6 +53,7 @@ private static readonly Frame[] Frames35_rcLeft={new Frame(96, 64, 120, 96),new 
 private static readonly Frame[] Frames35_rcRight={new Frame(96, 96, 120, 128),new Frame(120, 96, 144, 128),new Frame(144, 96, 168, 128),new Frame(168, 96, 192, 128)};
 private static readonly Frame[] Frames36_rect_left={new Frame(0, 0, 40, 24),new Frame(40, 0, 80, 24),new Frame(80, 0, 120, 24),new Frame(120, 0, 160, 24),new Frame(160, 48, 200, 72),new Frame(200, 48, 240, 72)};
 private static readonly Frame[] Frames36_rect_right={new Frame(0, 24, 40, 48),new Frame(40, 24, 80, 48),new Frame(80, 24, 120, 48),new Frame(120, 24, 160, 48),new Frame(160, 72, 200, 96),new Frame(200, 72, 240, 96)};
+private static readonly Frame[] Frames37_rect={new Frame(192, 64, 208, 80),new Frame(208, 64, 224, 80)};
 private static readonly Frame[] Frames38_rect={new Frame(128, 64, 144, 80),new Frame(144, 64, 160, 80),new Frame(160, 64, 176, 80),new Frame(176, 64, 192, 80)};
 private static readonly Frame[] Frames39_rect={new Frame(224, 64, 240, 80),new Frame(240, 64, 256, 80)};
 private static readonly Frame[] Frames40_rcLeft={new Frame(0, 32, 16, 48),new Frame(16, 32, 32, 48),new Frame(32, 32, 48, 48),new Frame(0, 32, 16, 48),new Frame(48, 32, 64, 48),new Frame(0, 32, 16, 48),new Frame(64, 32, 80, 48)};
@@ -77,12 +83,18 @@ private static readonly Frame[] Frames57_rect_left={new Frame(96, 80, 128, 112),
 private static readonly Frame[] Frames57_rect_right={new Frame(96, 112, 128, 144),new Frame(128, 112, 160, 144),new Frame(160, 112, 192, 144),new Frame(192, 112, 224, 144),new Frame(224, 112, 256, 144)};
 private static readonly Frame[] Frames58_rcLeft={new Frame(192, 0, 216, 24),new Frame(216, 0, 240, 24),new Frame(240, 0, 264, 24)};
 private static readonly Frame[] Frames58_rcRight={new Frame(192, 24, 216, 48),new Frame(216, 24, 240, 48),new Frame(240, 24, 264, 48)};
+private static readonly Frame[] Frames59_rcLeft={new Frame(224, 16, 240, 40),new Frame(208, 80, 224, 104),new Frame(224, 80, 240, 104),new Frame(240, 80, 256, 104)};
 private static readonly Frame[] Frames60_rcLeft={new Frame(0, 64, 16, 80),new Frame(16, 64, 32, 80),new Frame(32, 64, 48, 80),new Frame(16, 64, 32, 80),new Frame(48, 64, 64, 80),new Frame(16, 64, 32, 80),new Frame(112, 64, 128, 80),new Frame(128, 64, 144, 80)};
 private static readonly Frame[] Frames60_rcRight={new Frame(0, 80, 16, 96),new Frame(16, 80, 32, 96),new Frame(32, 80, 48, 96),new Frame(16, 80, 32, 96),new Frame(48, 80, 64, 96),new Frame(16, 80, 32, 96),new Frame(112, 80, 128, 96),new Frame(128, 80, 144, 96)};
 private static readonly Frame[] Frames61_rcLeft={new Frame(224, 32, 240, 48),new Frame(240, 32, 256, 48),new Frame(256, 32, 272, 48),new Frame(272, 32, 288, 48),new Frame(288, 32, 304, 48),new Frame(224, 32, 240, 48),new Frame(304, 32, 320, 48),new Frame(224, 32, 240, 48),new Frame(272, 32, 288, 48),new Frame(0, 0, 0, 0),new Frame(112, 32, 128, 48)};
 private static readonly Frame[] Frames61_rcRight={new Frame(224, 48, 240, 64),new Frame(240, 48, 256, 64),new Frame(256, 48, 272, 64),new Frame(272, 48, 288, 64),new Frame(288, 48, 304, 64),new Frame(224, 48, 240, 64),new Frame(304, 48, 320, 64),new Frame(224, 48, 240, 64),new Frame(272, 48, 288, 64),new Frame(0, 0, 0, 0),new Frame(112, 32, 128, 48)};
+private static readonly Frame[] Frames62_rcLeft={new Frame(272, 192, 288, 216),new Frame(288, 192, 304, 216),new Frame(304, 192, 320, 216)};
 private static readonly Frame[] Frames63_rcLeft={new Frame(64, 64, 80, 80),new Frame(80, 64, 96, 80),new Frame(64, 64, 80, 80),new Frame(96, 64, 112, 80),new Frame(112, 64, 128, 80),new Frame(128, 64, 144, 80)};
 private static readonly Frame[] Frames63_rcRight={new Frame(64, 80, 80, 96),new Frame(80, 80, 96, 96),new Frame(64, 80, 80, 96),new Frame(96, 80, 112, 96),new Frame(112, 80, 128, 96),new Frame(128, 80, 144, 96)};
+private static readonly Frame[] Frames64_rcLeft={new Frame(0, 0, 16, 16),new Frame(16, 0, 32, 16),new Frame(32, 0, 48, 16)};
+private static readonly Frame[] Frames64_rcRight={new Frame(0, 16, 16, 32),new Frame(16, 16, 32, 32),new Frame(32, 16, 48, 32)};
+private static readonly Frame[] Frames65_rect_left={new Frame(32, 32, 48, 48),new Frame(48, 32, 64, 48),new Frame(64, 32, 80, 48),new Frame(80, 32, 96, 48)};
+private static readonly Frame[] Frames65_rect_right={new Frame(32, 48, 48, 64),new Frame(48, 48, 64, 64),new Frame(64, 48, 80, 64),new Frame(80, 48, 96, 64)};
 private static readonly Frame[] Frames66_rect={new Frame(32, 192, 56, 216),new Frame(56, 192, 80, 216),new Frame(32, 216, 56, 240),new Frame(56, 216, 80, 240)};
 private static readonly Frame[] Frames67_rcLeft={new Frame(80, 0, 96, 16),new Frame(96, 0, 112, 16),new Frame(112, 0, 128, 16),new Frame(128, 0, 144, 16),new Frame(144, 0, 160, 16),new Frame(160, 0, 176, 16),new Frame(176, 0, 192, 16),new Frame(144, 0, 160, 16)};
 private static readonly Frame[] Frames67_rcRight={new Frame(80, 16, 96, 32),new Frame(96, 16, 112, 32),new Frame(112, 16, 128, 32),new Frame(128, 16, 144, 32),new Frame(144, 16, 160, 32),new Frame(160, 16, 176, 32),new Frame(176, 16, 192, 32),new Frame(144, 16, 160, 32)};
@@ -445,8 +457,22 @@ private static readonly Frame[] Frames353_rcLeft={new Frame(200, 160, 216, 176),
 private static readonly Frame[] Frames353_rcRight={new Frame(200, 176, 216, 192),new Frame(216, 176, 232, 192)};
 private static readonly Frame[] Frames355_rc={new Frame(80, 16, 96, 32),new Frame(80, 96, 96, 112),new Frame(128, 16, 144, 32),new Frame(208, 96, 224, 112)};
 private static readonly Frame[] Frames356_rcRight={new Frame(240, 128, 280, 152),new Frame(240, 152, 280, 176)};
-private static readonly Frame[] Frames358_rc={new Frame(208, 8, 224, 32),new Frame(224, 8, 240, 32),new Frame(240, 8, 256, 32),new Frame(256, 8, 272, 32),new Frame(272, 8, 288, 32)};public static bool HasPort(int type){switch(type){case 1:case 2:case 4:case 5:case 6:case 7:case 8:case 9:case 11:case 12:case 13:case 14:case 15:case 16:case 17:case 18:case 20:case 21:case 22:case 23:case 24:case 25:case 26:case 27:case 28:case 29:case 31:case 32:case 33:case 34:case 35:case 36:case 38:case 39:case 40:case 41:case 42:case 43:case 44:case 45:case 46:case 47:case 48:case 49:case 50:case 51:case 52:case 53:case 54:case 55:case 56:case 57:case 58:case 60:case 61:case 63:case 66:case 67:case 68:case 69:case 70:case 71:case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 82:case 83:case 84:case 85:case 86:case 87:case 88:case 89:case 90:case 91:case 92:case 93:case 94:case 95:case 96:case 97:case 98:case 99:case 100:case 101:case 102:case 103:case 104:case 105:case 106:case 107:case 108:case 109:case 110:case 111:case 112:case 113:case 114:case 115:case 116:case 117:case 118:case 120:case 121:case 122:case 123:case 124:case 125:case 126:case 127:case 128:case 129:case 130:case 131:case 132:case 133:case 134:case 135:case 136:case 137:case 138:case 139:case 140:case 141:case 142:case 143:case 144:case 145:case 146:case 147:case 148:case 149:case 150:case 151:case 152:case 153:case 154:case 155:case 156:case 157:case 158:case 159:case 160:case 161:case 162:case 163:case 164:case 165:case 166:case 167:case 168:case 169:case 170:case 171:case 172:case 173:case 174:case 175:case 176:case 177:case 178:case 179:case 180:case 181:case 182:case 183:case 184:case 185:case 186:case 187:case 188:case 189:case 190:case 191:case 192:case 193:case 194:case 195:case 196:case 197:case 198:case 199:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:case 224:case 225:case 226:case 227:case 228:case 229:case 230:case 231:case 232:case 233:case 234:case 235:case 236:case 237:case 238:case 239:case 240:case 241:case 242:case 243:case 244:case 245:case 246:case 247:case 248:case 249:case 250:case 251:case 252:case 253:case 254:case 255:case 256:case 257:case 258:case 259:case 260:case 261:case 262:case 263:case 264:case 265:case 266:case 267:case 268:case 269:case 270:case 271:case 272:case 273:case 274:case 275:case 276:case 277:case 278:case 279:case 280:case 281:case 282:case 283:case 284:case 285:case 286:case 287:case 288:case 289:case 290:case 291:case 292:case 293:case 294:case 295:case 296:case 297:case 298:case 299:case 300:case 301:case 302:case 303:case 304:case 305:case 306:case 307:case 308:case 309:case 310:case 311:case 312:case 313:case 314:case 315:case 316:case 317:case 318:case 319:case 320:case 321:case 322:case 323:case 324:case 325:case 326:case 327:case 328:case 329:case 330:case 331:case 332:case 333:case 334:case 335:case 336:case 337:case 338:case 339:case 340:case 341:case 342:case 343:case 344:case 345:case 346:case 347:case 348:case 349:case 350:case 351:case 352:case 353:case 354:case 355:case 356:case 357:case 358:case 359:case 360:return true;default:return false;}}
-private void RunPort(){switch(Type){case 1:Act1();break;case 2:Act2();break;case 4:Act4();break;case 5:Act5();break;case 6:Act6();break;case 7:Act7();break;case 8:Act8();break;case 9:Act9();break;case 11:Act11();break;case 12:Act12();break;case 13:Act13();break;case 14:Act14();break;case 15:Act15();break;case 16:Act16();break;case 17:Act17();break;case 18:Act18();break;case 20:Act20();break;case 21:Act21();break;case 22:Act22();break;case 23:Act23();break;case 24:Act24();break;case 25:Act25();break;case 26:Act26();break;case 27:Act27();break;case 28:Act28();break;case 29:Act29();break;case 31:Act31();break;case 32:Act32();break;case 33:Act33();break;case 34:Act34();break;case 35:Act35();break;case 36:Act36();break;case 38:Act38();break;case 39:Act39();break;case 40:Act40();break;case 41:Act41();break;case 42:Act42();break;case 43:Act43();break;case 44:Act44();break;case 45:Act45();break;case 46:Act46();break;case 47:Act47();break;case 48:Act48();break;case 49:Act49();break;case 50:Act50();break;case 51:Act51();break;case 52:Act52();break;case 53:Act53();break;case 54:Act54();break;case 55:Act55();break;case 56:Act56();break;case 57:Act57();break;case 58:Act58();break;case 60:Act60();break;case 61:Act61();break;case 63:Act63();break;case 66:Act66();break;case 67:Act67();break;case 68:Act68();break;case 69:Act69();break;case 70:Act70();break;case 71:Act71();break;case 72:Act72();break;case 73:Act73();break;case 74:Act74();break;case 75:Act75();break;case 76:Act76();break;case 77:Act77();break;case 78:Act78();break;case 79:Act79();break;case 80:Act80();break;case 81:Act81();break;case 82:Act82();break;case 83:Act83();break;case 84:Act84();break;case 85:Act85();break;case 86:Act86();break;case 87:Act87();break;case 88:Act88();break;case 89:Act89();break;case 90:Act90();break;case 91:Act91();break;case 92:Act92();break;case 93:Act93();break;case 94:Act94();break;case 95:Act95();break;case 96:Act96();break;case 97:Act97();break;case 98:Act98();break;case 99:Act99();break;case 100:Act100();break;case 101:Act101();break;case 102:Act102();break;case 103:Act103();break;case 104:Act104();break;case 105:Act105();break;case 106:Act106();break;case 107:Act107();break;case 108:Act108();break;case 109:Act109();break;case 110:Act110();break;case 111:Act111();break;case 112:Act112();break;case 113:Act113();break;case 114:Act114();break;case 115:Act115();break;case 116:Act116();break;case 117:Act117();break;case 118:Act118();break;case 120:Act120();break;case 121:Act121();break;case 122:Act122();break;case 123:Act123();break;case 124:Act124();break;case 125:Act125();break;case 126:Act126();break;case 127:Act127();break;case 128:Act128();break;case 129:Act129();break;case 130:Act130();break;case 131:Act131();break;case 132:Act132();break;case 133:Act133();break;case 134:Act134();break;case 135:Act135();break;case 136:Act136();break;case 137:Act137();break;case 138:Act138();break;case 139:Act139();break;case 140:Act140();break;case 141:Act141();break;case 142:Act142();break;case 143:Act143();break;case 144:Act144();break;case 145:Act145();break;case 146:Act146();break;case 147:Act147();break;case 148:Act148();break;case 149:Act149();break;case 150:Act150();break;case 151:Act151();break;case 152:Act152();break;case 153:Act153();break;case 154:Act154();break;case 155:Act155();break;case 156:Act156();break;case 157:Act157();break;case 158:Act158();break;case 159:Act159();break;case 160:Act160();break;case 161:Act161();break;case 162:Act162();break;case 163:Act163();break;case 164:Act164();break;case 165:Act165();break;case 166:Act166();break;case 167:Act167();break;case 168:Act168();break;case 169:Act169();break;case 170:Act170();break;case 171:Act171();break;case 172:Act172();break;case 173:Act173();break;case 174:Act174();break;case 175:Act175();break;case 176:Act176();break;case 177:Act177();break;case 178:Act178();break;case 179:Act179();break;case 180:Act180();break;case 181:Act181();break;case 182:Act182();break;case 183:Act183();break;case 184:Act184();break;case 185:Act185();break;case 186:Act186();break;case 187:Act187();break;case 188:Act188();break;case 189:Act189();break;case 190:Act190();break;case 191:Act191();break;case 192:Act192();break;case 193:Act193();break;case 194:Act194();break;case 195:Act195();break;case 196:Act196();break;case 197:Act197();break;case 198:Act198();break;case 199:Act199();break;case 200:Act200();break;case 201:Act201();break;case 202:Act202();break;case 203:Act203();break;case 204:Act204();break;case 205:Act205();break;case 206:Act206();break;case 207:Act207();break;case 208:Act208();break;case 209:Act209();break;case 210:Act210();break;case 211:Act211();break;case 212:Act212();break;case 213:Act213();break;case 214:Act214();break;case 215:Act215();break;case 216:Act216();break;case 217:Act217();break;case 218:Act218();break;case 219:Act219();break;case 220:Act220();break;case 221:Act221();break;case 222:Act222();break;case 223:Act223();break;case 224:Act224();break;case 225:Act225();break;case 226:Act226();break;case 227:Act227();break;case 228:Act228();break;case 229:Act229();break;case 230:Act230();break;case 231:Act231();break;case 232:Act232();break;case 233:Act233();break;case 234:Act234();break;case 235:Act235();break;case 236:Act236();break;case 237:Act237();break;case 238:Act238();break;case 239:Act239();break;case 240:Act240();break;case 241:Act241();break;case 242:Act242();break;case 243:Act243();break;case 244:Act244();break;case 245:Act245();break;case 246:Act246();break;case 247:Act247();break;case 248:Act248();break;case 249:Act249();break;case 250:Act250();break;case 251:Act251();break;case 252:Act252();break;case 253:Act253();break;case 254:Act254();break;case 255:Act255();break;case 256:Act256();break;case 257:Act257();break;case 258:Act258();break;case 259:Act259();break;case 260:Act260();break;case 261:Act261();break;case 262:Act262();break;case 263:Act263();break;case 264:Act264();break;case 265:Act265();break;case 266:Act266();break;case 267:Act267();break;case 268:Act268();break;case 269:Act269();break;case 270:Act270();break;case 271:Act271();break;case 272:Act272();break;case 273:Act273();break;case 274:Act274();break;case 275:Act275();break;case 276:Act276();break;case 277:Act277();break;case 278:Act278();break;case 279:Act279();break;case 280:Act280();break;case 281:Act281();break;case 282:Act282();break;case 283:Act283();break;case 284:Act284();break;case 285:Act285();break;case 286:Act286();break;case 287:Act287();break;case 288:Act288();break;case 289:Act289();break;case 290:Act290();break;case 291:Act291();break;case 292:Act292();break;case 293:Act293();break;case 294:Act294();break;case 295:Act295();break;case 296:Act296();break;case 297:Act297();break;case 298:Act298();break;case 299:Act299();break;case 300:Act300();break;case 301:Act301();break;case 302:Act302();break;case 303:Act303();break;case 304:Act304();break;case 305:Act305();break;case 306:Act306();break;case 307:Act307();break;case 308:Act308();break;case 309:Act309();break;case 310:Act310();break;case 311:Act311();break;case 312:Act312();break;case 313:Act313();break;case 314:Act314();break;case 315:Act315();break;case 316:Act316();break;case 317:Act317();break;case 318:Act318();break;case 319:Act319();break;case 320:Act320();break;case 321:Act321();break;case 322:Act322();break;case 323:Act323();break;case 324:Act324();break;case 325:Act325();break;case 326:Act326();break;case 327:Act327();break;case 328:Act328();break;case 329:Act329();break;case 330:Act330();break;case 331:Act331();break;case 332:Act332();break;case 333:Act333();break;case 334:Act334();break;case 335:Act335();break;case 336:Act336();break;case 337:Act337();break;case 338:Act338();break;case 339:Act339();break;case 340:Act340();break;case 341:Act341();break;case 342:Act342();break;case 343:Act343();break;case 344:Act344();break;case 345:Act345();break;case 346:Act346();break;case 347:Act347();break;case 348:Act348();break;case 349:Act349();break;case 350:Act350();break;case 351:Act351();break;case 352:Act352();break;case 353:Act353();break;case 354:Act354();break;case 355:Act355();break;case 356:Act356();break;case 357:Act357();break;case 358:Act358();break;case 359:Act359();break;case 360:Act360();break;}}
+private static readonly Frame[] Frames358_rc={new Frame(208, 8, 224, 32),new Frame(224, 8, 240, 32),new Frame(240, 8, 256, 32),new Frame(256, 8, 272, 32),new Frame(272, 8, 288, 32)};public static bool HasPort(int type){switch(type){case 0:case 1:case 2:case 3:case 4:case 5:case 6:case 7:case 8:case 9:case 10:case 11:case 12:case 13:case 14:case 15:case 16:case 17:case 18:case 19:case 20:case 21:case 22:case 23:case 24:case 25:case 26:case 27:case 28:case 29:case 30:case 31:case 32:case 33:case 34:case 35:case 36:case 37:case 38:case 39:case 40:case 41:case 42:case 43:case 44:case 45:case 46:case 47:case 48:case 49:case 50:case 51:case 52:case 53:case 54:case 55:case 56:case 57:case 58:case 59:case 60:case 61:case 62:case 63:case 64:case 65:case 66:case 67:case 68:case 69:case 70:case 71:case 72:case 73:case 74:case 75:case 76:case 77:case 78:case 79:case 80:case 81:case 82:case 83:case 84:case 85:case 86:case 87:case 88:case 89:case 90:case 91:case 92:case 93:case 94:case 95:case 96:case 97:case 98:case 99:case 100:case 101:case 102:case 103:case 104:case 105:case 106:case 107:case 108:case 109:case 110:case 111:case 112:case 113:case 114:case 115:case 116:case 117:case 118:case 119:case 120:case 121:case 122:case 123:case 124:case 125:case 126:case 127:case 128:case 129:case 130:case 131:case 132:case 133:case 134:case 135:case 136:case 137:case 138:case 139:case 140:case 141:case 142:case 143:case 144:case 145:case 146:case 147:case 148:case 149:case 150:case 151:case 152:case 153:case 154:case 155:case 156:case 157:case 158:case 159:case 160:case 161:case 162:case 163:case 164:case 165:case 166:case 167:case 168:case 169:case 170:case 171:case 172:case 173:case 174:case 175:case 176:case 177:case 178:case 179:case 180:case 181:case 182:case 183:case 184:case 185:case 186:case 187:case 188:case 189:case 190:case 191:case 192:case 193:case 194:case 195:case 196:case 197:case 198:case 199:case 200:case 201:case 202:case 203:case 204:case 205:case 206:case 207:case 208:case 209:case 210:case 211:case 212:case 213:case 214:case 215:case 216:case 217:case 218:case 219:case 220:case 221:case 222:case 223:case 224:case 225:case 226:case 227:case 228:case 229:case 230:case 231:case 232:case 233:case 234:case 235:case 236:case 237:case 238:case 239:case 240:case 241:case 242:case 243:case 244:case 245:case 246:case 247:case 248:case 249:case 250:case 251:case 252:case 253:case 254:case 255:case 256:case 257:case 258:case 259:case 260:case 261:case 262:case 263:case 264:case 265:case 266:case 267:case 268:case 269:case 270:case 271:case 272:case 273:case 274:case 275:case 276:case 277:case 278:case 279:case 280:case 281:case 282:case 283:case 284:case 285:case 286:case 287:case 288:case 289:case 290:case 291:case 292:case 293:case 294:case 295:case 296:case 297:case 298:case 299:case 300:case 301:case 302:case 303:case 304:case 305:case 306:case 307:case 308:case 309:case 310:case 311:case 312:case 313:case 314:case 315:case 316:case 317:case 318:case 319:case 320:case 321:case 322:case 323:case 324:case 325:case 326:case 327:case 328:case 329:case 330:case 331:case 332:case 333:case 334:case 335:case 336:case 337:case 338:case 339:case 340:case 341:case 342:case 343:case 344:case 345:case 346:case 347:case 348:case 349:case 350:case 351:case 352:case 353:case 354:case 355:case 356:case 357:case 358:case 359:case 360:return true;default:return false;}}
+private void RunPort(){switch(Type){case 0:Act0();break;case 1:Act1();break;case 2:Act2();break;case 3:Act3();break;case 4:Act4();break;case 5:Act5();break;case 6:Act6();break;case 7:Act7();break;case 8:Act8();break;case 9:Act9();break;case 10:Act10();break;case 11:Act11();break;case 12:Act12();break;case 13:Act13();break;case 14:Act14();break;case 15:Act15();break;case 16:Act16();break;case 17:Act17();break;case 18:Act18();break;case 19:Act19();break;case 20:Act20();break;case 21:Act21();break;case 22:Act22();break;case 23:Act23();break;case 24:Act24();break;case 25:Act25();break;case 26:Act26();break;case 27:Act27();break;case 28:Act28();break;case 29:Act29();break;case 30:Act30();break;case 31:Act31();break;case 32:Act32();break;case 33:Act33();break;case 34:Act34();break;case 35:Act35();break;case 36:Act36();break;case 37:Act37();break;case 38:Act38();break;case 39:Act39();break;case 40:Act40();break;case 41:Act41();break;case 42:Act42();break;case 43:Act43();break;case 44:Act44();break;case 45:Act45();break;case 46:Act46();break;case 47:Act47();break;case 48:Act48();break;case 49:Act49();break;case 50:Act50();break;case 51:Act51();break;case 52:Act52();break;case 53:Act53();break;case 54:Act54();break;case 55:Act55();break;case 56:Act56();break;case 57:Act57();break;case 58:Act58();break;case 59:Act59();break;case 60:Act60();break;case 61:Act61();break;case 62:Act62();break;case 63:Act63();break;case 64:Act64();break;case 65:Act65();break;case 66:Act66();break;case 67:Act67();break;case 68:Act68();break;case 69:Act69();break;case 70:Act70();break;case 71:Act71();break;case 72:Act72();break;case 73:Act73();break;case 74:Act74();break;case 75:Act75();break;case 76:Act76();break;case 77:Act77();break;case 78:Act78();break;case 79:Act79();break;case 80:Act80();break;case 81:Act81();break;case 82:Act82();break;case 83:Act83();break;case 84:Act84();break;case 85:Act85();break;case 86:Act86();break;case 87:Act87();break;case 88:Act88();break;case 89:Act89();break;case 90:Act90();break;case 91:Act91();break;case 92:Act92();break;case 93:Act93();break;case 94:Act94();break;case 95:Act95();break;case 96:Act96();break;case 97:Act97();break;case 98:Act98();break;case 99:Act99();break;case 100:Act100();break;case 101:Act101();break;case 102:Act102();break;case 103:Act103();break;case 104:Act104();break;case 105:Act105();break;case 106:Act106();break;case 107:Act107();break;case 108:Act108();break;case 109:Act109();break;case 110:Act110();break;case 111:Act111();break;case 112:Act112();break;case 113:Act113();break;case 114:Act114();break;case 115:Act115();break;case 116:Act116();break;case 117:Act117();break;case 118:Act118();break;case 119:Act119();break;case 120:Act120();break;case 121:Act121();break;case 122:Act122();break;case 123:Act123();break;case 124:Act124();break;case 125:Act125();break;case 126:Act126();break;case 127:Act127();break;case 128:Act128();break;case 129:Act129();break;case 130:Act130();break;case 131:Act131();break;case 132:Act132();break;case 133:Act133();break;case 134:Act134();break;case 135:Act135();break;case 136:Act136();break;case 137:Act137();break;case 138:Act138();break;case 139:Act139();break;case 140:Act140();break;case 141:Act141();break;case 142:Act142();break;case 143:Act143();break;case 144:Act144();break;case 145:Act145();break;case 146:Act146();break;case 147:Act147();break;case 148:Act148();break;case 149:Act149();break;case 150:Act150();break;case 151:Act151();break;case 152:Act152();break;case 153:Act153();break;case 154:Act154();break;case 155:Act155();break;case 156:Act156();break;case 157:Act157();break;case 158:Act158();break;case 159:Act159();break;case 160:Act160();break;case 161:Act161();break;case 162:Act162();break;case 163:Act163();break;case 164:Act164();break;case 165:Act165();break;case 166:Act166();break;case 167:Act167();break;case 168:Act168();break;case 169:Act169();break;case 170:Act170();break;case 171:Act171();break;case 172:Act172();break;case 173:Act173();break;case 174:Act174();break;case 175:Act175();break;case 176:Act176();break;case 177:Act177();break;case 178:Act178();break;case 179:Act179();break;case 180:Act180();break;case 181:Act181();break;case 182:Act182();break;case 183:Act183();break;case 184:Act184();break;case 185:Act185();break;case 186:Act186();break;case 187:Act187();break;case 188:Act188();break;case 189:Act189();break;case 190:Act190();break;case 191:Act191();break;case 192:Act192();break;case 193:Act193();break;case 194:Act194();break;case 195:Act195();break;case 196:Act196();break;case 197:Act197();break;case 198:Act198();break;case 199:Act199();break;case 200:Act200();break;case 201:Act201();break;case 202:Act202();break;case 203:Act203();break;case 204:Act204();break;case 205:Act205();break;case 206:Act206();break;case 207:Act207();break;case 208:Act208();break;case 209:Act209();break;case 210:Act210();break;case 211:Act211();break;case 212:Act212();break;case 213:Act213();break;case 214:Act214();break;case 215:Act215();break;case 216:Act216();break;case 217:Act217();break;case 218:Act218();break;case 219:Act219();break;case 220:Act220();break;case 221:Act221();break;case 222:Act222();break;case 223:Act223();break;case 224:Act224();break;case 225:Act225();break;case 226:Act226();break;case 227:Act227();break;case 228:Act228();break;case 229:Act229();break;case 230:Act230();break;case 231:Act231();break;case 232:Act232();break;case 233:Act233();break;case 234:Act234();break;case 235:Act235();break;case 236:Act236();break;case 237:Act237();break;case 238:Act238();break;case 239:Act239();break;case 240:Act240();break;case 241:Act241();break;case 242:Act242();break;case 243:Act243();break;case 244:Act244();break;case 245:Act245();break;case 246:Act246();break;case 247:Act247();break;case 248:Act248();break;case 249:Act249();break;case 250:Act250();break;case 251:Act251();break;case 252:Act252();break;case 253:Act253();break;case 254:Act254();break;case 255:Act255();break;case 256:Act256();break;case 257:Act257();break;case 258:Act258();break;case 259:Act259();break;case 260:Act260();break;case 261:Act261();break;case 262:Act262();break;case 263:Act263();break;case 264:Act264();break;case 265:Act265();break;case 266:Act266();break;case 267:Act267();break;case 268:Act268();break;case 269:Act269();break;case 270:Act270();break;case 271:Act271();break;case 272:Act272();break;case 273:Act273();break;case 274:Act274();break;case 275:Act275();break;case 276:Act276();break;case 277:Act277();break;case 278:Act278();break;case 279:Act279();break;case 280:Act280();break;case 281:Act281();break;case 282:Act282();break;case 283:Act283();break;case 284:Act284();break;case 285:Act285();break;case 286:Act286();break;case 287:Act287();break;case 288:Act288();break;case 289:Act289();break;case 290:Act290();break;case 291:Act291();break;case 292:Act292();break;case 293:Act293();break;case 294:Act294();break;case 295:Act295();break;case 296:Act296();break;case 297:Act297();break;case 298:Act298();break;case 299:Act299();break;case 300:Act300();break;case 301:Act301();break;case 302:Act302();break;case 303:Act303();break;case 304:Act304();break;case 305:Act305();break;case 306:Act306();break;case 307:Act307();break;case 308:Act308();break;case 309:Act309();break;case 310:Act310();break;case 311:Act311();break;case 312:Act312();break;case 313:Act313();break;case 314:Act314();break;case 315:Act315();break;case 316:Act316();break;case 317:Act317();break;case 318:Act318();break;case 319:Act319();break;case 320:Act320();break;case 321:Act321();break;case 322:Act322();break;case 323:Act323();break;case 324:Act324();break;case 325:Act325();break;case 326:Act326();break;case 327:Act327();break;case 328:Act328();break;case 329:Act329();break;case 330:Act330();break;case 331:Act331();break;case 332:Act332();break;case 333:Act333();break;case 334:Act334();break;case 335:Act335();break;case 336:Act336();break;case 337:Act337();break;case 338:Act338();break;case 339:Act339();break;case 340:Act340();break;case 341:Act341();break;case 342:Act342();break;case 343:Act343();break;case 344:Act344();break;case 345:Act345();break;case 346:Act346();break;case 347:Act347();break;case 348:Act348();break;case 349:Act349();break;case 350:Act350();break;case 351:Act351();break;case 352:Act352();break;case 353:Act353();break;case 354:Act354();break;case 355:Act355();break;case 356:Act356();break;case 357:Act357();break;case 358:Act358();break;case 359:Act359();break;case 360:Act360();break;}}
+private void Act0()
+{
+	Frame rect = new Frame(0, 0, 16, 16);
+
+	if (this.act_no == 0)
+	{
+		this.act_no = 1;
+
+		if (this.direct == 2)
+			this.y += 16 * 0x200;
+	}
+
+	this.rect = rect;
+}
 private void Act1()
 {
 
@@ -721,6 +747,14 @@ private void Act2()
 		this.rect = Frames2_rcLeft[this.ani_no];
 	else
 		this.rect = Frames2_rcRight[this.ani_no];
+}
+private void Act3()
+{
+	if (++this.count1 > 100)
+		Remove();
+
+	Frame rect = new Frame(0, 0, 0, 0);
+	this.rect = rect;
 }
 private void Act4()
 {
@@ -1230,6 +1264,116 @@ case 1:
 		this.rect = Frames9_rect_left[this.ani_no];
 	else
 		this.rect = Frames9_rect_right[this.ani_no];
+}
+private void Act10()
+{
+	int deg=0;
+	int xm, ym;
+
+	switch (this.act_no)
+	{
+		case 0:
+			this.act_no = 1;
+			goto case 1;
+case 1:
+			if (++this.act_wait > 12)
+			{
+				this.act_no = 2;
+				this.act_wait = 0;
+				this.count1 = 3;
+				this.ani_no = 1;
+			}
+
+			break;
+
+		case 2:
+			if (++this.act_wait > 16)
+			{
+				--this.count1;
+				this.act_wait = 0;
+
+				deg = GetArktan(this.x - Game.Player.X, this.y + (4 * 0x200) - Game.Player.Y);
+				deg += Random(-0x10, 0x10);
+				ym = GetSin(deg);
+				xm = GetCos(deg);
+				SetNpChar(11, this.x, this.y + (4 * 0x200), xm, ym, 0, null, 0x100);
+
+				PlaySoundObject(39, SOUND_MODE_PLAY);
+
+				if (this.count1 == 0)
+				{
+					this.act_no = 3;
+					this.act_wait = 0;
+				}
+			}
+
+			break;
+
+		case 3:
+			if (++this.act_wait > 3)
+			{
+				this.act_no = 4;
+				this.act_wait = 0;
+				this.xm = (Game.Player.X - this.x) / 100;
+				this.ym = -0x600;
+				this.ani_no = 3;
+			}
+
+			break;
+
+		case 4:
+			if ((this.flag & 5) != 0)
+				this.xm = 0;
+
+			if (this.y + (16 * 0x200) < Game.Player.Y)
+				this.damage = 5;
+			else
+				this.damage = 0;
+
+			if ((this.flag & 8) != 0)
+			{
+				this.act_no = 5;
+				this.act_wait = 0;
+				this.ani_no = 2;
+				PlaySoundObject(26, SOUND_MODE_PLAY);
+				SetQuake(30);
+				this.damage = 0;
+			}
+
+			break;
+
+		case 5:
+			this.xm = 0;
+
+			if (++this.act_wait > 3)
+			{
+				this.act_no = 1;
+				this.act_wait = 0;
+			}
+
+			break;
+	}
+
+	this.ym += 0x20;
+	if (this.ym > 0x5FF)
+		this.ym = 0x5FF;
+
+	this.x += this.xm;
+	this.y += this.ym;
+
+
+
+
+
+	if (this.x < Game.Player.X)
+		this.direct = 2;
+	else
+		this.direct = 0;
+
+	if (this.direct == 0)
+		this.rect = Frames10_rect_left[this.ani_no];
+	else
+		this.rect = Frames10_rect_right[this.ani_no];
 }
 private void Act11()
 {
@@ -1806,6 +1950,85 @@ private void Act18()
 			this.rect = Frames18_rect[0];
 			break;
 	}
+}
+private void Act19()
+{
+	int i;
+
+	switch (this.act_no)
+	{
+		case 0:
+			for (i = 0; i < 0x10; ++i)
+				SetNpChar(4, this.x + (Random(-12, 12) * 0x200), this.y + (Random(-12, 12) * 0x200), Random(-341, 341), Random(-0x600, 0), 0, null, 0x100);
+
+			this.y += 10 * 0x200;
+			this.act_no = 1;
+			this.ani_no = 3;
+			this.ym = -0x100;
+			PlaySoundObject(12, SOUND_MODE_PLAY);
+			PlaySoundObject(26, SOUND_MODE_PLAY);
+			SetQuake(30);
+			goto case 1;
+case 1:
+			this.ym += 0x10;
+
+			if (this.ym > 0 && (this.flag & 8) != 0)
+			{
+				this.act_no = 2;
+				this.ani_no = 2;
+				this.act_wait = 0;
+				PlaySoundObject(26, SOUND_MODE_PLAY);
+				SetQuake(30);
+			}
+
+			break;
+
+		case 2:
+			if (++this.act_wait > 0x10)
+			{
+				this.act_no = 3;
+				this.ani_no = 0;
+				this.ani_wait = 0;
+			}
+
+			break;
+
+		case 3:
+			if (Random(0, 100) == 0)
+			{
+				this.act_no = 4;
+				this.act_wait = 0;
+				this.ani_no = 1;
+			}
+
+			break;
+
+		case 4:
+			if (++this.act_wait > 0x10)
+			{
+				this.act_no = 3;
+				this.ani_no = 0;
+			}
+
+			break;
+	}
+
+	if (this.ym > 0x5FF)
+		this.ym = 0x5FF;
+	if (this.ym < -0x5FF)
+		this.ym = -0x5FF;
+
+	this.x += this.xm;
+	this.y += this.ym;
+
+
+
+
+
+	if (this.direct == 0)
+		this.rect = Frames19_rect_left[this.ani_no];
+	else
+		this.rect = Frames19_rect_right[this.ani_no];
 }
 private void Act20()
 {
@@ -2462,6 +2685,57 @@ case 1:
 	else
 		this.rect = Frames29_rcRight[this.ani_no];
 }
+private void Act30()
+{
+
+
+	if (this.direct == 0)
+	{
+		switch (this.act_no)
+		{
+			case 0:
+				this.act_no = 1;
+				this.ani_no = 0;
+				this.ani_wait = 0;
+				goto case 1;
+case 1:
+				if (Random(0, 120) == 10)
+				{
+					this.act_no = 2;
+					this.act_wait = 0;
+					this.ani_no = 1;
+				}
+
+				break;
+
+			case 2:
+				if (++this.act_wait > 8)
+				{
+					this.act_no = 1;
+					this.ani_no = 0;
+				}
+
+				break;
+		}
+	}
+	else
+	{
+		if (this.act_no == 0)
+		{
+			this.act_no = 1;
+			this.y += 16 * 0x200;
+			this.ani_no = 2;
+		}
+
+		if (++this.act_wait > 100)
+		{
+			this.act_wait = 0;
+			SetCaret(this.x, this.y - (2 * 0x200), CARET_ZZZ, DIR_LEFT);
+		}
+	}
+
+	this.rect = Frames30_rc[this.ani_no];
+}
 private void Act31()
 {
 
@@ -2875,6 +3149,21 @@ case 1:
 		this.rect = Frames36_rect_left[this.ani_no];
 	else
 		this.rect = Frames36_rect_right[this.ani_no];
+}
+private void Act37()
+{
+
+
+	if (++this.ani_wait > 1)
+	{
+		this.ani_wait = 0;
+		++this.ani_no;
+	}
+
+	if (this.ani_no > 1)
+		this.ani_no = 0;
+
+	this.rect = Frames37_rect[this.ani_no];
 }
 private void Act38()
 {
@@ -4660,6 +4949,67 @@ private void Act58()
 	else
 		this.rect = Frames58_rcRight[this.ani_no];
 }
+private void Act59()
+{
+
+
+	switch (this.act_no)
+	{
+		case 0:
+			this.act_no = 1;
+			goto case 1;
+case 1:
+			if (this.x - (64 * 0x200) < Game.Player.X && this.x + (64 * 0x200) > Game.Player.X && this.y - (64 * 0x200) < Game.Player.Y && this.y + (64 * 0x200) > Game.Player.Y)
+			{
+				this.act_no = 2;
+				this.ani_wait = 0;
+			}
+
+			break;
+
+		case 2:
+			if (++this.ani_wait > 2)
+			{
+				this.ani_wait = 0;
+				++this.ani_no;
+			}
+
+			if (this.ani_no == 2)
+				this.act_no = 3;
+
+			break;
+
+		case 3:
+			if (this.x - (64 * 0x200) < Game.Player.X && this.x + (64 * 0x200) > Game.Player.X && this.y - (64 * 0x200) < Game.Player.Y && this.y + (64 * 0x200) > Game.Player.Y)
+			{
+
+			}
+			else
+			{
+				this.act_no = 4;
+				this.ani_wait = 0;
+			}
+
+			break;
+
+		case 4:
+			if (++this.ani_wait > 2)
+			{
+				this.ani_wait = 0;
+				--this.ani_no;
+			}
+
+			if (this.ani_no == 0)
+				this.act_no = 1;
+
+			break;
+	}
+
+	if (this.shock != 0)
+		this.rect = Frames59_rcLeft[3];
+	else
+		this.rect = Frames59_rcLeft[this.ani_no];
+}
 private void Act60()
 {
 
@@ -5024,6 +5374,67 @@ case 42:
 	else
 		this.rect = Frames61_rcRight[this.ani_no];
 }
+private void Act62()
+{
+
+
+	switch (this.act_no)
+	{
+		case 0:
+			this.x -= 4 * 0x200;
+			this.y += 16 * 0x200;
+			this.act_no = 1;
+			this.ani_no = 0;
+			this.ani_wait = 0;
+			goto case 1;
+case 1:
+			if (++this.ani_wait > 2)
+			{
+				this.ani_wait = 0;
+				++this.ani_no;
+			}
+
+			if (this.ani_no > 1)
+				this.ani_no = 0;
+
+			if (Random(0, 80) == 1)
+			{
+				this.act_no = 2;
+				this.act_wait = 0;
+				this.ani_no = 1;
+			}
+
+			if (Random(0, 120) == 10)
+			{
+				this.act_no = 3;
+				this.act_wait = 0;
+				this.ani_no = 2;
+			}
+
+			break;
+
+		case 2:
+			if (++this.act_wait > 40)
+			{
+				this.act_no = 3;
+				this.act_wait = 0;
+				this.ani_no = 2;
+			}
+
+			break;
+
+		case 3:
+			if (++this.act_wait > 80)
+			{
+				this.act_no = 1;
+				this.ani_no = 0;
+			}
+
+			break;
+	}
+
+	this.rect = Frames62_rcLeft[this.ani_no];
+}
 private void Act63()
 {
 
@@ -5144,6 +5555,166 @@ case 3:
 		this.rect = Frames63_rcLeft[this.ani_no];
 	else
 		this.rect = Frames63_rcRight[this.ani_no];
+}
+private void Act64()
+{
+
+
+
+
+	switch (this.act_no)
+	{
+		case 0:
+			this.y += 3 * 0x200;
+			this.act_no = 1;
+			goto case 1;
+case 1:
+
+			if (this.x > Game.Player.X)
+				this.direct = 0;
+			else
+				this.direct = 2;
+
+			if (this.tgt_x < 100)
+				++this.tgt_x;
+
+
+			if (this.act_wait >= 8 && this.x - (112 * 0x200) < Game.Player.X && this.x + (112 * 0x200) > Game.Player.X && this.y - (80 * 0x200) < Game.Player.Y && this.y + (80 * 0x200) > Game.Player.Y)
+			{
+				this.ani_no = 1;
+			}
+			else
+			{
+				if (this.act_wait < 8)
+					++this.act_wait;
+
+				this.ani_no = 0;
+			}
+
+
+			if (this.shock != 0)
+			{
+				this.act_no = 2;
+				this.ani_no = 0;
+				this.act_wait = 0;
+			}
+
+
+			if (this.act_wait >= 8 && this.tgt_x >= 100 && this.x - (64 * 0x200) < Game.Player.X && this.x + (64 * 0x200) > Game.Player.X && this.y - (80 * 0x200) < Game.Player.Y && this.y + (48 * 0x200) > Game.Player.Y)
+			{
+				this.act_no = 2;
+				this.ani_no = 0;
+				this.act_wait = 0;
+			}
+			break;
+
+		case 2:
+			if (++this.act_wait > 8)
+			{
+
+				this.act_no = 3;
+				this.ani_no = 2;
+
+
+				this.ym = -0x5FF;
+				PlaySoundObject(30, SOUND_MODE_PLAY);
+
+
+				if (this.direct == 0)
+					this.xm = -0x100;
+				else
+					this.xm = 0x100;
+			}
+			break;
+
+		case 3:
+
+			if ((this.flag & 8) != 0)
+			{
+				this.xm = 0;
+				this.act_wait = 0;
+				this.ani_no = 0;
+				this.act_no = 1;
+				PlaySoundObject(23, SOUND_MODE_PLAY);
+			}
+			break;
+	}
+
+
+	this.ym += 0x40;
+	if (this.ym > 0x5FF)
+		this.ym = 0x5FF;
+
+
+	this.x += this.xm;
+	this.y += this.ym;
+
+
+	if (this.direct == 0)
+		this.rect = Frames64_rcLeft[this.ani_no];
+	else
+		this.rect = Frames64_rcRight[this.ani_no];
+}
+private void Act65()
+{
+	switch (this.act_no)
+	{
+		case 0:
+			this.tgt_x = this.x;
+			this.tgt_y = this.y;
+			this.count1 = 120;
+			this.act_no = 1;
+			this.act_wait = Random(0, 50);
+			goto case 1;
+case 1:
+			if (++this.act_wait < 50)
+				break;
+
+			this.act_wait = 0;
+			this.act_no = 2;
+			this.ym = 0x300;
+
+			break;
+
+		case 2:
+			if (Game.Player.X < this.x)
+				this.direct = 0;
+			else
+				this.direct = 2;
+
+			if (this.tgt_y < this.y)
+				this.ym -= 0x10;
+			if (this.tgt_y > this.y)
+				this.ym += 0x10;
+
+			if (this.ym > 0x300)
+				this.ym = 0x300;
+			if (this.ym < -0x300)
+				this.ym = -0x300;
+
+			break;
+	}
+
+	this.x += this.xm;
+	this.y += this.ym;
+
+
+
+
+
+	if (++this.ani_wait > 1)
+	{
+		this.ani_wait = 0;
+		++this.ani_no;
+	}
+
+	if (this.ani_no > 2)
+		this.ani_no = 0;
+
+	if (this.direct == 0)
+		this.rect = Frames65_rect_left[this.ani_no];
+	else
+		this.rect = Frames65_rect_right[this.ani_no];
 }
 private void Act66()
 {
@@ -9202,6 +9773,12 @@ case 14:
 		this.rect = Frames118_rcLeft[this.ani_no];
 	else
 		this.rect = Frames118_rcRight[this.ani_no];
+}
+private void Act119()
+{
+	Frame rc = new Frame(248, 184, 272, 200);
+
+	this.rect = rc;
 }
 private void Act120()
 {

@@ -77,7 +77,7 @@ namespace NewGame.Editor
                 bool jumped=false,landed=false;
                 for(int i=0;i<250;i++){critter.Step(g.Player,g.Map.Data);if(critter.act_no==3&&critter.ym<0)jumped=true;if(jumped&&critter.act_no==1)landed=true;}
                 Check(jumped&&landed,"Critter jump/landing");
-                var bat=g.Actors.First(a=>a.Type==65);int anchor=bat.tgt_y;bool above=false,below=false;
+                var bat=g.Actors.First(a=>a.Type==65);int anchor=bat.y;bool above=false,below=false;
                 for(int i=0;i<200;i++){bat.Step(g.Player,g.Map.Data);above|=bat.y<anchor;below|=bat.y>anchor;}
                 Check(above&&below,"Bat oscillation");
                 g.Player.X=critter.x;g.Player.Y=critter.y;int hp=g.Health;g.StepWorld();Check(g.Health==hp-1,"Contact damage");g.Damage(1);Check(g.Health==hp-1,"Invulnerability");

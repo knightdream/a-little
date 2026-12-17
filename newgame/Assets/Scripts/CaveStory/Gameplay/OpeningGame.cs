@@ -115,10 +115,10 @@ namespace NewGame.CaveStory
                 : StageDoors.Read(roomBytes,Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_tsc").bytes);
             if(doorRoot!=null){doorRoot.SetActive(false);Destroy(doorRoot);}doorRoot=new GameObject("Interactive doors");
             Actors=StageActor.Load(Map.Stage,Flags,doorRoot.transform,this);
-            Combat=new OpeningCombat(this,doorRoot.transform);LoadStageBoss();
+            Stations=OpeningStation.Load(name,doorRoot.transform,Flags);
+            IndexActors();Combat=new OpeningCombat(this,doorRoot.transform);LoadStageBoss();
             var pending=Actors.Where(a=>!a.Supported).Select(a=>a.Type).Distinct().ToArray();
             notice=pending.Length==0?null:"部分角色和事件暂未开放。";
-            Stations=OpeningStation.Load(name,doorRoot.transform,Flags);
             ResetCameraTarget();frameX=Player.X-160*512;frameY=Player.Y-120*512;ClampFrame();Draw();
         }
         public bool Interact() => TryInteract(true);

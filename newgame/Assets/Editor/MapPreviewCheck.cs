@@ -44,7 +44,7 @@ namespace NewGame.Editor
                         var tile=go.transform.Find("Map "+name+"/Tile "+x+","+y);
                         Check(tile!=null&&tile.localPosition==new Vector3(x,-y,0),"Tile position");
                         var renderer=tile.GetComponent<SpriteRenderer>();
-                        Check(renderer.sortingOrder==expected,"Sorting layer");
+                        Check(renderer.sortingOrder==(expected==0?-540:7),"Sorting layer");
                         Check(renderer.sprite.rect==new Rect(id%16*16,80-id/16*16-16,16,16),"Sprite crop");
                     }
                     Check(preview.TileCount==tiles&&preview.OverlayCount==overlays,"Render counts");

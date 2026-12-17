@@ -12,7 +12,7 @@ namespace NewGame.CaveStory
         public static StageActor CreateBossPart(OpeningGame game,Transform parent,int index)
         {
             var a=new StageActor{Game=game,Type=-1,IsStageBoss=true,Alive=index==0,bossCond=index==0?128:0,sheet="Npcs/"+Art.bosses[game.Map.Stage.boss]};
-            a.Renderer=new GameObject("Boss part "+index).AddComponent<SpriteRenderer>();a.Renderer.transform.SetParent(parent);a.Renderer.sortingOrder=-1;return a;
+            a.Renderer=new GameObject("Boss part "+index).AddComponent<SpriteRenderer>();a.Renderer.transform.SetParent(parent);a.Renderer.sortingOrder=-513-index;return a;
         }
         public void HitBoss(int amount)
         {
@@ -20,8 +20,8 @@ namespace NewGame.CaveStory
             target.AccumulateDamage(amount);
             target.life=System.Math.Max(0,target.life-amount);
             if(target.shock==0)Game.Sound.Sound(hit_voice!=0?hit_voice:target.hit_voice);
-            target.shock=shock=8;
-            if(target.life==0){Game.FinishBossBar(target);target.bits&=~32;if((target.bits&512)!=0)Game.QueueEvent(target.Event);else target.cond=0;}
+            target.shock=shock=8;Draw();if(target!=this)target.Draw();
+            if(target.life==0){Game.FinishBossBar(target);target.bits&=~32;if((target.bits&512)!=0)Game.QueueEvent(target.Event);else{target.cond=0;target.Draw();}}
 
         }
     }
@@ -40,11 +40,12 @@ namespace NewGame.CaveStory
         }
         private void StepStageBoss()
         {
-            if(BossParts==null||!BossParts[0].Alive)return;
+            if(BossParts==null)return;
+            if(!BossParts[0].Alive){foreach(var part in BossParts)part.Draw();return;}
             BossParts[0].StepBossSource(Map.Stage.boss);
             foreach(var p in BossParts){if(p.Alive&&(p.bits&8)==0)p.Collide(Map.Data);p.StepDamage();p.Draw();}
         }
-        public void SetBossAction(int state){if(BossParts!=null){BossParts[0].act_no=state;BossParts[0].act_wait=0;}}
+        public void SetBossAction(int state){if(BossParts!=null){BossParts[0].act_no=state;}}
         public void ShowBossBar(int ev){bossBarActive=true;BossEvent=ev;stageBossBar=ev==0;if(stageBossBar&&BossParts!=null)BossParts[0].MaxLife=System.Math.Max(1,BossParts[0].life);Hud.BindBoss(Boss);}
         public static string BossName(StageActor a)=>a.IsStageBoss?(new[]{"","OMEGA","BALFROG","MONSTER X","CORE","IRONHEAD","TWIN DRAGONS","UNDEAD CORE","HEAVY PRESS","BALLOS"}[a.Game.Map.Stage.boss]):a.Type==36||a.Type==68||a.Type==169?"BALROG":a.Type==118?"CURLY":a.Type==247?"MISERY":a.Type==263?"DOCTOR":a.Type==267?"MUSCLE DOCTOR":a.Type==276?"RED DEMON":a.Type==313?"MA PIGNON":a.Type==340?"BALLOS":a.Type==160?"PUU BLACK":a.Type==140?"TOROKO":"IGOR";
     }
