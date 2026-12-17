@@ -139,6 +139,7 @@ namespace NewGame.CaveStory
                 case 2:p.limit=dir==0?24:dir==1?25:12;break;
                 case 5:p.limit=35;p.vx=128;p.vy=-128;break;
                 case 7:p.limit=14;p.vx=dir==0?-1024:dir==2?1024:0;p.vy=dir==1?-1024:dir==3?1024:0;break;
+                case 9:p.limit=32;break;
                 case 10:p.limit=80;break;
                 case 11:
                     p.limit=21;
@@ -148,7 +149,7 @@ namespace NewGame.CaveStory
                 case 12:p.limit=6;break;
                 case 13:
                     p.limit=21;
-                    p.vx=dir==0?random.Next(-1536,1537):dir==4?-2048:0;
+                    p.vx=dir==0?random.Next(-1536,1537):dir==5?-2048:0;
                     p.vy=dir==0?random.Next(-512,513):dir==1?-512*random.Next(1,4):0;
                     break;
             }
@@ -161,6 +162,7 @@ namespace NewGame.CaveStory
                 ref var p=ref particles[i];
                 if(p.kind==0)continue;
                 if(++p.age>=p.limit){p.kind=0;continue;}
+                if(p.kind==9&&p.age<5)p.y-=2048;
                 if(p.kind==10&&p.age<20)p.y-=p.dir==0?1024:512;
                 if(p.kind==1)p.vy+=64;
                 if(p.kind==2&&p.dir==0)p.vy-=16;
@@ -201,6 +203,7 @@ namespace NewGame.CaveStory
                 case 3:w=16;v=48;u=t/3*16;break;
                 case 5:u=t<10?32:40;v=64+t/5%2*8;break;
                 case 7:u=56+t/2*8;break;
+                case 9:w=16;v=80;break;
                 case 10:Blit(caret,p.x/512-cx-28,p.y/512-cy-8,0,(p.dir==0?0:96)+t/2%2*16,56,16);return;
                 case 11:u=56+t/3*8;v=8;break;
                 case 12:u=112+t/3*32;w=32;break;

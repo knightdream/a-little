@@ -36,7 +36,7 @@ namespace NewGame.CaveStory
         {
             if(amount<=0||Health==0||invincible>0)return;
             SetBackPose(false);Effects.AddValue(Player,-amount);Sound.Sound(16);LoseExperience(amount);Health=Mathf.Max(0,Health-amount);invincible=128;if(MovementMode!=1)Player.VY=-1024;
-            if(Health==0){Sound.Sound(17);ShowDeathMenu();}
+            if(Health==0)BeginDeath(false);
         }
         public void AddMaxHealth(int n){MaxHealth+=n;Health=MaxHealth;Hud.Heal(Health);}
         public void Heal(int n){Health=Mathf.Min(MaxHealth,Health+n);Hud.Heal(Health);}
@@ -97,7 +97,7 @@ namespace NewGame.CaveStory
             if(!transfer)ResetCinema();
             SetFlow(GameFlow.Playing);ResetPlayerInterfaces();ResetLabyrinthState();Captured=TeleportMenu=false;PlayerHidden=transfer&&PlayerHidden;BossEvent=ShakeTicks=0;pendingEvent=-1;FocusPlayer();
             Hud.Reset(Health);Effects.Reset(transfer);Sound.StopEffects();Map.Load(name);Map.View.orthographicSize=7.5f;
-            Script.Stop();dialogue=null;Player.Place(x,y);ResetPose();lookDown=false;lookY=lookX=0;invincible=0;interact=fire=false;input.Clear();
+            Script.Stop();dialogue=null;Player.Place(x,y);ResetPose();drowned=false;bubbleTick=0;lookDown=false;lookY=lookX=0;invincible=0;interact=fire=false;input.Clear();
             var roomBytes=Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_pxe").bytes;
             var edits=RoomEdits.Load(name,roomBytes);
             RoomScript=Chinese.Script("Maps/"+name+"_tsc");
@@ -115,17 +115,17 @@ namespace NewGame.CaveStory
         public bool Interact() => TryInteract(true);
         private bool TryInteract(bool turnBack)
         {
-            if((Player.Flags&8)==0)return false;
-            if(turnBack)SetBackPose(true);
-            foreach(var station in Stations)if(System.Math.Abs(Player.X-station.X*8192)<8*512&&System.Math.Abs(Player.Y-station.Y*8192)<12*512)
+            if(!turnBack||Health<=0||MovementMode==1||(Player.Flags&0x38)==0)return false;
+            SetBackPose(true);
+            foreach(var station in Stations)if(System.Math.Abs(Player.X-station.X*8192)<7*512&&Player.Y>station.Y*8192-8*512&&Player.Y<station.Y*8192+10*512)
             {
                 Player.VX=0;
                 StartEvent(station.Event);
                 return true;
             }
-            foreach(var a in Actors)if(a.Alive&&((a.bits&8192)!=0||a.Type==126)&&System.Math.Abs(Player.X-a.x)<8*512&&System.Math.Abs(Player.Y-a.y)<12*512)
+            foreach(var a in Actors)if(a.Alive&&((a.bits&8192)!=0||a.Type==126)&&(a.Touches(Player.X,Player.Y,1024,1024)||solidInteraction==a))
             {Player.VX=0;StartEvent(a.Event);return true;}
-            notice="附近没有可互动的物体。";return false;
+            Effects.Emit(9,Player.X,Player.Y);return false;
         }
         private void Update()
         {
@@ -165,6 +165,7 @@ namespace NewGame.CaveStory
                 }
                 return;
             }
+            if(Health==0&&Script.Active){HandleDialogue();return;}
             if(HandlePlayerInterfaceInput())return;
             if((Script.Active&&!Script.FreeControl)||dialogue!=null)
             {
@@ -192,12 +193,13 @@ namespace NewGame.CaveStory
                 if(Script.Active&&!Script.FreeControl){StepScriptFrame();interact=fire=false;input.Clear();return;}
                 if(Flow!=GameFlow.Playing||dialogue!=null||Health==0||Script.EndingHold)return;
                 ShotPressed=fire;
-                StepWorld();if(Flow!=GameFlow.Playing)return;
+                StepWorld();if(Flow!=GameFlow.Playing||Health==0)return;
                 var command=input.Consume();bool press=interact;interact=false;
                 up=heldUp;aimDown=!up&&down&&(Player.Flags&8)==0;
                 if(!Captured)TickPlayer((command.Held&Buttons.Left)!=0,(command.Held&Buttons.Right)!=0,(command.Held&Buttons.Jump)!=0,(command.Pressed&Buttons.Jump)!=0,up,down,sprint);
-                TickAir();if(Flow!=GameFlow.Playing)return;
+                TickAir();if(Flow!=GameFlow.Playing||Health==0||Script.Active&&!Script.FreeControl)return;
                 ResolveActorSolids();
+                if(Health==0)return;
                 bool moving=(command.Held&(Buttons.Left|Buttons.Right))!=0;
                 bool cancelPose=moving||up||((command.Held|command.Pressed)&Buttons.Jump)!=0||fire||controls.Held(Command.Fire);
                 StepPose(moving,cancelPose);
@@ -215,11 +217,12 @@ namespace NewGame.CaveStory
         }
         public void StepWorld()
         {
-            if(Flow!=GameFlow.Playing||PlayerInterfaceOpen)return;
+            if(Flow!=GameFlow.Playing||PlayerInterfaceOpen||Health==0)return;
             if((Equipment&256)!=0&&TrialTicks<TitleRecord.MaxTicks)TrialTicks++;
             if(invincible>0)invincible--;
             foreach(var station in Stations)station.Step();
             StepActors(true);
+            if(Health==0)return;
             Hud.StepBoss(Boss);
             Hud.StepPlayer(Health,HudBlink);
             Effects.Step(frameX,frameY);

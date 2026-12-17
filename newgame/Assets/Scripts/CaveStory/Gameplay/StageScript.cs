@@ -128,6 +128,8 @@ namespace NewGame.CaveStory
                     case "CRE":game.BeginCredits();break;
                     case "SIL":game.ShowIllustration(A(0));break;
                     case "CIL":game.HideIllustration();break;
+                    case "INI":Stop();game.RetryStory(false);return;
+                    case "LDP":Stop();game.RetryStory(true);return;
                     case "ESC":game.ShowTitle();Stop();break;
                     case "FON":game.FocusActor(A(0),A(1));break;
                     case "FOM":game.FocusPlayer(A(0));break;

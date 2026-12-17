@@ -49,6 +49,8 @@ namespace NewGame.Editor
                 Check(critters==5&&bats==6,"Unexpected initial enemy counts: "+critters+","+bats);
                 Interact(g,37,11);Check(g.Map.MapName=="Start","Cave to Start");Interact(g,10,3);
                 Interact(g,55,9);Check(g.Map.MapName=="Cave"&&!g.Flags.Contains(302),"Exit gate bypassed");
+                // The locked event overlaps the 4-damage door. Leave its contact box before the next simulated tick.
+                SetPosition(g,53,36);
                 Interact(g,53,36);Check(g.Map.MapName=="Pole","Invisible PXE entrance was ignored");
                 Interact(g,14,9);Check(g.Map.MapName=="Pole"&&g.HasPolarStar&&g.Flags.Contains(1640)&&g.Player.X==14*8192,"Polar Star acquisition/transmission return");
                 Render(g,"北极星房间");int weapons=g.Weapons.Count;Interact(g,14,9);Check(g.Map.MapName=="Pole"&&g.Weapons.Count==weapons,"Chest granted twice");Check(g.Actors.Single(a=>a.Event==201).y==9*8192,"Open chest first-frame position");

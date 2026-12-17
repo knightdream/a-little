@@ -40,7 +40,7 @@ namespace NewGame.Editor
                     game.SelectMenuMode(true);game.RequestMenuAction(MenuAction.NewGame);
                     ContinuousCampaignCheck.Drain(game);
                     Check(game.Flow==GameFlow.Playing&&game.ExtendedMovement&&game.Health==3,"Extended new game");
-                    game.Flags.Add(301);game.GiveWeapon(2,0);OpeningSave.Write(game.SavePath,game.Snapshot());string bytes=File.ReadAllText(game.SavePath);
+                    game.Flags.Add(301);game.Flags.Add(431);game.GiveWeapon(2,0);OpeningSave.Write(game.SavePath,game.Snapshot());string bytes=File.ReadAllText(game.SavePath);
                     game.PauseGame();game.RequestMenuAction(MenuAction.NewGame);Check(game.Flow==GameFlow.Confirm&&game.MenuSelection==1,"Restart must default to cancel");game.ConfirmMenuAction(false);
                     Check(game.Flow==GameFlow.Paused&&game.Flags.Contains(301),"Cancel restart mutated progress");
                     game.RequestMenuAction(MenuAction.Title);game.ConfirmMenuAction(false);Check(game.Flow==GameFlow.Paused,"Cancel return title");
@@ -52,7 +52,7 @@ namespace NewGame.Editor
                     game.SelectMenuMode(true);game.RequestMenuAction(MenuAction.Continue);
                     Check(!game.Script.Active,"Continue replayed prologue");
                     Check(game.Flow==GameFlow.Playing&&game.ExtendedMovement&&game.Flags.Contains(301),"Title continue mode/progress");
-                    game.Damage(999);Check(game.Flow==GameFlow.Dead&&game.Health==0,"Death menu");game.RequestMenuAction(MenuAction.Continue);
+                    game.Damage(999);Check(game.Script.Active&&game.Health==0,"Death event");PlayerFeedbackCheck.Retry(game,true);
                     Check(game.Flow==GameFlow.Playing&&game.Health==3&&game.Flags.Contains(301),"Death continue");
                     var legacy=game.Snapshot();legacy.version=1;OpeningSave.Write(game.SavePath,legacy);
                     game.ShowTitle();game.RequestMenuAction(MenuAction.Continue);Check(game.Flow==GameFlow.Playing&&game.ExtendedMovement,"Legacy save continue");
@@ -60,7 +60,7 @@ namespace NewGame.Editor
                     game.RequestMenuAction(MenuAction.Continue);game.ConfirmMenuAction(true);
                     Check(game.Flow==GameFlow.Paused&&JsonUtility.ToJson(game.Snapshot())==before&&!game.MenuSaveAvailable,"Bad save mutated game");
                     game.ShowTitle();game.RequestMenuAction(MenuAction.Continue);Check(game.Flow==GameFlow.Title&&!game.MenuSaveAvailable,"Bad save title continue");
-                    File.Delete(game.SavePath);game.StartNewGame(false);game.Damage(999);File.Delete(game.SavePath);game.RequestMenuAction(MenuAction.Continue);
+                    File.Delete(game.SavePath);game.StartNewGame(false);game.Flags.Add(431);game.Damage(999);File.Delete(game.SavePath);PlayerFeedbackCheck.Retry(game,true);
                     Check(game.Flow==GameFlow.Dead&&!game.MenuSaveAvailable,"Death without save");game.RequestMenuAction(MenuAction.NewGame);game.ConfirmMenuAction(true);
                     Check(game.Flow==GameFlow.Playing&&game.Health==3&&!game.InventoryOpen,"Death new game");
                     game.Enter("Cave",37,11);game.Equipment|=256;game.StepWorld();game.PauseGame();

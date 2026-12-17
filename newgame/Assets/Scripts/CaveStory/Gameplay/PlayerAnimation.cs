@@ -13,7 +13,7 @@ namespace NewGame.CaveStory
         private void ResetPose()
         {
             PlayerAnimation = strideTicks = 0;
-            walking = facingBack = up = aimDown = false;
+            walking = facingBack = up = aimDown = false;solidInteraction=null;
         }
 
         internal void SetBackPose(bool active)
@@ -31,6 +31,7 @@ namespace NewGame.CaveStory
         private void StepPose(bool moving, bool cancelInteraction)
         {
             if (Captured || PlayerHidden) return;
+            if ((invincible/2)%2==0) bubbleTick++;
             if (cancelInteraction) facingBack = false;
             if ((Player.Flags & 8) == 0)
             {
@@ -66,6 +67,7 @@ namespace NewGame.CaveStory
             hero.sprite = CaveArt.Get("Player", PoseColumns[PlayerAnimation]*16, row + ((Equipment&64)!=0 ? 32 : 0), 16, 16);
             hero.transform.position = new Vector3(Player.X/512/16f, -Player.Y/512/16f, 0);
 
+            DrawWaterEffects(right);
             // The weapon is drawn before the player's damage blink in PutMyChar.
             weapon.enabled = visible && HasSelectedWeapon;
             if (!weapon.enabled) return;

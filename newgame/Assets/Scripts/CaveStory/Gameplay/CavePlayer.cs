@@ -30,9 +30,10 @@ namespace NewGame.CaveStory
             if(VX>resist||VX< -resist)X+=VX;Y+=VY;
             ResolveMap(map);
         }
+        internal int ImpactVelocity;
         private void ResolveMap(MapData map)
         {
-            Flags=0;int bx=X/8192,by=Y/8192;
+            ImpactVelocity=VY;Flags=0;int bx=X/8192,by=Y/8192;
             for(int i=0;i<4;i++)
             {
                 int x=bx+i%2,y=by+i/2;if(x<0||y<0||x>=map.Width||y>=map.Height)continue;

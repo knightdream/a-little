@@ -27,11 +27,13 @@ namespace NewGame.CaveStory
         public void TickAir()
         {
             if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
+            if(Health<=0)return;
+            if(MovementMode==1){Hud.Oxygen(true,false);return;}
             Hud.Oxygen((Equipment&16)!=0,(Player.Flags&0x100)!=0);
             if((Equipment&16)!=0||(Player.Flags&0x100)==0){Air=1000;return;}
             if(--Air>0)return;Air=0;
             if(Flags.Contains(4000)){Air=1000;StartEvent(1100);}
-            else{invincible=0;Damage(Health);}
+            else BeginDeath(true);
         }
         public bool TradeWeapon(int oldId,int newId,int extra)
         {
@@ -49,18 +51,26 @@ namespace NewGame.CaveStory
         public void TickPlayer(bool left,bool right,bool jump,bool pressed,bool upKey,bool downKey,bool sprintHeld=false)
         {
             bool grounded=(Player.Flags&0x38)!=0;
-            int oldFlags=Player.Flags,oldVY=Player.VY;
+            int oldFlags=Player.Flags,oldX=Player.X,oldY=Player.Y,oldVY=Player.VY;
             sprintHeld=ExtendedMovement&&sprintHeld;
             bool running=sprintHeld&&left!=right&&grounded&&!pressed&&(Player.Flags&0x100)==0&&MovementMode==0&&Stamina>0;
             if(running)Stamina--;
             else if(grounded&&(!sprintHeld||left==right))Stamina=Math.Min(MaxStamina,Stamina+1);
-            if(MovementMode==1)Player.TickStream(Map.Data,left,right,upKey,downKey);
+            if(MovementMode==1)
+            {
+                up=aimDown=false;
+                Player.TickStream(Map.Data,left,right,upKey,downKey);
+            }
             else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment,running);
             if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
-            if(pressed&&grounded&&Player.VY<0)Sound.Sound(15);
-            if(!grounded&&(Player.Flags&8)!=0&&oldVY>1024)Sound.Sound(23);
+            if(MovementMode==0)
+            {
+                if(pressed&&grounded&&Player.VY<0)Sound.Sound(15);
+                BoostFeedback(oldX,oldY,oldVY,oldFlags,pressed);
+            }
+            ImpactFeedback(Player.ImpactVelocity,Player.Flags);
             if((oldFlags&256)==0&&(Player.Flags&256)!=0&&MovementMode==0)Splash();
-            if(oldVY< -512&&(Player.Flags&2)!=0)Sound.Sound(3);
+
         }
     }
     public sealed partial class CavePlayer
@@ -71,7 +81,10 @@ namespace NewGame.CaveStory
             Left=left;Right=right;
             VX=left||right?VX+(left?-256:0)+(right?256:0):Math.Abs(VX)<128?0:VX-Math.Sign(VX)*128;
             VY=up||down?VY+(up?-256:0)+(down?256:0):Math.Abs(VY)<128?0:VY-Math.Sign(VY)*128;
-            int cap=(left||right)&&(up||down)?780:1024;VX=Math.Max(-cap,Math.Min(cap,VX));VY=Math.Max(-cap,Math.Min(cap,VY));X+=VX;Y+=VY;ResolveMap(map);Flags|=0x100;
+            VX=Math.Max(-1024,Math.Min(1024,VX));VY=Math.Max(-1024,Math.Min(1024,VY));
+            if(up||down){if(left)VX=Math.Max(-780,VX);if(right)VX=Math.Min(780,VX);}
+            if(left||right){if(up)VY=Math.Max(-780,VY);if(down)VY=Math.Min(780,VY);}
+            X+=VX;Y+=VY;ResolveMap(map);
         }
         public void TickBoosted(MapData map,bool left,bool right,bool jump,bool pressed,bool up,bool down,int equipment,bool running=false)
         {

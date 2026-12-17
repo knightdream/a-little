@@ -37,7 +37,7 @@ namespace NewGame.CaveStory
             if(IslandActive){StepIsland();return;}
             if(CreditsActive)Roll.Step(this);
             if(!Script.Active)return;
-            if(!Script.WorldFrozen){StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();up=aimDown=false;StepPose(false,false);}}
+            if(!Script.WorldFrozen){StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(Health>0&&!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();up=aimDown=false;StepPose(false,false);}}
             Hud.StepBoss(Boss);
             Script.Tick();FollowCamera();Draw();
         }
@@ -49,6 +49,7 @@ namespace NewGame.CaveStory
             for(int i=0;i<count;i++)
             {
                 var a=Actors[i];a.Step(Player,Map.Data);
+                if(collisions&&Health==0)break;
                 if(!collisions||!a.Alive)continue;
                 if((a.Type==1||a.Type==87||a.Type==86&&(HasWeapon(5)||HasWeapon(10)))&&a.Touches(Player.X,Player.Y,4*512,7*512))
                 {Sound.Sound(a.Type==1?14:a.Type==86?42:20);if(a.Type==1){Effects.AddValue(Player,a.exp);GainExperience(a.exp);}else if(a.Type==86){var w=Weapons.Find(n=>n.id==(HasWeapon(10)?10:5));w.ammo=Math.Min(w.capacity,w.ammo+a.exp);}else Heal(a.exp);a.Remove();continue;}
@@ -57,15 +58,19 @@ namespace NewGame.CaveStory
             }
             for(int i=Actors.Count-1;i>=0;i--)if(!Actors[i].Alive&&!Actors[i].IsStageBoss){Destroy(Actors[i].Renderer.gameObject);Actors.RemoveAt(i);}
         }
+        private StageActor solidInteraction;
         public void ResolveActorSolids()
         {
+            solidInteraction=null;
             foreach(var a in Actors)
             {
                 if(!a.Alive)continue;
-                int hit;
+                int hit, incoming=Player.VY;
                 if((a.bits&1)!=0)hit=ResolveSoftActor(a);
                 else if((a.bits&64)!=0)hit=ResolveHardActor(a);
                 else continue;
+                if(hit!=0&&(a.bits&8192)!=0)solidInteraction=a;
+                if((a.bits&64)!=0&&(hit&8)!=0&&incoming>1024)Sound.Sound(23);
                 Player.Flags|=hit;
                 if((a.bits&128)!=0&&(a.bits&8192)==0&&!Captured&&a.damage>0&&
                    (((hit&4)!=0&&a.xm<0)||((hit&1)!=0&&a.xm>0)||((hit&8)!=0&&a.ym<0)||((hit&2)!=0&&a.ym>0)))Damage(a.damage);
