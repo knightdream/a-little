@@ -30,7 +30,7 @@ namespace NewGame.CaveStory
         {
             Heal(hp);
             BindBoss(null);
-            AirTicks=ExperienceTicks=flashPhase=0;
+            AirTicks=ExperienceTicks=0;
             ExperienceFlash=false;
             WeaponX=16;
         }
@@ -47,6 +47,7 @@ namespace NewGame.CaveStory
             if(actor!=null)boss.Step(actor.life);
         }
         public void Oxygen(bool tank,bool wet)=>AirTicks=tank?0:wet?60:Mathf.Max(0,AirTicks-1);
+        internal void TickExperience(){if(ExperienceTicks>0)ExperienceTicks--;}
         public void Experience(int weapon)=>ExperienceTicks=weapon==13?10:30;
         public void Rotate(int direction)=>WeaponX=direction<0?0:32;
         public void StepPlayer(int hp,bool blink)
@@ -58,7 +59,6 @@ namespace NewGame.CaveStory
                 health.Step(hp);
                 if(ExperienceTicks>0)ExperienceFlash=(flashPhase++&2)!=0;
             }
-            if(ExperienceTicks>0)ExperienceTicks--;
         }
         public static int Width(int value,int max,int width,int inset=0)=>
             max<=0?0:Mathf.Clamp((int)((long)Mathf.Clamp(value,0,max)*width/max)-inset,0,width);

@@ -119,7 +119,7 @@ namespace NewGame.Editor
                 Check(walk&&jump&&shot,"Igor phases missing");igor.life=300;
                 // Place back on the original arena floor after the isolated phase probe.
                 igor.x=289*8192;igor.y=7*8192;igor.xm=igor.ym=0;
-                g.GainExperience(30);Check(g.WeaponLevel==3,"Polar Star progression");BeatBoss(g,88);
+                g.GainExperience(10);g.GainExperience(20);Check(g.WeaponLevel==3,"Polar Star progression");BeatBoss(g,88);
                 Check(g.Flags.Contains(103),"Igor death did not set unlock flag");
                 Check(g.Actors.Any(a=>a.Alive&&a.Type==89),"Igor death presentation missing");
                 Check(g.Boss==null,"Igor death presentation revived boss bar");

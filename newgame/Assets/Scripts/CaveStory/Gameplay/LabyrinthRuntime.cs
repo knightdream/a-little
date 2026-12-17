@@ -61,7 +61,8 @@ namespace NewGame.CaveStory
                 up=aimDown=false;
                 Player.TickStream(Map.Data,left,right,upKey,downKey);
             }
-            else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment,running);
+            else Player.TickBoosted(Map.Data,left,right,jump,pressed,upKey,downKey,Equipment,running,WindPush);
+            WindPush=false;
             if((long)Player.Y>WaterY+2048L)Player.Flags|=0x100;
             if(MovementMode==0)
             {
@@ -86,16 +87,17 @@ namespace NewGame.CaveStory
             if(left||right){if(up)VY=Math.Max(-780,VY);if(down)VY=Math.Min(780,VY);}
             X+=VX;Y+=VY;ResolveMap(map);
         }
-        public void TickBoosted(MapData map,bool left,bool right,bool jump,bool pressed,bool up,bool down,int equipment,bool running=false)
+        public void TickBoosted(MapData map,bool left,bool right,bool jump,bool pressed,bool up,bool down,int equipment,bool running=false,bool windPush=false)
         {
             bool grounded=(Flags&0x38)!=0;
             if(grounded){BoostFuel=50;BoostDirection=-1;}
             bool v2=(equipment&32)!=0,v1=(equipment&1)!=0;
-            if(!jump||BoostFuel==0){if(v2&&BoostDirection>=0){if(BoostDirection==0||BoostDirection==2)VX/=2;else if(BoostDirection==1)VY/=2;}BoostDirection=-1;}
+            int released=-1;
+            if(!jump||BoostFuel==0){if(v2)released=BoostDirection;BoostDirection=-1;}
             if(!grounded&&pressed&&BoostFuel>0&&(v1||v2)){BoostDirection=v2?(up?1:left?0:right?2:down?3:1):1;if(v1&&VY>256)VY/=2;if(v2){VX=BoostDirection==0?-1535:BoostDirection==2?1535:0;VY=BoostDirection==1?-1535:BoostDirection==3?1535:0;}}
             bool active=BoostDirection>=0&&jump&&BoostFuel>0;
             if(active)BoostFuel--;
-            Tick(map,left,right,jump,pressed,active?(v2?2:1):0,running);
+            Tick(map,left,right,jump,pressed,active?(v2?2:1):0,running,windPush,released);
         }
     }
 }

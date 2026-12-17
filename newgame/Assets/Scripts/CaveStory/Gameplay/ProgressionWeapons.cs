@@ -87,8 +87,9 @@ namespace NewGame.CaveStory
             if(Shots.Count+((id==5||id==10)&&level==3?3:1)>64||!game.SpendAmmo())return false;
             int side=game.Player.Direction==0?-1:1;
             bool missile=id==5||id==10;
-            int verticalOffset=missile?1:id==7?(level==1?1:3):id==1?3:4;
-            int x=game.Player.X+(direction==1||direction==3?side*verticalOffset:direction==0?-6:6)*512;
+            int verticalOffset=id==4?3:missile?1:id==7?(level==1?1:3):id==1?3:4;
+            int horizontalOffset=id==4?12:6;
+            int x=game.Player.X+(direction==1||direction==3?side*verticalOffset:direction==0?-horizontalOffset:horizontalOffset)*512;
             int reach=id==7&&level==1?2:id==1?10:8;
             int y=game.Player.Y+(direction==1?-reach:direction==3?reach:missile?(level==3?1:0):id==1?2:3)*512;
             int code=(id-1)*3+level;
@@ -100,7 +101,7 @@ namespace NewGame.CaveStory
                 if(direction%2==1){SpawnBullet(code,px+1536,py,direction);SpawnBullet(code,px-1536,py,direction);}
                 else {SpawnBullet(code,px,py-4096,direction);SpawnBullet(code,px+(direction==0?2048:-2048),py-512,direction);}
             }
-            if(id==4&&level==3){if(direction==1)game.Player.VY+=256;if(direction==3){if(game.Player.VY>0)game.Player.VY/=2;game.Player.VY=Math.Max(-1024,game.Player.VY-512);}}
+            if(id==4&&level==3){if(direction==1)game.Player.VY+=256;if(direction==3){if(game.Player.VY>0)game.Player.VY/=2;if(game.Player.VY> -1024)game.Player.VY=Math.Max(-1024,game.Player.VY-512);}}
             return true;
         }
         private void TickOther(Shot s)

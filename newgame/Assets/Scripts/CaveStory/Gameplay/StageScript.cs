@@ -136,7 +136,7 @@ namespace NewGame.CaveStory
                     case "BSL":game.ShowBossBar(A(0));break;
                     case "QUA":game.ShakeTicks=A(0);break;
                     case "BOA":game.SetBossAction(A(0));break;
-                    case "MNP":foreach(var a in game.Actors)if(a.Alive&&a.Event==A(0)){a.x=A(1)*8192;a.y=A(2)*8192;a.Animate(a.act_no,A(3));}break;
+                    case "MNP":foreach(var a in game.Actors)if(a.Alive&&a.Event==A(0)){a.x=A(1)*8192;a.y=A(2)*8192;a.Animate(a.act_no,A(3));break;}break;
                     case "NCJ":if(game.Actors.Exists(a=>a.Alive&&a.Type==A(0)))Start(A(1));break;
                     case "SKJ":if(game.SeenScenes.Contains(A(0)))Start(A(1));break;
                     case "SK+":game.SeenScenes.Add(A(0));if(A(0)==5)game.transmissionSeen=true;break;

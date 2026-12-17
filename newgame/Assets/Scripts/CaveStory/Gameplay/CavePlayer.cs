@@ -6,13 +6,16 @@ namespace NewGame.CaveStory
         public int X,Y,VX,VY,Flags,Direction;
         public bool Left,Right;
         public void Place(int x,int y){X=x*8192;Y=y*8192;VX=VY=Flags=0;}
-        public void Tick(MapData map,bool left,bool right,bool jump,bool pressed,int booster=0,bool running=false)
+        public void Tick(MapData map,bool left,bool right,bool jump,bool pressed,int booster=0,bool running=false,bool windPush=false,int releasedBoost=-1)
         {
             Left=left;Right=right;bool ground=(Flags&0x38)!=0;int divisor=(Flags&0x100)!=0?2:1;
             int max=(running?1160:812)/divisor,resist=51/divisor,accel=(ground?85:32)/divisor;
             if(left&&VX>-max)VX-=accel;if(right&&VX<max)VX+=accel;
             if(left)Direction=0;if(right)Direction=2;
-            if(ground){if(VX<0)VX=Math.Min(0,VX+resist);if(VX>0)VX=Math.Max(0,VX-resist);}
+            // Air steering precedes the Booster 2.0 release brake.
+            if(releasedBoost==0||releasedBoost==2)VX/=2;
+            else if(releasedBoost==1)VY/=2;
+            if(ground&&!windPush){if(VX<0)VX=Math.Min(0,VX+resist);if(VX>0)VX=Math.Max(0,VX-resist);}
             if(pressed&&ground&&(Flags&0x2000)==0)VY=-1280/divisor;
             if((Flags&0x1000)!=0)VX-=136;if((Flags&0x2000)!=0)VY-=128;if((Flags&0x4000)!=0)VX+=136;if((Flags&0x8000)!=0)VY+=85;
             if(booster==2){

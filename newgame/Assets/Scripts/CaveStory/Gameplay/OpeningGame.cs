@@ -97,7 +97,7 @@ namespace NewGame.CaveStory
             if(!transfer)ResetCinema();
             SetFlow(GameFlow.Playing);ResetPlayerInterfaces();ResetLabyrinthState();Captured=TeleportMenu=false;PlayerHidden=transfer&&PlayerHidden;BossEvent=ShakeTicks=0;pendingEvent=-1;FocusPlayer();
             Hud.Reset(Health);Effects.Reset(transfer);Sound.StopEffects();Map.Load(name);Map.View.orthographicSize=7.5f;
-            Script.Stop();dialogue=null;Player.Place(x,y);ResetPose();drowned=false;bubbleTick=0;lookDown=false;lookY=lookX=0;invincible=0;interact=fire=false;input.Clear();
+            Script.Stop();dialogue=null;Player.Place(x,y);ResetPose();WindPush=false;if(!transfer)pendingExperience=0;drowned=false;bubbleTick=0;lookDown=false;lookY=lookX=0;invincible=0;interact=fire=false;input.Clear();
             var roomBytes=Resources.Load<TextAsset>("CaveStory/Maps/"+name+"_pxe").bytes;
             var edits=RoomEdits.Load(name,roomBytes);
             RoomScript=Chinese.Script("Maps/"+name+"_tsc");
@@ -219,7 +219,7 @@ namespace NewGame.CaveStory
         {
             if(Flow!=GameFlow.Playing||PlayerInterfaceOpen||Health==0)return;
             if((Equipment&256)!=0&&TrialTicks<TitleRecord.MaxTicks)TrialTicks++;
-            if(invincible>0)invincible--;
+            StepPlayerTimers();
             foreach(var station in Stations)station.Step();
             StepActors(true);
             if(Health==0)return;

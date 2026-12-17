@@ -51,7 +51,7 @@ namespace NewGame.Editor
     Check(game.SpendAmmo()&&game.SpendAmmo()&&!game.SpendAmmo()&&game.WeaponStatus().Contains("Ammo 0 / 2"),"Empty weapon status");
     game.RefillWeapons();Check(game.WeaponStatus().Contains("Ammo 2 / 2"),"Refilled weapon status");
     game.GainExperience(9);Check(game.WeaponExperienceStatus()=="1 XP to level 2","Upgrade remaining XP");
-    game.GainExperience(21);Check(game.WeaponExperienceStatus()=="Max level","Maximum level status");
+    game.GainExperience(1);game.GainExperience(20);Check(game.WeaponExperienceStatus()=="Max level","Maximum level status");
     game.GiveWeapon(2,0);game.SelectWeapon(2);
     Check(game.WeaponStatus().Contains("Unlimited ammo")&&game.WeaponExperienceStatus()=="10 XP to level 2","Switch weapon status");
     game.Restore(snapshot);

@@ -39,7 +39,7 @@ namespace NewGame.CaveStory
         private int GetArktan(int x,int y)=>(int)(Math.Atan2(-y,-x)*256/(Math.PI*2))&255;
         public void Animate(int state,int direction)
         {
-            act_no=state;act_wait=ani_wait=0;
+            act_no=state; // ANP preserves timers until the new action resets them.
             if(direction==4)direct=x<Game.Player.X?2:0;else if(direction!=5)direct=direction;
         }
         public static StageActor Spawn(OpeningGame game,int type,int x,int y,int vx,int vy,int direction,Transform parent)

@@ -105,9 +105,7 @@ private int ResolveHardActor(StageActor npc)
 
 			if (Player.Y + 4096 > npc.y - npc.hit.top && 4096 + Player.Y < npc.y + (3 * 0x200))
 			{
-
-
-
+				if (Player.VY - npc.ym > 1024) Sound.Sound(23);
 				if (MovementMode == 1)
 				{
 					Player.Y = npc.y - npc.hit.top - 4096 + 0x200;

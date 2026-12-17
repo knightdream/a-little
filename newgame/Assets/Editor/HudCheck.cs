@@ -57,7 +57,8 @@ namespace NewGame.Editor
             g.GainExperience(1);Check(g.WeaponLevel==2&&g.Effects.Count(10)==1&&h.ExperienceTicks==30,"level up");
             for(int i=0;i<3;i++)h.StepPlayer(9,false);
             Check(h.ExperienceFlash,"flash");
-            g.GainExperience(50);Check(g.WeaponLevel==3&&g.WeaponExperience==g.ExperienceThreshold(3),"max XP");
+            g.GainExperience(50);Check(g.WeaponLevel==3&&g.WeaponExperience==0,"no overflow carry");
+            g.GainExperience(10);Check(g.WeaponLevel==3&&g.WeaponExperience==g.ExperienceThreshold(3),"max XP");
             g.Enter("Start",10,8);g.Damage(6);Check(g.WeaponLevel==2&&g.Effects.Count(10)==1,"level down");
             report.AppendLine("PASS Unlimited and depleted ammo, 3 icons, forward/reverse, XP, flash, level up/down and MAX.");
 

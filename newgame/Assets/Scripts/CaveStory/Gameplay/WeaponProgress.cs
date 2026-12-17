@@ -5,14 +5,28 @@ namespace NewGame.CaveStory
     {
         public int WeaponLevel=1,WeaponExperience;
         private uint dropRandom=31;
+        private int pendingExperience;
+
+        // CSE2 flushes pickups at the next ActMyChar, after shock has expired.
+        private void StepPlayerTimers()
+        {
+            Hud.TickExperience();
+            if(invincible>0)invincible--;
+            else if(pendingExperience!=0)
+            {
+                Effects.AddValue(Player,pendingExperience);
+                pendingExperience=0;
+            }
+        }
         public void GainExperience(int amount)
         {
-            if(!HasSelectedWeapon)return;
+            if(!HasSelectedWeapon||amount<=0)return;
             if(amount>0&&WeaponLevel==3&&WeaponExperience+amount>=ExperienceThreshold(3)&&(Equipment&128)!=0)StarCount=Mathf.Min(3,StarCount+1);
-            if(amount>0)Hud.Experience(SelectedWeapon);
+            Hud.Experience(SelectedWeapon);
+            if(SelectedWeapon!=13)pendingExperience+=amount;
             int before=WeaponLevel;
             WeaponExperience+=amount;
-            while(WeaponLevel<3&&WeaponExperience>=ExperienceThreshold(WeaponLevel)){WeaponExperience-=ExperienceThreshold(WeaponLevel);WeaponLevel++;}
+            if(WeaponLevel<3&&WeaponExperience>=ExperienceThreshold(WeaponLevel)){WeaponExperience=0;WeaponLevel++;}
             if(WeaponLevel>before&&SelectedWeapon!=13){Sound.Sound(27);Effects.Emit(10,Player.X,Player.Y);}
             if(WeaponLevel==3)WeaponExperience=Mathf.Min(ExperienceThreshold(3),WeaponExperience);
         }

@@ -1,0 +1,125 @@
+#include <iostream>
+#include <cstring>
+#include "MyChar.h"
+#include "NpChar.h"
+#include "MycParam.h"
+#include "ValueView.h"
+#include "ArmsItem.h"
+int gKey,gKeyTrg,g_GameFlags,gWaterY=10000000,gSelectedArms,gArmsEnergyX=16;
+enum {gKeyLeft=1,gKeyRight=2,gKeyUp=4,gKeyDown=8,gKeyJump=16,gKeyShot=32};
+enum {SOUND_MODE_PLAY,CARET_EXHAUST,CARET_TINY_PARTICLES,CARET_LEVEL_UP};
+ARMS gArmsData[ARMS_MAX];
+NPCHAR gNPC[NPC_MAX];
+unsigned seed;
+int Random(int a,int b){seed=seed*1664525u+1013904223u;return a+seed%(b-a+1);}
+int sound;
+void PlaySoundObject(int n,int){sound=n;}
+void SetCaret(int,int,int,int){}
+void SetNpChar(int,int,int,int,int,int,NPCHAR*,int){}
+void DamageMyChar(int){}
+void AirProcess(){}
+void PutNumber4(int,int,int,BOOL){}
+void Surface2Surface(int,int,const RECT*,SurfaceID,SurfaceID){}
+void CortBox2(const RECT*,unsigned long,SurfaceID){}
+int flash;
+void PutBitmap3(const RECT*,int,int,const RECT *r,SurfaceID){if(r->left==40&&r->top==80)flash=1;}
+int tiles[32][64];
+int GetAttribute(int x,int y){return x<0||x>=64||y<0||y>=32?0:tiles[y][x];}
+int empty,bx,by;
+enum {CARET_EMPTY,CARET_SHOOT};
+int CountArmsBullet(int){return 0;}
+BOOL UseArmsEnergy(long){return true;}
+BOOL ChargeArmsEnergy(long){return true;}
+void SetBullet(int,int x,int y,int){bx=x;by=y;}
+// FUNCTIONS
+template<class... A> void row(A... a){int i=0;((std::cout<<(i++?",":"")<<a),...);std::cout<<'\n';}
+int main(){
+ for(int id=0;id<25;id++){
+  InitMyChar();memset(tiles,0,sizeof tiles);
+  auto &p=gMC; p.x=24*8192;p.y=12*8192;p.flag=8;
+  NPCHAR a={};a.x=p.x;a.y=p.y+8192;a.hit={8192,4096,8192,4096};
+  if(id<5)for(int &v:tiles[13])v=65;
+  if(id==2)p.equip=32;
+  if(id==3)p.equip=1;
+  if(id>=5&&id<=20){
+    int attr=(id-5)%8+80+(id>12?32:0);
+    tiles[12][24]=attr;p.x-=3600;p.xm=510;p.flag=0;
+    p.y+=(attr%8<4?5400:-5400);p.ym=attr%8<4?-900:900;
+  }
+  if(id==24)a.bits=NPC_BOUNCY;
+  for(int t=0;t<100;t++){
+   int key=t<26?2:t<45?0:t<80?1:2;
+   if(id==1&&t>=12&&t<30)key|=16;
+   if(id==2||id==3)key=t==0?16:t>=8&&t<18?18:t>=18&&t<29?1:0;
+   if(id==4&&t<10){p.cond|=32;p.xm-=32;}
+   if(id>=5&&id<=20)key=2;
+   if(id>=21)key=t>=50?2:0;
+   if(id>=21){a.xm=t<24?160:-100;a.ym=id==22?(t<20?-240:240):0;a.x+=a.xm;a.y+=a.ym;}
+   gKeyTrg=t==0?key:key&~gKey;gKey=key;sound=0;
+   ActMyChar(true);p.flag=0;HitMyCharMap();
+   if(id>=21)p.flag|=id==23?JudgeHitMyCharNPC(&a):JudgeHitMyCharNPC4(&a);
+   AnimationMyChar(true);
+   row(0,id,t,key,gKeyTrg,a.x,a.y,a.xm,a.ym,p.x,p.y,p.xm,p.ym,p.flag,p.direct,p.ani_no);
+  }
+ }
+ for(int id:{111,112,150,352,355})for(int variant=0;variant<(id==352?14:4);variant++){
+  InitMyChar();seed=173;gMC.equip=variant>=2?64:0;
+  memset(gNPC,0,sizeof gNPC);auto &a=gNPC[0];auto &b=gNPC[1];
+  a.cond=b.cond=128;a.code_event=b.code_event=123;a.pNpc=&b;
+  a.direct=id==352?variant*100:id==355?variant:variant%2*2;
+  a.x=a.y=5000;
+  for(int t=0;t<200;t++){
+   int cmd=-1;a.flag=(t==30||t==90||t==120)?8:0;
+   b.x=30000+t*50;b.y=10000-t*20;
+   if(id==150){
+    switch(t){case 2:cmd=2;break;case 6:cmd=10;break;case 10:cmd=50;break;case 32:cmd=70;break;case 55:cmd=60;break;case 67:cmd=80;break;case 70:cmd=100;break;case 128:cmd=20;break;}
+    if(cmd>=0)SetNpCharActionNo(123,cmd,5);
+   }
+   if(id==111)ActNpc111(&a);if(id==112)ActNpc112(&a);if(id==150)ActNpc150(&a);
+   if(id==352)ActNpc352(&a);if(id==355)ActNpc355(&a);
+   row(1,id,variant,t,cmd,a.flag,a.x,a.y,a.ym,a.act_no,a.act_wait,a.ani_no,a.ani_wait,a.rect.left,a.rect.top,a.rect.right,a.rect.bottom,!!a.cond,b.act_no);
+   if(!a.cond)break;
+  }
+ }
+ for(int id:{2,13,12,4}){
+  InitMyChar();ClearValueView();auto &a=gArmsData[0];a={id,1,0};
+  for(int t=0;t<165;t++){
+   if(t==2)gMC.shock=12;
+   flash=0;ActMyChar(true);ActValueView();
+   int amount=t==0?9:t==2?5:t==6?3:t==10?21:t==23?7:t==51?55:0;
+   if(amount)AddExpMyChar(amount);
+   PutArmsEnergy(true);
+   auto &v=gVV[0];
+   row(2,id,t,amount,a.level,a.exp,gMC.exp_wait,flash,v.flag?v.value:0,v.flag?v.count:0,v.flag?v.offset_y:0);
+  }
+ }
+
+ for(int id=0;id<9;id++){
+  InitMyChar();memset(tiles,0,sizeof tiles);
+  auto &p=gMC;p.x=24*8192;p.y=12*8192;p.flag=8;
+  NPCHAR a={};a.x=p.x;a.y=p.y+8192;a.hit={4096,4608,4096,4096};
+  if(id==0){a.x-=4096;a.hit.front=a.hit.back=7168;}
+  if(id>0){a.direct=id-1;a.act_no=10;}
+  if(id==7||id==8){a.act_no=0;p.flag=0;p.ym=id==7?850:1050;a.ym=id==7?-200:200;}
+  if(id==5||id==6){
+   for(int i=0;i<64;i++)tiles[13][i]=65;
+   tiles[13][25]=84;tiles[13][26]=85;
+   tiles[13][27]=86;tiles[13][28]=87;
+   if(id==6)p.x=29*8192;
+  }
+  for(int t=0;t<(id==0?870:id>=7?1:100);t++){
+   gKey=id==5?2:id==6?1:0;gKeyTrg=0;sound=0;
+   ActMyChar(true);
+   if(id==0)ActNpc025(&a);else if(id<5)ActNpc186(&a);
+   p.flag=0;HitMyCharMap();
+   if(id==0)p.flag|=JudgeHitMyCharNPC(&a);
+   else if(id<5||id>=7)p.flag|=JudgeHitMyCharNPC4(&a);
+   row(3,id,t,p.x,p.y,p.xm,p.ym,p.flag,a.x,a.y,a.act_no,a.ani_no,sound==23);
+  }
+ }
+ for(int dir=0;dir<4;dir++)for(int vy:{-1535,-1024,-513,0,1023}){
+  InitMyChar();gMC.ym=vy;gMC.up=dir==1;gMC.down=dir==3;gMC.direct=dir==0?0:2;
+  gKey=gKeyShot;gMC.rensha=6;ShootBullet_Machinegun1(3);
+  row(4,dir,vy,gMC.ym,bx,by);
+ }
+}

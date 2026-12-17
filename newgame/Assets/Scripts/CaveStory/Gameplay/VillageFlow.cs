@@ -29,7 +29,7 @@ namespace NewGame.CaveStory
             var actor=StageActor.Spawn(this,type,x,y,vx,vy,direction,doorRoot.transform);Actors.Add(actor);return actor;
         }
         public void RemoveActorType(int type){foreach(var a in Actors)if(a.Type==type)a.Remove();}
-        public void AnimateActors(int ev,int state,int direction){foreach(var a in Actors)if(a.Alive&&a.Event==ev)a.Animate(state,direction);}
+        public void AnimateActors(int ev,int state,int direction){Actors.Find(a=>a.Alive&&a.Event==ev)?.Animate(state,direction);}
         public void StepScriptFrame()
         {
             if(Flow!=GameFlow.Playing||InventoryOpen||AreaMapOpen||TeleportMenu)return;
@@ -37,7 +37,7 @@ namespace NewGame.CaveStory
             if(IslandActive){StepIsland();return;}
             if(CreditsActive)Roll.Step(this);
             if(!Script.Active)return;
-            if(!Script.WorldFrozen){StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(Health>0&&!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();up=aimDown=false;StepPose(false,false);}}
+            if(!Script.WorldFrozen){if(Health>0)StepPlayerTimers();StepActors(false);Effects.Step(frameX,frameY);if(Flow!=GameFlow.Playing)return;if(Health>0&&!CreditsActive&&!Captured&&!PlayerHidden){TickPlayer(false,false,false,false,false,false);ResolveActorSolids();up=aimDown=false;StepPose(false,false);}}
             Hud.StepBoss(Boss);
             Script.Tick();FollowCamera();Draw();
         }
@@ -52,7 +52,7 @@ namespace NewGame.CaveStory
                 if(collisions&&Health==0)break;
                 if(!collisions||!a.Alive)continue;
                 if((a.Type==1||a.Type==87||a.Type==86&&(HasWeapon(5)||HasWeapon(10)))&&a.Touches(Player.X,Player.Y,4*512,7*512))
-                {Sound.Sound(a.Type==1?14:a.Type==86?42:20);if(a.Type==1){Effects.AddValue(Player,a.exp);GainExperience(a.exp);}else if(a.Type==86){var w=Weapons.Find(n=>n.id==(HasWeapon(10)?10:5));w.ammo=Math.Min(w.capacity,w.ammo+a.exp);}else Heal(a.exp);a.Remove();continue;}
+                {Sound.Sound(a.Type==1?14:a.Type==86?42:20);if(a.Type==1){GainExperience(a.exp);}else if(a.Type==86){var w=Weapons.Find(n=>n.id==(HasWeapon(10)?10:5));w.ammo=Math.Min(w.capacity,w.ammo+a.exp);}else Heal(a.exp);a.Remove();continue;}
                 if(a.Enemy&&(a.bits&128)==0&&(a.bits&8192)==0&&!Captured&&a.Touches(Player.X,Player.Y,4*512,7*512)){Damage(a.damage);}
                 if((a.bits&256)!=0&&a.Touches(Player.X,Player.Y,4*512,7*512))QueueEvent(a.Event);
             }
@@ -65,12 +65,11 @@ namespace NewGame.CaveStory
             foreach(var a in Actors)
             {
                 if(!a.Alive)continue;
-                int hit, incoming=Player.VY;
+                int hit;
                 if((a.bits&1)!=0)hit=ResolveSoftActor(a);
                 else if((a.bits&64)!=0)hit=ResolveHardActor(a);
                 else continue;
                 if(hit!=0&&(a.bits&8192)!=0)solidInteraction=a;
-                if((a.bits&64)!=0&&(hit&8)!=0&&incoming>1024)Sound.Sound(23);
                 Player.Flags|=hit;
                 if((a.bits&128)!=0&&(a.bits&8192)==0&&!Captured&&a.damage>0&&
                    (((hit&4)!=0&&a.xm<0)||((hit&1)!=0&&a.xm>0)||((hit&8)!=0&&a.ym<0)||((hit&2)!=0&&a.ym>0)))Damage(a.damage);
